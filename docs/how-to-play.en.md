@@ -55,6 +55,6 @@ Collect 9 memory shards. At 1 / 3 / 5 / 7 / 9 shards, five chapters of your past
 ## Settings
 
 - Three theme modes (light / dark / follow system), switched by the floating button at bottom-right.
-- Three independent sound layers: **effects** (clicks, dice, breakthroughs, trading and other action feedback, with volume), **ambience** (location-based ambient loops, off by default) and **music** (five Chinese-style tracks switched by scene — menu / exploration / cultivation / combat / settlement — with volume). All live under Settings → Game and are stored only on your machine.
+- Layered sound: a **master volume** (the master switch, default 70) sits above three layers — **effects** (clicks, dice, breakthroughs, trading and other action feedback), **ambience** (location-based ambient loops, off by default) and **music** (an 18-track Chinese-style library switched by scene) — each with its own volume; the effective level is master × channel volume. Music can also be picked per scene: assign any track to menu / exploration / cultivation / combat / settlement, or choose "random rotation" to draw a scene-appropriate track each time you enter. All live under Settings → Game and are stored only on your machine.
 - Saves export/import as JSON (format-compatible with the open-source edition — progress migrates both ways).
 - AI connection settings live on the settings page (optional): enter your own API key or connect a local model; keys are stored only in your browser. The AI companion panel is on the roadmap; the game is fully playable without it.

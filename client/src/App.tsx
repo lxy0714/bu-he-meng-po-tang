@@ -421,9 +421,15 @@ export function App() {
   const ambientEnabled = appSettings.game.ambientEnabled;
   const musicEnabled = appSettings.game.musicEnabled;
   const musicVolume = appSettings.game.musicVolume;
+  // 五期补遗：主音量与选曲一并同步（选曲对象每次变更都是新引用，
+  // JSON 串作依赖键避免无关渲染反复下发；音频层按值比对当前场景）。
+  const masterVolume = appSettings.game.masterVolume;
+  const musicTracks = appSettings.game.musicTracks;
+  const musicTracksKey = JSON.stringify(musicTracks);
   useEffect(() => {
-    setSfxSettings({ sfxEnabled, sfxVolume, ambientEnabled, musicEnabled, musicVolume });
-  }, [sfxEnabled, sfxVolume, ambientEnabled, musicEnabled, musicVolume]);
+    setSfxSettings({ sfxEnabled, sfxVolume, ambientEnabled, musicEnabled, musicVolume, masterVolume, musicTracks });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sfxEnabled, sfxVolume, ambientEnabled, musicEnabled, musicVolume, masterVolume, musicTracksKey]);
 
   // 美术接入五期：音乐场景——主菜单固定菜单曲；游戏内由 GameBoard
   // 按页签/状态驱动（见 GameBoard 的 setMusicScene 调用）；设置/规则/

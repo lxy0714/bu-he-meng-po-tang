@@ -4,6 +4,16 @@
 
 > This file records the real development milestones of *No Mengpo Soup*. v1.0.0 is the initial open-source release, collecting everything built before it in a hosted environment. All dates are actual completion dates; no fictional versions.
 
+## v1.3.1 — Music Expansion & Sound Settings (2026-12-01)
+
+### 2026-12-01 — A Bigger Library & Per-Scene Picks
+
+- A bigger library: background music grows from 5 tracks to 18 — 13 new Chinese-style tracks (4 by Kevin MacLeod, 9 by Otomusu), so exploration, cultivation, combat and settlement each have several candidates. See [Sources & Inspiration](docs/sources.en.md) for credits and licenses.
+- Master volume: Settings → Game gains a master volume (default 70) — effects, ambience and music are all computed as "master × channel volume", so one slider rules the whole mix.
+- The default music volume rises from 40 to 50 (players with saved settings keep their own values).
+- Per-scene track selection: each of the five scenes — main menu / exploration / cultivation / combat / reincarnation settlement — can be assigned any of the 18 tracks, or set to "random rotation", which draws a scene-appropriate track each time you enter the scene. Changing the current scene's pick switches playback immediately.
+- The music credits under Settings → About are regrouped by author (Shane Ivers 2 tracks, Kevin MacLeod 5, Otomusu 11).
+
 ## v1.3.0 — World Events, Art & Audio (2026-12-01)
 
 ### 2026-12-01 — The Calamity Chain & the Art/Audio Finale

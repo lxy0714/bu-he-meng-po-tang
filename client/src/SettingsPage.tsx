@@ -19,6 +19,16 @@ import {
 DEFAULT_SYSTEM_PROMPT, buildSaveSummary, callLocalAi, exportSettingsJson, importSettingsJson, resolveTheme, useSystemDark,
 type AppSettings, type SummaryDetail, type ThinkingLevel,
 } from "./settings";
+import { MUSIC_TRACKS, type MusicScene } from "./sfx";
+
+// 选曲区：五场景的显示名与下拉 id（与 sfx.ts 的 MusicScene 对位）。
+const MUSIC_SCENE_ROWS: { scene: MusicScene; label: string }[] = [
+  { scene: "menu", label: "主菜单" },
+  { scene: "explore", label: "探索" },
+  { scene: "cultivate", label: "修炼" },
+  { scene: "battle", label: "斗法（渡劫）" },
+  { scene: "settle", label: "轮回结算" },
+];
 
 // AI 连接三项输入（Key / 模型名 / 接口地址）的长度限制直接取自
 // aiTestConnection 动作的请求 schema，与服务端校验同源、不再手写
@@ -405,6 +415,9 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                 checked={settings.game.animations} onToggle={() => setGame({ animations: !settings.game.animations })} />
               <SwitchRow title="新一世自动回到顶部" desc="轮回开启新一世时自动滚到页面顶部，从新面板开始看。"
                 checked={settings.game.autoScrollTop} onToggle={() => setGame({ autoScrollTop: !settings.game.autoScrollTop })} />
+              <SliderNumber id="game-master-volume" label="主音量" value={settings.game.masterVolume} min={0} max={100} step={1}
+                hint="总闸：音效、环境音、音乐的实际音量都按「主音量 × 各自音量」算，拖动立即生效。"
+                onSet={(v) => setGame({ masterVolume: v })} />
               <SwitchRow title="音效" desc="点击、掷骰、突破成败、交易拾取等操作反馈音；关闭后完全静音，也不再加载音频文件。"
                 checked={settings.game.sfxEnabled} onToggle={() => setGame({ sfxEnabled: !settings.game.sfxEnabled })} />
               {settings.game.sfxEnabled && (
@@ -413,11 +426,25 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
               )}
               <SwitchRow title="环境音" desc="按所在地点循环播放氛围声（蝉鸣、风声、水声、雨声、滴水）；默认关，坊市等少数地点暂无环境音。"
                 checked={settings.game.ambientEnabled} onToggle={() => setGame({ ambientEnabled: !settings.game.ambientEnabled })} />
-              <SwitchRow title="音乐" desc="按场景循环播放国风背景音乐：主菜单、探索、修炼、斗法、轮回结算各一首，切换时淡入淡出；关闭后停止播放，也不再加载音乐文件。"
+              <SwitchRow title="音乐" desc="按场景循环播放国风背景音乐（曲库共 18 首），切换场景时淡入淡出；关闭后停止播放，也不再加载音乐文件。"
                 checked={settings.game.musicEnabled} onToggle={() => setGame({ musicEnabled: !settings.game.musicEnabled })} />
               {settings.game.musicEnabled && (
-                <SliderNumber id="game-music-volume" label="音乐音量" value={settings.game.musicVolume} min={0} max={100} step={1}
-                  onSet={(v) => setGame({ musicVolume: v })} />
+                <>
+                  <SliderNumber id="game-music-volume" label="音乐音量" value={settings.game.musicVolume} min={0} max={100} step={1}
+                    onSet={(v) => setGame({ musicVolume: v })} />
+                  <div>
+                    <span className="mb-1.5 block text-xs font-bold text-[var(--dim)]">选曲（每场景一首）</span>
+                    <div className="space-y-3">
+                      {MUSIC_SCENE_ROWS.map((row) => (
+                        <Select key={row.scene} id={`game-track-${row.scene}`} label={row.label}
+                          value={settings.game.musicTracks[row.scene]}
+                          options={[{ v: "random", label: "随机轮换" }, ...MUSIC_TRACKS.map((t) => ({ v: t.id, label: t.name }))]}
+                          onPick={(v) => setGame({ musicTracks: { ...settings.game.musicTracks, [row.scene]: v } })} />
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--dim)]">「随机轮换」= 每次进入该场景时，从为该场景备选的曲目里随机挑一首；改了当前所在场景的选曲会立即换播。</p>
+                  </div>
+                </>
               )}
               <p className="text-xs leading-relaxed text-[var(--dim)]">玩法规则（境界体系、记忆保留、难度等）不在这里——那是「游戏规则」页的设计树，在这里改的是纯显示与操作偏好，同样只存本机。</p>
             </div>
@@ -494,7 +521,7 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                 <p className="text-xs text-[var(--dim)]">设置配置版本 v1 · AI 预设共 {AI_PROVIDERS_UI.length} 项（本地模型 3 · 云端厂商 18 · 自定义云端入口 1）· 规则定稿 Q1–Q41。</p>
                 <p className="text-xs text-[var(--dim)]">图标来源：Game-icons.net，授权 CC BY 3.0。</p>
                 <p className="text-xs text-[var(--dim)]">音效来源：Kenney（CC0）、FilmCow Royalty Free SFX Library、OpenGameArt（CC0）。</p>
-                <p className="text-xs text-[var(--dim)]">音乐来源：《All The Tea In China》《Imperial China Cinematic》Shane Ivers（silvermansound.com，CC BY 4.0）；《Shenyang》Kevin MacLeod（incompetech.com，CC BY）；《竹林の茶楼》《雲海の古城と二胡》Otomusu（otomusu.com，免费授权、署名可选）。</p>
+                <p className="text-xs text-[var(--dim)]">音乐来源（曲库共 18 首）：Shane Ivers（silvermansound.com，CC BY 4.0）2 首——《All The Tea In China》《Imperial China Cinematic》；Kevin MacLeod（incompetech.com，CC BY）5 首——《Shenyang》《Ishikari Lore》《Guzheng City》《Senbazuru》《Eastern Thought》；Otomusu（otomusu.com，免费授权、署名可选）11 首——《竹林の茶楼》《雲海の古城と二胡》《朱塗りの回廊と鯉》《初詣の鈴の音》《茶畑の風と鶯》《城下町のにぎわい》《湯けむりの宿場町》《城下町の夕暮れ雨》《忍びの屋根づたい》《武士の朝稽古》《雪見障子のしらべ》。</p>
               </div>
             </section>
             <section aria-label="移植说明" className={CARD}>

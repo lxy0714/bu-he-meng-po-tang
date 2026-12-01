@@ -6,7 +6,7 @@ A single-player reincarnation-cultivation text game. You start as a mortal with 
 
 Ink-wash rice-paper UI · pure TypeScript logic core · all content in JSON config tables
 
-**Current version: v1.3.0** (2026-12-01) · development plan progress 94/627 — see the [Changelog](CHANGELOG.en.md)
+**Current version: v1.3.1** (2026-12-01) · development plan progress 94/627 — see the [Changelog](CHANGELOG.en.md)
 
 ## Highlights
 
@@ -24,7 +24,7 @@ Ink-wash rice-paper UI · pure TypeScript logic core · all content in JSON conf
 - **Management & social**: commission board, timed posts, daily commissions, sign-in codex, sealed-egg collection, past-life buried treasures and a karma to-do list, 12 NPCs with five relationship types
 - **Main storyline "The Past-Life Mystery"**: collect 9 memory shards to piece together who you were
 - **World events**: a cross-life world calendar — a beast tide every 100 years (warning at year 97, three preparations, three ways to meet it); an "era" rolled at each birth (Spirit Tide / Ruins Awakening — richer rewards, sharper risks); a four-ring Calamity Chain advancing across lives (Dragon–Han Calamity → Sorcerer–Demon War → Investiture of the Gods → Journey to the West) that you may join or merely witness; plus bluff encounters on the road and innate spirit treasures whose viewing grants insight
-- **Art & audio**: ink-tone Game-icons glyphs, ink-wash portraits (12 NPCs, 10 duel opponents, three age tiers for the hero), bespoke illustrations for special events, 28 mapped sound effects with location-based ambience, and 5 Chinese-style BGM tracks crossfading by scene (menu / exploration / cultivation / combat / settlement)
+- **Art & audio**: ink-tone Game-icons glyphs, ink-wash portraits (12 NPCs, 10 duel opponents, three age tiers for the hero), bespoke illustrations for special events, 28 mapped sound effects with location-based ambience, and 18 Chinese-style BGM tracks crossfading by scene (menu / exploration / cultivation / combat / settlement) with per-scene track selection (including random rotation) and layered master / music / effects volumes
 - **Optional AI companion setup**: 18 cloud providers plus local models (Ollama / LM Studio); API keys never leave your machine
 
 ## Quick start

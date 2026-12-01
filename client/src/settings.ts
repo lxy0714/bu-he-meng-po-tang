@@ -41,9 +41,17 @@ export interface GameSettings {
   sfxVolume: number;
   ambientEnabled: boolean;
   // 美术接入五期：背景音乐两项（只存本机、不进存档，与音效分开）。
-  // musicEnabled 总开关（默认开）、musicVolume 音量 0–100（默认 40）。
+  // musicEnabled 总开关（默认开）、musicVolume 音量 0–100（默认 50，
+  // 五期补遗时由 40 改 50；已存设置沿用存量值、不强制覆盖）。
   musicEnabled: boolean;
   musicVolume: number;
+  // 美术接入五期补遗：主音量 + 选曲（只存本机、不进存档）。
+  // masterVolume 0–100（默认 70）：三条音频总线的实际增益都先乘主
+  // 音量、再乘各自音量（环境音归音效通道）。musicTracks 按场景存曲
+  // 库 id（sfx.ts 的 MUSIC_TRACKS，id 即文件名），或 "random" 表示进
+  // 入该场景时从建议场景匹配的曲目里随机挑一首；默认 = 五期原五首。
+  masterVolume: number;
+  musicTracks: { menu: string; explore: string; cultivate: string; battle: string; settle: string };
 }
 export interface AppSettings { version: 1; ai: AiSettings; game: GameSettings }
 
@@ -57,7 +65,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
     thinking: "medium", contextRounds: 10, sendSummary: true, summaryDetail: "standard",
     temperature: 0.7, maxTokens: 1024, stream: true, systemPrompt: DEFAULT_SYSTEM_PROMPT,
   },
-  game: { theme: "system", fontScale: "standard", animations: true, autoScrollTop: true, resetTripleConfirm: true, sfxEnabled: true, sfxVolume: 50, ambientEnabled: false, musicEnabled: true, musicVolume: 40 },
+  game: {
+    theme: "system", fontScale: "standard", animations: true, autoScrollTop: true, resetTripleConfirm: true,
+    sfxEnabled: true, sfxVolume: 50, ambientEnabled: false, musicEnabled: true, musicVolume: 50,
+    masterVolume: 70,
+    musicTracks: { menu: "bgm-menu", explore: "bgm-explore", cultivate: "bgm-cultivate", battle: "bgm-battle", settle: "bgm-settle" },
+  },
 };
 
 const STORAGE_KEY = "lunhui.settings.v1";
@@ -68,7 +81,12 @@ function mergeSettings(raw: unknown): AppSettings {
   return {
     version: 1,
     ai: { ...DEFAULT_SETTINGS.ai, ...(r.ai ?? {}) },
-    game: { ...DEFAULT_SETTINGS.game, ...(r.game ?? {}) },
+    game: {
+      ...DEFAULT_SETTINGS.game, ...(r.game ?? {}),
+      // 嵌套对象逐键补齐：老设置没有 musicTracks、或只存了部分场景时，
+      // 缺的场景回默认选曲，已存的场景原样保留。
+      musicTracks: { ...DEFAULT_SETTINGS.game.musicTracks, ...(r.game?.musicTracks ?? {}) },
+    },
   };
 }
 

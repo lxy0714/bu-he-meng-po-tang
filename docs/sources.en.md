@@ -43,10 +43,10 @@ The ink-wash images in the game (location scenes, character portraits, event ill
 
 - **Icons**: icons from Game-icons.net (glyph paths extracted into `client/src/game-icons.ts`, rendered monochrome in the UI), licensed CC BY 3.0.
 - **Sound effects & ambience** (`client/src/assets/sfx/`): Kenney (kenney.nl) — the UI Audio, Casino Audio and Digital Audio packs, CC0 1.0; the FilmCow Royalty Free SFX Library by Jason Steele, royalty-free license; CC0 audio files collected from OpenGameArt.
-- **Background music** (`client/src/assets/music/`):
-  - "All The Tea In China" (main menu) and "Imperial China Cinematic" (combat) — Shane Ivers (silvermansound.com), CC BY 4.0.
-  - "Shenyang" (exploration) — Kevin MacLeod (incompetech.com), CC BY.
-  - "Teahouse in the Bamboo Grove" (cultivation) and "Castle Above the Clouds" (reincarnation settlement) — Otomusu (otomusu.com), under the site's free license (commercial use and adaptation allowed, attribution optional).
+- **Background music** (`client/src/assets/music/`, 18 tracks in total):
+  - Shane Ivers (silvermansound.com), CC BY 4.0 — 2 tracks: "All The Tea In China" (default: main menu), "Imperial China Cinematic" (default: combat).
+  - Kevin MacLeod (incompetech.com), CC BY — 5 tracks: "Shenyang" (default: exploration), "Ishikari Lore", "Guzheng City", "Senbazuru", "Eastern Thought".
+  - Otomusu (otomusu.com), under the site's free license (commercial use and adaptation allowed, attribution optional) — 11 tracks: 《竹林の茶楼》 (default: cultivation), 《雲海の古城と二胡》 (default: reincarnation settlement), 《朱塗りの回廊と鯉》, 《初詣の鈴の音》, 《茶畑の風と鶯》, 《城下町のにぎわい》, 《湯けむりの宿場町》, 《城下町の夕暮れ雨》, 《忍びの屋根づたい》, 《武士の朝稽古》, 《雪見障子のしらべ》.
 
 ## Note
 

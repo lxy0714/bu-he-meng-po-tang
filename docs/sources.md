@@ -43,10 +43,10 @@
 
 - **图标**：Game-icons.net 图标（`client/src/game-icons.ts` 提取字形路径，界面内以单色渲染），授权 CC BY 3.0。
 - **音效与环境音**（`client/src/assets/sfx/`）：Kenney（kenney.nl）UI Audio / Casino Audio / Digital Audio 三包，CC0 1.0；FilmCow Royalty Free SFX Library（作者 Jason Steele），免版税授权；OpenGameArt 收集的 CC0 音频文件。
-- **背景音乐**（`client/src/assets/music/`）：
-  - 《All The Tea In China》（主菜单）、《Imperial China Cinematic》（斗法）—— Shane Ivers（silvermansound.com），CC BY 4.0。
-  - 《Shenyang》（探索）—— Kevin MacLeod（incompetech.com），CC BY。
-  - 《Teahouse in the Bamboo Grove（竹林の茶楼）》（修炼）、《Castle Above the Clouds（雲海の古城と二胡）》（轮回结算）—— Otomusu（otomusu.com），站方免费授权（商用 / 改编可，署名可选）。
+- **背景音乐**（`client/src/assets/music/`，曲库共 18 首）：
+  - Shane Ivers（silvermansound.com），CC BY 4.0，2 首：《All The Tea In China》（主菜单默认）、《Imperial China Cinematic》（斗法默认）。
+  - Kevin MacLeod（incompetech.com），CC BY，5 首：《Shenyang》（探索默认）、《Ishikari Lore》、《Guzheng City》、《Senbazuru》、《Eastern Thought》。
+  - Otomusu（otomusu.com），站方免费授权（商用 / 改编可，署名可选），11 首：《竹林の茶楼》（修炼默认）、《雲海の古城と二胡》（轮回结算默认）、《朱塗りの回廊と鯉》、《初詣の鈴の音》、《茶畑の風と鶯》、《城下町のにぎわい》、《湯けむりの宿場町》、《城下町の夕暮れ雨》、《忍びの屋根づたい》、《武士の朝稽古》、《雪見障子のしらべ》。
 
 ## 说明
 

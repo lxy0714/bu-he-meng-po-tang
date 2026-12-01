@@ -23,12 +23,31 @@
 //   定，切后台时上下文挂起、时钟冻结，调度自然暂停，回来自动续上。
 // - 场景由 setMusicScene 驱动（App 管主菜单、GameBoard 管游戏内）；
 //   音乐关闭时停播且不发请求；加载失败同样静默降级。
+//
+// 美术接入五期补遗（音乐扩充）：曲库扩到 18 首并建注册表（id/显示名/
+// 作者/许可证/建议场景）；每场景播哪首由设置 musicTracks 决定（存曲
+// 库 id，或 "random" = 进入场景时从建议场景匹配的曲目里随机挑一首）。
+// 新增主音量 masterVolume（默认 70）：三条总线的实际增益都先乘主音
+// 量再乘各自音量（平方曲线），环境音再乘 0.6（归音效通道管）。
 
 import bgmBattleUrl from "./assets/music/bgm-battle.mp3";
 import bgmCultivateUrl from "./assets/music/bgm-cultivate.mp3";
 import bgmExploreUrl from "./assets/music/bgm-explore.mp3";
 import bgmMenuUrl from "./assets/music/bgm-menu.mp3";
 import bgmSettleUrl from "./assets/music/bgm-settle.mp3";
+import bgmX06Url from "./assets/music/bgm-x06.mp3";
+import bgmX07Url from "./assets/music/bgm-x07.mp3";
+import bgmX08Url from "./assets/music/bgm-x08.mp3";
+import bgmX09Url from "./assets/music/bgm-x09.mp3";
+import bgmX10Url from "./assets/music/bgm-x10.mp3";
+import bgmX11Url from "./assets/music/bgm-x11.mp3";
+import bgmX12Url from "./assets/music/bgm-x12.mp3";
+import bgmX13Url from "./assets/music/bgm-x13.mp3";
+import bgmX14Url from "./assets/music/bgm-x14.mp3";
+import bgmX15Url from "./assets/music/bgm-x15.mp3";
+import bgmX16Url from "./assets/music/bgm-x16.mp3";
+import bgmX17Url from "./assets/music/bgm-x17.mp3";
+import bgmX18Url from "./assets/music/bgm-x18.mp3";
 import ambCicadaUrl from "./assets/sfx/amb-cicada.ogg";
 import ambDripUrl from "./assets/sfx/amb-drip.ogg";
 import ambRainUrl from "./assets/sfx/amb-rain.ogg";
@@ -84,26 +103,43 @@ const AMBIENT_URLS: Record<AmbientName, string> = {
   "amb-wind": ambWindUrl, "amb-rain": ambRainUrl,
 };
 
-export interface SfxSettings { sfxEnabled: boolean; sfxVolume: number; ambientEnabled: boolean; musicEnabled: boolean; musicVolume: number }
+export interface SfxSettings {
+  sfxEnabled: boolean; sfxVolume: number; ambientEnabled: boolean;
+  musicEnabled: boolean; musicVolume: number;
+  // 五期补遗：主音量（默认 70）+ 每场景选曲（曲库 id 或 "random"）。
+  masterVolume: number; musicTracks: Record<MusicScene, string>;
+}
 
-let settings: SfxSettings = { sfxEnabled: true, sfxVolume: 50, ambientEnabled: false, musicEnabled: true, musicVolume: 40 };
+let settings: SfxSettings = {
+  sfxEnabled: true, sfxVolume: 50, ambientEnabled: false,
+  musicEnabled: true, musicVolume: 50,
+  masterVolume: 70,
+  musicTracks: { menu: "bgm-menu", explore: "bgm-explore", cultivate: "bgm-cultivate", battle: "bgm-battle", settle: "bgm-settle" },
+};
 
 let actx: AudioContext | null = null;
-let masterGain: GainNode | null = null;
+let sfxBusGain: GainNode | null = null;
 let ambientGain: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let unlocked = false;
 const buffers = new Map<string, AudioBuffer>();
 const loading = new Map<string, Promise<AudioBuffer | null>>();
 
-function masterValue(): number {
-  const v = Math.min(100, Math.max(0, settings.sfxVolume)) / 100;
-  return v * v;
+// 总线增益：主音量 × 通道音量（各 0–100 → 0–1 相乘后平方曲线）。
+// 任一滑杆变更都经 setSfxSettings 实时写回各总线节点。
+function busValue(channelVolume: number): number {
+  const m = Math.min(100, Math.max(0, settings.masterVolume)) / 100;
+  const c = Math.min(100, Math.max(0, channelVolume)) / 100;
+  const p = m * c;
+  return p * p;
+}
+
+function sfxValue(): number {
+  return busValue(settings.sfxVolume);
 }
 
 function musicValue(): number {
-  const v = Math.min(100, Math.max(0, settings.musicVolume)) / 100;
-  return v * v;
+  return busValue(settings.musicVolume);
 }
 
 function ensureCtx(): AudioContext | null {
@@ -114,11 +150,11 @@ function ensureCtx(): AudioContext | null {
         ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return null;
       actx = new AC();
-      masterGain = actx.createGain();
-      masterGain.gain.value = masterValue();
-      masterGain.connect(actx.destination);
+      sfxBusGain = actx.createGain();
+      sfxBusGain.gain.value = sfxValue();
+      sfxBusGain.connect(actx.destination);
       ambientGain = actx.createGain();
-      ambientGain.gain.value = masterValue() * 0.6;
+      ambientGain.gain.value = sfxValue() * 0.6;
       ambientGain.connect(actx.destination);
       musicGain = actx.createGain();
       musicGain.gain.value = musicValue();
@@ -161,14 +197,14 @@ export function playSfx(name: SfxName): void {
   try {
     if (!settings.sfxEnabled) return;
     const c = ensureCtx();
-    if (!c || !masterGain) return;
+    if (!c || !sfxBusGain) return;
     const url = SFX_URLS[name];
     void loadBuffer(url).then((buf) => {
       try {
-        if (!buf || !actx || !masterGain) return;
+        if (!buf || !actx || !sfxBusGain) return;
         const src = actx.createBufferSource();
         src.buffer = buf;
-        src.connect(masterGain);
+        src.connect(sfxBusGain);
         src.start();
       } catch { /* 静默降级 */ }
     });
@@ -234,22 +270,72 @@ export function ambientForLocation(locationName: string): AmbientName | null {
 
 export type MusicScene = "menu" | "explore" | "cultivate" | "battle" | "settle";
 
-const MUSIC_URLS: Record<MusicScene, string> = {
-  menu: bgmMenuUrl, explore: bgmExploreUrl, cultivate: bgmCultivateUrl,
-  battle: bgmBattleUrl, settle: bgmSettleUrl,
+// 曲库注册表（五期 5 首 + 补遗 13 首 = 18 首）：id 即文件名（稳定标识，
+// 设置里的选曲存这个 id）；scenes 为建议场景——既是设置页与文档的对
+// 位说明，也是「随机轮换」的抽选池口径。许可证口径与 DATA-PLAN 及
+// 备料清单 SOURCES.md 一致，设置页关于栏按作者归组署名。
+export interface MusicTrack {
+  id: string; name: string; author: string; license: string;
+  scenes: MusicScene[]; url: string;
+}
+
+const OTOMUSU_LICENSE = "免费授权（商用 OK、署名可选）";
+
+export const MUSIC_TRACKS: MusicTrack[] = [
+  { id: "bgm-menu", name: "All The Tea In China", author: "Shane Ivers", license: "CC BY 4.0", scenes: ["menu"], url: bgmMenuUrl },
+  { id: "bgm-explore", name: "Shenyang", author: "Kevin MacLeod", license: "CC BY", scenes: ["explore"], url: bgmExploreUrl },
+  { id: "bgm-cultivate", name: "竹林の茶楼", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["cultivate"], url: bgmCultivateUrl },
+  { id: "bgm-battle", name: "Imperial China Cinematic", author: "Shane Ivers", license: "CC BY 4.0", scenes: ["battle"], url: bgmBattleUrl },
+  { id: "bgm-settle", name: "雲海の古城と二胡", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["settle"], url: bgmSettleUrl },
+  { id: "bgm-x06", name: "Ishikari Lore", author: "Kevin MacLeod", license: "CC BY 4.0", scenes: ["explore", "menu"], url: bgmX06Url },
+  { id: "bgm-x07", name: "Guzheng City", author: "Kevin MacLeod", license: "CC BY 4.0", scenes: ["explore"], url: bgmX07Url },
+  { id: "bgm-x08", name: "Senbazuru", author: "Kevin MacLeod", license: "CC BY 4.0", scenes: ["cultivate"], url: bgmX08Url },
+  { id: "bgm-x09", name: "Eastern Thought", author: "Kevin MacLeod", license: "CC BY 4.0", scenes: ["cultivate", "menu"], url: bgmX09Url },
+  { id: "bgm-x10", name: "朱塗りの回廊と鯉", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["explore", "menu"], url: bgmX10Url },
+  { id: "bgm-x11", name: "初詣の鈴の音", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["menu"], url: bgmX11Url },
+  { id: "bgm-x12", name: "茶畑の風と鶯", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["explore"], url: bgmX12Url },
+  { id: "bgm-x13", name: "城下町のにぎわい", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["explore"], url: bgmX13Url },
+  { id: "bgm-x14", name: "湯けむりの宿場町", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["cultivate", "explore"], url: bgmX14Url },
+  { id: "bgm-x15", name: "城下町の夕暮れ雨", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["explore", "settle"], url: bgmX15Url },
+  { id: "bgm-x16", name: "忍びの屋根づたい", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["battle"], url: bgmX16Url },
+  { id: "bgm-x17", name: "武士の朝稽古", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["battle", "cultivate"], url: bgmX17Url },
+  { id: "bgm-x18", name: "雪見障子のしらべ", author: "Otomusu", license: OTOMUSU_LICENSE, scenes: ["settle"], url: bgmX18Url },
+];
+
+export const MUSIC_TRACK_BY_ID: Record<string, MusicTrack> = Object.fromEntries(MUSIC_TRACKS.map((t) => [t.id, t]));
+
+/** 每场景的出厂选曲（= 五期原五首对位）。 */
+export const DEFAULT_MUSIC_TRACKS: Record<MusicScene, string> = {
+  menu: "bgm-menu", explore: "bgm-explore", cultivate: "bgm-cultivate",
+  battle: "bgm-battle", settle: "bgm-settle",
 };
+
+/** 场景 → 实际要播的曲目：按设置选曲解析；"random" 从建议场景含本
+ * 场景的曲目里随机挑一首（无匹配则全库随机）；id 不在曲库里回退默认。 */
+function resolveTrackForScene(scene: MusicScene): MusicTrack {
+  const sel = settings.musicTracks[scene];
+  if (sel === "random") {
+    const pool = MUSIC_TRACKS.filter((t) => t.scenes.includes(scene));
+    const list = pool.length > 0 ? pool : MUSIC_TRACKS;
+    return list[Math.floor(Math.random() * list.length)] ?? MUSIC_TRACKS[0]!;
+  }
+  return MUSIC_TRACK_BY_ID[sel] ?? MUSIC_TRACK_BY_ID[DEFAULT_MUSIC_TRACKS[scene]] ?? MUSIC_TRACKS[0]!;
+}
 
 const MUSIC_FADE = 1.5; // 场景切换淡入淡出（秒）
 const MUSIC_XFADE = 2.5; // 循环接缝交叉淡化（秒）
 
-interface MusicVoice { src: AudioBufferSourceNode; gain: GainNode; buffer: AudioBuffer; startedAt: number; scene: MusicScene }
+interface MusicVoice { src: AudioBufferSourceNode; gain: GainNode; buffer: AudioBuffer; startedAt: number; trackId: string }
 
 let musicWanted: MusicScene | null = null;
+// 当前场景已解析出的曲目 id：进入场景时解析一次（"random" 只在进入
+// 时抽一首），场景内循环/恢复都沿用它，不反复重抽。
+let musicResolvedId: string | null = null;
 let musicVoice: MusicVoice | null = null;
 let musicTimer: number | null = null;
 let musicLoadToken = 0;
 
-function startMusicVoice(buf: AudioBuffer, scene: MusicScene, fadeSec: number): MusicVoice | null {
+function startMusicVoice(buf: AudioBuffer, trackId: string, fadeSec: number): MusicVoice | null {
   try {
     if (!actx || !musicGain) return null;
     const src = actx.createBufferSource();
@@ -261,7 +347,7 @@ function startMusicVoice(buf: AudioBuffer, scene: MusicScene, fadeSec: number): 
     src.connect(gain);
     gain.connect(musicGain);
     src.start();
-    return { src, gain, buffer: buf, startedAt: now, scene };
+    return { src, gain, buffer: buf, startedAt: now, trackId };
   } catch {
     return null;
   }
@@ -293,7 +379,7 @@ function tickMusic(): void {
     const v = musicVoice;
     const loopAt = v.startedAt + v.buffer.duration - MUSIC_XFADE;
     if (actx.currentTime >= loopAt) {
-      const nv = startMusicVoice(v.buffer, v.scene, MUSIC_XFADE);
+      const nv = startMusicVoice(v.buffer, v.trackId, MUSIC_XFADE);
       if (nv) { fadeOutMusicVoice(v, MUSIC_XFADE); musicVoice = nv; }
     }
   } catch { /* 静默降级 */ }
@@ -307,28 +393,35 @@ function ensureMusicTimer(): void {
 function syncMusic(): void {
   try {
     if (!settings.musicEnabled || !musicWanted || document.hidden) { stopMusic(MUSIC_FADE); return; }
-    if (musicVoice && musicVoice.scene === musicWanted) return;
+    if (!musicResolvedId) musicResolvedId = resolveTrackForScene(musicWanted).id;
+    if (musicVoice && musicVoice.trackId === musicResolvedId) return;
     const c = ensureCtx();
     if (!c || !musicGain) return;
     const scene = musicWanted;
+    const trackId = musicResolvedId;
+    const track = MUSIC_TRACK_BY_ID[trackId] ?? MUSIC_TRACKS[0]!;
     const token = ++musicLoadToken;
-    void loadBuffer(MUSIC_URLS[scene]).then((buf) => {
+    void loadBuffer(track.url).then((buf) => {
       try {
         if (!buf || !actx || !musicGain) return;
-        if (token !== musicLoadToken) return; // 加载期间场景又变了
-        if (!settings.musicEnabled || musicWanted !== scene || document.hidden) return;
-        if (musicVoice && musicVoice.scene === scene) return;
+        if (token !== musicLoadToken) return; // 加载期间场景/选曲又变了
+        if (!settings.musicEnabled || musicWanted !== scene || musicResolvedId !== trackId || document.hidden) return;
+        if (musicVoice && musicVoice.trackId === trackId) return;
         if (musicVoice) fadeOutMusicVoice(musicVoice, MUSIC_FADE);
-        const nv = startMusicVoice(buf, scene, MUSIC_FADE);
+        const nv = startMusicVoice(buf, trackId, MUSIC_FADE);
         if (nv) { musicVoice = nv; ensureMusicTimer(); }
       } catch { /* 静默降级 */ }
     });
   } catch { /* 静默降级 */ }
 }
 
-/** 设定当前音乐场景（null = 停）。场景不变时重复调用无副作用。 */
+/** 设定当前音乐场景（null = 停）。场景不变时重复调用无副作用；
+ * 场景变化时重新解析选曲（"random" 在此刻抽定本场景这一首）。 */
 export function setMusicScene(scene: MusicScene | null): void {
-  musicWanted = scene;
+  if (scene !== musicWanted) {
+    musicWanted = scene;
+    musicResolvedId = scene ? resolveTrackForScene(scene).id : null;
+  }
   syncMusic();
 }
 
@@ -364,14 +457,24 @@ export function initSfx(): void {
   });
 }
 
-/** 设置变更时由 App 同步进来：更新主/环境/音乐增益，关环境音即停、关音乐即淡出停播。 */
+/** 设置变更时由 App 同步进来：更新三条总线增益（主音量实时生效），
+ * 关环境音即停、关音乐即淡出停播；当前场景的选曲被改动时重新解析，
+ * 正处该场景就立即切换到新选的曲子（syncMusic 按 trackId 比对换播）。 */
 export function setSfxSettings(next: SfxSettings): void {
-  settings = { sfxEnabled: next.sfxEnabled, sfxVolume: next.sfxVolume, ambientEnabled: next.ambientEnabled, musicEnabled: next.musicEnabled, musicVolume: next.musicVolume };
+  const prevTrackSel = musicWanted ? settings.musicTracks[musicWanted] : null;
+  settings = {
+    sfxEnabled: next.sfxEnabled, sfxVolume: next.sfxVolume, ambientEnabled: next.ambientEnabled,
+    musicEnabled: next.musicEnabled, musicVolume: next.musicVolume,
+    masterVolume: next.masterVolume, musicTracks: { ...next.musicTracks },
+  };
   try {
-    if (actx && masterGain) masterGain.gain.value = masterValue();
-    if (actx && ambientGain) ambientGain.gain.value = masterValue() * 0.6;
+    if (actx && sfxBusGain) sfxBusGain.gain.value = sfxValue();
+    if (actx && ambientGain) ambientGain.gain.value = sfxValue() * 0.6;
     if (actx && musicGain) musicGain.gain.value = musicValue();
   } catch { /* 静默降级 */ }
+  if (musicWanted && prevTrackSel !== null && settings.musicTracks[musicWanted] !== prevTrackSel) {
+    musicResolvedId = resolveTrackForScene(musicWanted).id;
+  }
   if (!settings.ambientEnabled) stopAmbientSource();
   else syncAmbient();
   if (!settings.musicEnabled) stopMusic(MUSIC_FADE);
