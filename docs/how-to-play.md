@@ -1,3 +1,5 @@
+中文 | [English](how-to-play.en.md)
+
 # 玩法说明
 
 ## 开局

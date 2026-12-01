@@ -1,6 +1,6 @@
-# 不喝孟婆汤 · No Mengpo Soup
+中文 | [English](README.en.md)
 
-[English](README.en.md) ｜ 中文
+# 不喝孟婆汤
 
 一款单人轮回修仙文字游戏：废灵根凡人开局，带着封印的前世记忆，一世一世地活、死、再来——修为只留一成，记忆按死法保留，本命法宝带一件走。**死亡不是终点，是进度单位。**
 
@@ -44,10 +44,10 @@ bun run start   # 启动服务，默认 http://localhost:4173
 
 ## 文档
 
-- [玩法说明](docs/how-to-play.md)（[English](docs/how-to-play.en.md)）
-- [设计思路](docs/design-notes.md)（[English](docs/design-notes.en.md)）——每条核心规则的定夺与取舍
-- [来源与灵感](docs/sources.md)（[English](docs/sources.en.md)）——已核实的借鉴出处
-- [架构说明](docs/architecture.md)（[English](docs/architecture.en.md)）
+- [玩法说明](docs/how-to-play.md)
+- [设计思路](docs/design-notes.md)——每条核心规则的定夺与取舍
+- [来源与灵感](docs/sources.md)——已核实的借鉴出处
+- [架构说明](docs/architecture.md)
 - [路线图](docs/roadmap.md)——回合制战斗、背包、多人（异步）、引擎移植等
 - [更新公告](CHANGELOG.md)
 

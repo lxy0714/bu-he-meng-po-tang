@@ -1,3 +1,5 @@
+[中文](architecture.md) | English
+
 # Architecture
 
 ## Overview

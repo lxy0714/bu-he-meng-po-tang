@@ -1,12 +1,12 @@
-# No Mengpo Soup · 不喝孟婆汤
+[中文](README.md) | English
 
-English ｜ [中文](README.md)
+# No Mengpo Soup
 
 A single-player reincarnation-cultivation text game. You start as a mortal with a crippled spirit root and sealed past-life memories, and live, die, and return, life after life — keeping one tenth of your cultivation, retaining memory according to how you died, and carrying one natal treasure with you. **Death is not the end; it is the unit of progress.**
 
 Ink-wash rice-paper UI · pure TypeScript logic core · all content in JSON config tables
 
-**Current version: v1.3.0** (2026-12-01) · development plan progress 94/627 — see the [Changelog](CHANGELOG.md)
+**Current version: v1.3.0** (2026-12-01) · development plan progress 94/627 — see the [Changelog](CHANGELOG.en.md)
 
 ## Highlights
 
@@ -44,12 +44,12 @@ bun run start   # serve at http://localhost:4173 by default
 
 ## Documentation
 
-- [How to Play](docs/how-to-play.en.md)（[中文](docs/how-to-play.md)）
-- [Design Notes](docs/design-notes.en.md)（[中文](docs/design-notes.md)）— the decisions and trade-offs behind every core rule
-- [Sources & Inspiration](docs/sources.en.md)（[中文](docs/sources.md)）— verified attributions for borrowed mechanisms
-- [Architecture](docs/architecture.en.md)（[中文](docs/architecture.md)）
-- [Roadmap](docs/roadmap.md) — turn-based combat, backpack system, asynchronous multiplayer, engine port
-- [Changelog](CHANGELOG.md)
+- [How to Play](docs/how-to-play.en.md)
+- [Design Notes](docs/design-notes.en.md)— the decisions and trade-offs behind every core rule
+- [Sources & Inspiration](docs/sources.en.md)— verified attributions for borrowed mechanisms
+- [Architecture](docs/architecture.en.md)
+- [Roadmap](docs/roadmap.en.md) — turn-based combat, backpack system, asynchronous multiplayer, engine port
+- [Changelog](CHANGELOG.en.md)
 
 ## Standalone architecture
 

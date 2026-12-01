@@ -1,3 +1,5 @@
+[中文](how-to-play.md) | English
+
 # How to Play
 
 ## Starting a run

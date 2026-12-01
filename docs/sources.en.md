@@ -1,3 +1,5 @@
+[中文](sources.md) | English
+
 # Sources & Inspiration
 
 This game's mechanics have traceable origins. This page records only verified borrowings: what was borrowed is mechanism design — all text, numbers and content in this repository are original.

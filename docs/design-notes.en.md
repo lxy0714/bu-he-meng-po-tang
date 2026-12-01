@@ -1,3 +1,5 @@
+[中文](design-notes.md) | English
+
 # Design Notes
 
 Every core rule in this game was decided deliberately. Starting 2026-11-08, the design went through rounds of point-by-point decisions (recorded as Q1–Q42 and D-1–D-6): rules were argued to a conclusion first, written into a 625-item development plan, and only then implemented. This page explains the reasoning behind the major choices.
