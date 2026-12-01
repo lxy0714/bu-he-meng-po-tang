@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { actionFields } from "./fields";
 import type { Actions } from "../../server/src/actions";
 import type { Character, DrawField, PointsAttr, State } from "./types";
-import { KEEPSAKE_ARTIFACTS, LOCATIONS, TREASURE_OPTIONS, tribulationImg } from "./display-data";
+import { KEEPSAKE_ARTIFACTS, TREASURE_OPTIONS, tribulationImg } from "./display-data";
 import { Seal, ageTextOf } from "./widgets";
 import { BirthDrawPanel } from "./BirthDrawPanel";
 import { PointsAllocator } from "./PointsAllocator";
@@ -40,7 +40,7 @@ export function memoryPreview(c: Character, q3: string, q7: string): string {
   return `横死——保留率 ${pct(0)}%${tail}`;
 }
 
-export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAllocatePoints, onResetDraw, onBuyBoon, onKeepsake, onSelectFreeTechnique, onConfirm, onDraw, drawing, onChoice, onTalents }: {
+export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAllocatePoints, onResetDraw, onBuyBoon, onKeepsake, onSelectFreeTechnique, onSelectCorpseRebirth, onConfirm, onDraw, drawing, onChoice, onTalents }: {
   state: State;
   busy: boolean;
   prepareFailed: boolean;
@@ -50,6 +50,7 @@ export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAl
   onBuyBoon: (boonId: string) => void;
   onKeepsake: (kind: "artifact" | "technique" | "treasure", id: string, locationId?: string) => void;
   onSelectFreeTechnique: (id: string) => void;
+  onSelectCorpseRebirth: () => void;
   onConfirm: (name: string) => void;
   onDraw: () => void;
   drawing: boolean;
@@ -59,7 +60,6 @@ export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAl
   const c = state.character;
   const re = state.reincarnation;
   const draw = state.birthDraw;
-  const [burialTarget, setBurialTarget] = useState<string | null>(null);
   const [nextName, setNextName] = useState("");
   // 自动结算防重复守卫（修 React #185 更新深度超限）：onPrepare 由上层
   // 每次渲染新建，直接进 effect 依赖会让「已死且未结算」期间每次渲染都
@@ -110,7 +110,20 @@ export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAl
             <div className="rounded-xl bg-[var(--surface2)] p-2.5"><p className="font-brush text-lg font-black">+{re.legacyEarned}</p><p className="text-xs text-[var(--dim)]">传承点（余 {budget - keptCost}）</p></div>
             <div className="rounded-xl bg-[var(--surface2)] p-2.5"><p className="font-brush text-lg font-black">{inheritPreview}</p><p className="text-xs text-[var(--dim)]">继承修为{state.settings.q3.value === "generous" ? "（留三成）" : state.settings.q3.value === "recommended" ? "（留一成）" : "（不留）"}</p></div>
           </div>
+          {/* #54：传承点结算明细——四项具名分项之和恒等于上方
+              「传承点 +N」，赎回支出在降生时另扣，余额变动逐项
+              可对。#54 前生成的旧结算分项为 0、和不等于总数时
+              整行不显示（不追溯拆分）。 */}
+          {re.legacyRealmPoints + re.legacyStagePoints + re.legacyGradePoints + re.legacyArtifactBonus === re.legacyEarned && re.legacyEarned > 0 && (
+            <p className="rounded-xl bg-[var(--surface2)] p-3 text-sm">传承点明细：境界点 <b>+{re.legacyRealmPoints}</b>（止步 {realmText}）+ 阶段点 <b>+{re.legacyStagePoints}</b> + 评级加成 <b>+{re.legacyGradePoints}</b>（{re.grade} 级）{re.legacyArtifactBonus > 0 && <> + 法宝加成 <b>+{re.legacyArtifactBonus}</b>（「{re.legacyArtifactName}」余泽）</>} = <b>+{re.legacyEarned}</b>，降生时入账；下方赎回保留的支出另扣，传承点余额变动与此明细逐项对齐。</p>
+          )}
           <p className="rounded-xl bg-[var(--gold-soft)] p-3 text-sm">记忆判定：{re.memoryNote}</p>
+          {/* U-424：道蕴珠独立于本次结算——继承只按未封印修为算
+              （封印当刻已扣出留存基数，上方「继承修为」不含它），
+              珠子跨世存续、不打折，来世到封存地全额寻回。 */}
+          {state.daoyunBead && (
+            <p className="rounded-xl bg-[var(--surface2)] p-3 text-sm">道蕴珠：第{state.daoyunBead.sealedLife}世封于「{state.daoyunBead.locationName}」的 <b>{state.daoyunBead.amount}</b> 点修为独立于本次结算之外——继承只按未封印的修为算（上方「继承修为」已不含它），珠子跨世存续、不打折、不消失；来世亲自到「{state.daoyunBead.locationName}」，即可全额寻回。</p>
+          )}
           <p className="rounded-xl bg-[var(--accent-soft)] p-3 text-sm">轮回点：本世结算按 {re.grade} 级档位发放 <b>+{re.pointsEarned}</b>，当前余 <b>{state.reincarnationPoints}</b> 点——在下方「轮回点 · 开局分配」里给下一世加初始属性、重置天赋与灵根，或购入「再战天道」强化项，与传承点不混用。</p>
           {re.shardPointsEarned > 0 && (
             <p className="rounded-xl bg-[var(--accent-soft)] p-3 text-sm">主线轮回点：本世新集记忆碎片 <b>{re.shardsThisLife}</b> 枚（前世之谜），按碎片档另发放 <b>+{re.shardPointsEarned}</b>，已与评级发放同池入账（上方余额已含）。</p>
@@ -178,11 +191,10 @@ export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAl
                 const lockedCand = kind === "artifact" ? cands.find((k) => k.locked) : undefined;
                 return (
                 <div key={kind}>
-                  <p className="mb-1.5 text-xs font-bold text-[var(--dim)]">{kind === "artifact" ? "本命法宝（本世所得）" : kind === "technique" ? "功法（本世所学）" : "前世遗藏（选地点埋下，后世探索取回）"}</p>
+                  <p className="mb-1.5 text-xs font-bold text-[var(--dim)]">{kind === "artifact" ? "本命法宝（本世所得）" : kind === "technique" ? "功法（本世所学）" : "前世遗藏（埋点由天意随机定，后世凭线索寻挖）"}</p>
                   <div className="grid grid-cols-3 gap-2">
                     {cands.map((k) => {
                       const kept = re.keepsakes.some((x) => x.kind === k.kind && x.id === k.id);
-                      const keptLoc = re.keepsakes.find((x) => x.kind === k.kind && x.id === k.id)?.locationId;
                       const shatteredBlocked = kind === "artifact" && re.artifactShattered;
                       const lockedBlocked = !!k.locked;
                       const afford = kept || keptCost + k.cost <= budget;
@@ -190,16 +202,13 @@ export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAl
                         <button key={k.id} type="button" disabled={busy || !afford || shatteredBlocked || lockedBlocked}
                           aria-pressed={kept}
                           aria-label={lockedBlocked ? `${k.name}不可选：${k.lockReason ?? "境界未达使用门槛"}` : `${kept ? "取消保留" : "保留"}${k.name}，需传承点 ${k.cost}`}
-                          onClick={() => {
-                            if (kind === "treasure" && !kept) { setBurialTarget(burialTarget === k.id ? null : k.id); return; }
-                            onKeepsake(kind, k.id);
-                          }}
+                          onClick={() => onKeepsake(kind, k.id)}
                           className={`rounded-xl border-2 p-2.5 text-center disabled:opacity-40 ${kept ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--border)]"}`}>
                           <span className="glyph-tile text-2xl" aria-hidden>{kind === "artifact" ? (KEEPSAKE_ARTIFACTS.find((a) => a.id === k.id)?.icon ?? "剑") : kind === "technique" ? "法" : (TREASURE_OPTIONS.find((t) => t.id === k.id)?.icon ?? "匣")}</span>
                           <span className="mt-1 block font-song text-sm font-bold">{k.name}</span>
                           {kind === "technique" && k.grade && <span className="mt-0.5 inline-block rounded bg-[var(--ink)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--on-ink)]">{k.grade}阶</span>}
                           <span className="mt-0.5 block text-[11px] leading-snug text-[var(--dim)]">{k.desc}</span>
-                          <span className="mt-1 block text-[11px] font-bold text-[var(--gold)]">{shatteredBlocked ? "已碎裂" : lockedBlocked ? `需${k.minRealmName ?? ""}境认主 · 本世未达` : kept ? `✓ 已保留${keptLoc ? ` · 埋于${LOCATIONS.find((l) => l.id === keptLoc)?.name ?? ""}` : ""}` : `传承点 ${k.cost}${kind === "artifact" && k.minRealmName ? ` · 需${k.minRealmName}境` : ""}`}</span>
+                          <span className="mt-1 block text-[11px] font-bold text-[var(--gold)]">{shatteredBlocked ? "已碎裂" : lockedBlocked ? `需${k.minRealmName ?? ""}境认主 · 本世未达` : kept ? `✓ 已保留${kind === "treasure" ? " · 埋点由天意定" : ""}` : `传承点 ${k.cost}${kind === "artifact" && k.minRealmName ? ` · 需${k.minRealmName}境` : ""}`}</span>
                         </button>
                       );
                     })}
@@ -207,22 +216,53 @@ export function ReincarnationPanel({ state, busy, prepareFailed, onPrepare, onAl
                   {lockedCand?.lockReason && (
                     <p className="mt-1.5 text-[11px] leading-snug font-bold text-[var(--red)]">{lockedCand.lockReason}。</p>
                   )}
-                  {kind === "treasure" && burialTarget && re.keepsakeCandidates.some((k) => k.kind === "treasure" && k.id === burialTarget && !re.keepsakes.some((x) => x.id === k.id)) && (
-                    <div className="mt-2 rounded-xl bg-[var(--surface2)] p-2.5">
-                      <p className="text-xs font-bold">把「{re.keepsakeCandidates.find((k) => k.id === burialTarget)?.name}」埋在哪里？后世到该地探索必定取回。</p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {LOCATIONS.map((l) => (
-                          <button key={l.id} type="button" disabled={busy} onClick={() => { onKeepsake("treasure", burialTarget, l.id); setBurialTarget(null); }}
-                            className="rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium disabled:opacity-40">{l.name}</button>
-                        ))}
-                      </div>
-                    </div>
+                  {kind === "treasure" && (
+                    <p className="mt-1.5 text-[11px] leading-snug text-[var(--dim)]">遗藏的埋点不由你选：轮回落定时，天意会把它随机埋往世间一处地点，只留一缕模糊感应作线索——后世循线索到对的地方探索、察觉埋点，再过一道挖掘判定才能取回；挖不开不要紧，遗藏不失，线索还会更清晰。</p>
                   )}
                 </div>
                 );
               })}
             </div>
           </fieldset>
+
+          {/* U-432 借尸转生：本世探索时收下的借尸凭据跨死亡保留
+              到结算——持有时多出这一区（无凭据整区不显示，遵
+              U-613），与赎回/免费带走并列、不花任何点数。选定
+              后下一世姓名/出身按凭据落定（下方出身抽选随之不
+              生效，命格/灵根/天赋照常），且借尸那一世必为人
+              形、不掷非人形态；不选（或再点取消）则凭据作废、
+              照常随机出身——凭据不跨多世囤积。 */}
+          {re.corpseOption && (
+            <fieldset>
+              <legend className="text-sm font-bold">借尸转生 · 凭据在手（可选，不花点数）</legend>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
+                第{re.corpseOption.foundLife}世在「{re.corpseOption.foundLocationName}」收下的凭据随你走到了这一回结算。借尸转生只是多一条路：不选它，下方一切照旧——凭据就此作废，不留下回。
+              </p>
+              <button type="button" disabled={busy} aria-pressed={re.corpseChosen}
+                aria-label={re.corpseOption.tier === "identity"
+                  ? `${re.corpseChosen ? "取消借尸转生" : "借尸转生"}：借逝者身份「${re.corpseOption.name}」转生，下一世姓名落定为${re.corpseOption.name}、出身落定为${re.corpseOption.origin}，起始灵石 +${re.corpseOption.bonusStones}`
+                  : `${re.corpseChosen ? "取消借尸转生" : "借尸转生"}：借无主尸身转生，下一世出身落进中档出身、降生时掷定，姓名照常`}
+                onClick={onSelectCorpseRebirth}
+                className={`mt-2 w-full rounded-xl border-2 p-3 text-left disabled:opacity-40 ${re.corpseChosen ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--border)]"}`}>
+                <span className="flex items-center gap-3">
+                  <span className="glyph-tile text-2xl" aria-hidden>尸</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-song text-sm font-bold">{re.corpseOption.tier === "identity" ? `逝者身份 · ${re.corpseOption.name}（${re.corpseOption.origin}）` : "无主尸身 · 无名无姓"}</span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-[var(--dim)]">
+                      {re.corpseOption.tier === "identity"
+                        ? `借此人身份降生：姓名与出身就按此人落定，还带着他留下的一份家底（起始灵石 +${re.corpseOption.bonusStones}）；命格、灵根、天赋仍走下方降生抽选。`
+                        : "借此尸身降生：出身不再全凭天意乱掷，落进一个中档出身（降生时掷定）；姓名照常自填或随机，命格、灵根、天赋仍走下方降生抽选。"}
+                      借的是人尸——借尸那一世必为人形，不掷非人形态。
+                    </span>
+                    <span className="mt-1 block text-[11px] font-bold text-[var(--gold)]">{re.corpseChosen ? "✓ 已选定借尸转生 · 再点取消（凭据随本次轮回消耗）" : "点此选定借尸转生（不选则凭据作废、照常随机出身）"}</span>
+                  </span>
+                </span>
+              </button>
+              {re.corpseChosen && (
+                <p className="mt-1.5 text-[11px] leading-snug font-bold text-[var(--gold)]">已选定借尸：下方降生抽选里的「出身」一项不再生效{re.corpseOption.tier === "identity" ? "，姓名也按凭据落定、下方姓名框不再生效" : ""}；命格、灵根、天赋三项照常按抽选落定。</p>
+              )}
+            </fieldset>
+          )}
 
           {/* 下一世降生抽选（Q13：各自独立随机/自选；姓名在下方自填或随机） */}
           <fieldset>

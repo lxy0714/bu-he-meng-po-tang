@@ -14,7 +14,7 @@
 import { defineAction, z } from "./platform";
 import { ROUND_GOALS, roundGoalById } from "./data";
 import {
-  ensureRoundGoalCandidates, loadState, notePendingEventBlock, pushLog, questRewardText, roundGoalObjectiveText, saveState,
+ensureRoundGoalCandidates, loadState, notePendingEventBlock, pushLog, questRewardText, roundGoalObjectiveText, saveState,
 } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
 

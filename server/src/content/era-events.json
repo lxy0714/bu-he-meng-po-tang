@@ -1,0 +1,26 @@
+{
+  "chancePct": 30,
+  "dropChanceMult": 1.5,
+  "eras": [
+    {
+      "desc": "天地灵气如潮汐涨落，这一世正逢大潮：灵气充沛到近乎狂暴，吐纳之间如饮江河，关窍也比往日松动；可灵气太盛，冲关时一旦失控，走火入魔的凶险也比平日更烈。",
+      "effectText": "修炼收益 ×1.5、突破难度降低一档；突破失败时走火入魔的概率同步 ×1.5——收益与凶险同涨。",
+      "id": "tide",
+      "name": "灵气潮汐"
+    },
+    {
+      "desc": "这一世，沉睡不知多少年的古迹接连松动出世：残碑离土、秘府开门，连山野间的掉落都比往日丰厚；只是遗迹里的守卫与禁制也随之苏醒，际遇比平日险上一档，山间妖兽也凶上一档。",
+      "effectText": "探索际遇的灵石/修为回报 ×1.5、地点掉落更易出；际遇难度上调一档、路线敌手高一档——收益与危险同涨。",
+      "id": "ruins",
+      "name": "遗迹开启"
+    }
+  ],
+  "multiplier": 1.5,
+  "ruinsEnemyTierStep": 1,
+  "ruinsExploreDcStep": 12,
+  "ruinsWeight": 1,
+  "tideBackfireCap": 0.3,
+  "tideBackfireMult": 1.5,
+  "tideBreakthroughDcStep": 12,
+  "tideWeight": 1
+}

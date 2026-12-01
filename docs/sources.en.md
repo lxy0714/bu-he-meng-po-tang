@@ -35,9 +35,16 @@ In November 2026 the project ran a systematic survey: 100 cultivation/reincarnat
 
 \* No Steam store page for *Xuan-Yuan Sword VI* could be found during the survey, so this source is not fully verified; the mechanism was adopted after evaluation and is flagged here for honesty.
 
-## Artwork
+## Artwork & Audio
 
-The ink-wash images in the game are original assets generated with AI during this project's development (in `client/src/assets/`) and are published with this repository.
+The ink-wash images in the game (location scenes, character portraits, event illustrations) are original assets generated with AI during this project's development (in `client/src/assets/`) and are published with this repository. The game also integrates the following third-party licensed assets, credited identically in-game under Settings → About:
+
+- **Icons**: icons from Game-icons.net (glyph paths extracted into `client/src/game-icons.ts`, rendered monochrome in the UI), licensed CC BY 3.0.
+- **Sound effects & ambience** (`client/src/assets/sfx/`): Kenney (kenney.nl) — the UI Audio, Casino Audio and Digital Audio packs, CC0 1.0; the FilmCow Royalty Free SFX Library by Jason Steele, royalty-free license; CC0 audio files collected from OpenGameArt.
+- **Background music** (`client/src/assets/music/`):
+  - "All The Tea In China" (main menu) and "Imperial China Cinematic" (combat) — Shane Ivers (silvermansound.com), CC BY 4.0.
+  - "Shenyang" (exploration) — Kevin MacLeod (incompetech.com), CC BY.
+  - "Teahouse in the Bamboo Grove" (cultivation) and "Castle Above the Clouds" (reincarnation settlement) — Otomusu (otomusu.com), under the site's free license (commercial use and adaptation allowed, attribution optional).
 
 ## Note
 

@@ -42,12 +42,36 @@ import eventPacksJson from "./content/event-packs.json" with { type: "json" };
 import eventReleasesJson from "./content/event-releases.json" with { type: "json" };
 import locationDropsJson from "./content/location-drops.json" with { type: "json" };
 import exploreTuningJson from "./content/explore-tuning.json" with { type: "json" };
+import exploreDepthJson from "./content/explore-depth.json" with { type: "json" };
+import perilZonesJson from "./content/peril-zones.json" with { type: "json" };
+import gambleNodesJson from "./content/gamble-nodes.json" with { type: "json" };
+import cacheSitesJson from "./content/cache-sites.json" with { type: "json" };
+import selfBuriedJson from "./content/self-buried.json" with { type: "json" };
+import daoyunBeadJson from "./content/daoyun-bead.json" with { type: "json" };
 import timeCostsJson from "./content/time-costs.json" with { type: "json" };
 import craftSkillsJson from "./content/craft-skills.json" with { type: "json" };
 import techniqueMasteryJson from "./content/technique-mastery.json" with { type: "json" };
 import forgeJson from "./content/forge.json" with { type: "json" };
 import artifactSourcesJson from "./content/artifact-sources.json" with { type: "json" };
 import secretRealmsJson from "./content/secret-realms.json" with { type: "json" };
+import relicSitesJson from "./content/relic-sites.json" with { type: "json" };
+import caveEncountersJson from "./content/cave-encounters.json" with { type: "json" };
+import heritageContestJson from "./content/heritage-contest.json" with { type: "json" };
+import wondersJson from "./content/wonders.json" with { type: "json" };
+import spiritTreasuresJson from "./content/spirit-treasures.json" with { type: "json" };
+import huntBeastsJson from "./content/hunt-beasts.json" with { type: "json" };
+import bluffEncountersJson from "./content/bluff-encounters.json" with { type: "json" };
+import beastTideJson from "./content/beast-tide.json" with { type: "json" };
+import eraEventsJson from "./content/era-events.json" with { type: "json" };
+import calamityChainJson from "./content/calamity-chain.json" with { type: "json" };
+import legendsJson from "./content/legends.json" with { type: "json" };
+import corpseRebirthJson from "./content/corpse-rebirth.json" with { type: "json" };
+import retrocognitionJson from "./content/retrocognition.json" with { type: "json" };
+import mindsetsJson from "./content/mindsets.json" with { type: "json" };
+import strongholdsJson from "./content/strongholds.json" with { type: "json" };
+import formsJson from "./content/forms.json" with { type: "json" };
+import realmUnlocksJson from "./content/realm-unlocks.json" with { type: "json" };
+import immortalFatesJson from "./content/immortal-fates.json" with { type: "json" };
 import randomExploreJson from "./content/random-explore.json" with { type: "json" };
 import annualEventsJson from "./content/annual-events.json" with { type: "json" };
 import gridExploreJson from "./content/grid-explore.json" with { type: "json" };
@@ -467,6 +491,158 @@ export interface ExploreTuningDef {
   locations: Record<string, ExploreTuningRowDef>;
 }
 
+// U-418 纵深探索回报挂钩表（深度-难度-回报全在此一处维护，
+// content/explore-depth.json）：深度只由「在同一地点连续探索的步
+// 数」决定（角色字段 exploreDepth/exploreDepthLoc，换地点或轮回
+// 即重置，不新增地图），步数达 minSteps 即入该档：
+// - combatDcBonus：路线战斗/精英节点敌手（既有斗法链 resolve-
+//   Fight）的难度上浮（斗法基准标尺；每档敌手境界 +18，本表
+//   中层 +3 / 深层 +6 = 三分之一档，克制取值）；
+// - exploreDcBonus：本地点探索际遇选项（牌堆事件 + 寻仇）的判
+//   定难度上浮（探索基准标尺，与 Q34 机缘档位上调同记在待决选
+//   项难度里、玩家所见即结算所用）；
+// - rewardMult：通用探索回报倍率——际遇成功时正向的灵石/修为
+//   收益与路线斗法获胜缴获按此放大（向下取整）；只作用于通用
+//   探索回报，不作用于 U-401 秘境固定槽/Boss 奖励、U-399 隐藏
+//   发现与各掉落尾巴（概率通道）、遗藏与任务/委托奖励。
+// 浅层恒为基准（加成 0、倍率 1），与 U-418 之前逐字一致。
+export interface ExploreDepthTierDef {
+  id: string; name: string; minSteps: number;
+  combatDcBonus: number; exploreDcBonus: number; rewardMult: number;
+}
+export interface ExploreDepthDef { tiers: ExploreDepthTierDef[] }
+
+// U-420 高危区域致命探索（与 U-400 地点境界硬锁并存：锁管可达性、
+// 本表管「可达之后有多危险」——不拆锁、不改任何地点门槛）：
+// content/peril-zones.json 一处维护——
+// - zones：高危地点名单与各自的致命际遇（标题/凶物名/配图/迎战
+//   基准难度/获胜缴获）。名单按现有危险度取：万兽山脉、北境雪原、
+//   蓬莱洞天、镇魔关、黄泉鬼域（皆为 U-400 门槛内可达之地）；
+// - baseChancePct：在高危地点探索时，一步探索以致命际遇替换普
+//   通事件的概率（个位数百分比，克制取值）；depthBonusPct 按
+//   U-418 纵深档序（浅/中/深）小幅上浮——越深入险地、凶物越容
+//   易闻着人味找上门；
+// - fightDcPerRealm：迎战难度随境界的斜率（与寻仇 AMBUSH_CHECK
+//   的 dcPerRealm 同值 15，Q34 相对差距原则：境界高了，找上门
+//   的凶物也更强，难度同步缩放，不会随升境变 trivial）。
+// 红线（计划风险提示）：绝不无预警即死——致命际遇恒走待决事件
+// 弹窗、正文明示致命风险、恒含一个 dc 0 的安全撤退选项（无损离
+// 开）；死亡只发生在玩家明知风险仍选迎战且 Q34 斗法链判定失败
+// 之后，失败按横死结算（死因字符串走 checks.ts 的横死口径：基
+// 础记忆保留 0%，封顶规则不动），不另造死亡系统。
+export interface PerilZoneDef {
+  locationId: string; title: string; foeName: string; art: string;
+  fightBaseDc: number; winStones: number; winCult: number;
+}
+export interface PerilZonesDef {
+  baseChancePct: number; depthBonusPct: number[]; fightDcPerRealm: number;
+  zones: PerilZoneDef[];
+}
+
+// U-421 高风险探索节点（献祭/赌博式抉择）：探索时以低概率
+// （chancePct）把本步普通事件替换为一处「认注」的节点（血祭坛/
+// 赌石摊/残破赌局三种皮，content/gamble-nodes.json 一处维护）——
+// 玩家先选抵押类型（气血或灵石）、再选档位（stakePcts：当前量
+// 的 10%/25%/50%，50% 为硬上限、服务端结算时按当前量复核，超
+// 上限的注一律拒绝），也可不赌直接离开（无损）。一次 Q34 探索
+// d80 判定定输赢（判定与结算全走既有 chooseOption 通道）：
+// - 胜率钉死：待决选项的 dc 在摆注时按「winDcBase + 当刻基准修
+//   正（机缘 + 承世玉 + 探索仙命加成）」算定（Q34 相对差距原
+//   则：赌局的门槛随玩家气运同步缩放），故基准胜率恒为
+//   (151 − winDcBase)/150 ≈ 45.3%（winDcBase 83），不随气运涨
+//   落——气运再高也刷不出正期望；
+// - 期望验算（防刷钱红线）：赢得注 × winRewardMult（1.2）的奖
+//   励（押灵石赢灵石、押气血赢修为），输失去全注。单注期望 =
+//   0.4533×1.2 − 0.5467 ≈ −0.003（约 −0.3%/注，保本线下方一
+//   线）——长期必亏、短期看运，正是赌博该有的形状；此验算由
+//   加载自检按同一公式复核（期望 > +1%/注 即拦下）；
+// - 抵押与赔付都按注面精确结算、不吃天赋修正与地点衰减（赌局
+//   明码标价，与 U-377 代价同口径——否则富贵天赋 ×1.5 会把灵
+//   石注的期望顶成正数）；气血抵押输后钳制在 1 点不致死（赌命
+//   不真死，自主口径），绝不走 checkDeath；
+// - 防刷：触发概率低（5%）、单世至多呈现 maxPerLife（3）次
+//   （呈现即计数，离开也算），且注恒 ≤ 当前量一半。
+export interface GambleNodeDef {
+  id: string; title: string; art: string; desc: string;
+}
+export interface GambleNodesDef {
+  chancePct: number; maxPerLife: number; stakePcts: number[]; winDcBase: number; winRewardMult: number;
+  nodes: GambleNodeDef[];
+}
+
+// U-422 前世遗藏随机埋点（系统随机埋点的前世遗藏，与 U-423 玩家
+// 主动定点埋宝严格区分）：轮回结算赎回的遗藏不再由玩家选地点——
+// 埋点在全部 15 处地点中随机生成并存档（veiled），玩家只凭模糊
+// 线索寻挖。本表（content/cache-sites.json）一处维护：
+// - noticeChancePct：到了对的地点探索时，察觉埋点的基础概率；
+//   每失败一次挖掘，线索升一档（clueTier，封顶 2）、察觉概率
+//   按 noticeBonusPerClueTier 递增（封顶 100%）——挖不出只给更
+//   进一步的线索，遗藏不消耗、可再来；
+// - digBaseDc / digDcPerRealm：挖掘判定的基准难度与境界斜率，
+//   结算走 Q34 探索 d80 判定链（机缘检定）；难度记进待决选项
+//   dc，玩家所见即结算所用（与 U-420/U-421 同口径）；
+// - clues：逐地点的模糊线索素材（region 方位 / terrain 地点类
+//   别 / feature 地标特征）——三段文案都不得出现地点名（加载自
+//   检逐字核），玩家界面只见方位与类别、不见地点名；埋点落在
+//   境界未达的锁定地点时，线索在方位之外另附「境界未至」的明
+//   示，避免无声死路（state.ts 的 cacheClueText 拼装）。
+// 遗藏的内容构成、价值与取回效果一律不动（treasures.json 与既
+// 有 applyEffects 口径）；本世没挖出的遗藏随轮回按既有存续规则
+// 留在原地（buried 数组跨世保留，本项不另造规则）。
+export interface CacheClueDef {
+  locationId: string; region: string; terrain: string; feature: string;
+}
+export interface CacheSitesDef {
+  noticeChancePct: number; noticeBonusPerClueTier: number;
+  digBaseDc: number; digDcPerRealm: number;
+  clues: CacheClueDef[];
+}
+
+// U-423 亲手埋宝（死前埋宝主动化）：玩家本世自选一件行囊里的实
+// 物（矿石材料 / 丹药，本命法宝除外——法宝有自有传承通道）亲手
+// 埋在当前地点，留给后世；后世到该地迎战「守宝傀儡」，胜则必
+// 定取回原物、败则宝仍在原地可再战。与 U-422 的系统随机埋点遗
+// 藏（veiled）严格区分：本项的物品、地点全由玩家自选，取回只
+// 认一场斗法胜负，不走传承点赎回、不占轮回结算挑选位。
+// buryMonths / buryActionPoints = 埋宝动作本身的成本（定稿 0：
+// 不耗行动点、不推进月份——与既有 buryTreasure 的零成本口径一
+// 致；取回战斗的耗时/行动点/气血损耗按既有斗法口径，见
+// actions-play 的 retrieveSelfBuried）。守宝傀儡强度按 Q34 相
+// 对差距标定：境界档随取回者当前境界走（guardianTierPerRealm
+// × 境界序号），地点档位（locations.json 的 minRealm 达到
+// guardianTierLocBonusMinRealm）再加 guardianTierLocBonus 档，
+// 战力 = 基准 + 每境增量；难度仍走既有 combatDc 公式，本表只
+// 给傀儡的 tier/might 两元。
+export interface SelfBuriedDef {
+  buryMonths: number; buryActionPoints: number;
+  guardianName: string; guardianDesc: string;
+  guardianMightBase: number; guardianMightPerRealm: number;
+  guardianTierPerRealm: number; guardianTierLocBonus: number;
+  guardianTierLocBonusMinRealm: number; guardianTierMax: number;
+}
+
+// U-424 修为封印进实物（道蕴珠）：本世存活时可自选一部分修为
+// 封入道蕴珠、封存在当前所在地点，下一世亲自到封存地寻回。
+// 与 U-423 亲手埋宝严格区分：那边封的是行囊实物、取回要打一
+// 场守宝傀儡斗法；这边封的是修为本身、取回无战斗无判定（封印
+// 本就是留给后世自己的）。与轮回结算「修为按比例留存」（Q3，
+// 结算基数 = 本世累计修为 totalCultivation）的账目关系：封印
+// 当刻把封印量同时从当前修为与累计修为里扣出——封存部分就此
+// 退出留存基数（不重复计入继承），寻回时全额入账（不重复折
+// 损），两不亏欠。capPct = 封印上限占「本世当前修为」的比例
+//（计划原文定为一成）；seal/retrieve 的行动点与耗时成本在本
+// 表定稿为双 0（克制口径：封印是纯凝练登记、寻回无战斗无判
+// 定，与 U-423 埋宝的零成本先例一致；到封存地的旅行成本照旧
+// 走旅行口径）。同一时间只许封存一颗（GameState.daoyunBead
+// 单槽，与 U-423 的 selfBuried 分槽并存、互不占用）；本世封
+// 下、本世不可自取；未寻回则跨世存续、不随轮回消失。
+export interface DaoyunBeadDef {
+  beadName: string; capPct: number;
+  sealActionPoints: number; sealMonths: number;
+  retrieveActionPoints: number; retrieveMonths: number;
+  sealDesc: string;
+}
+
 // U-608 细时钟核心（Q37 第八轮定夺第一项）：时间单位细化到月——
 // 1 年 = monthsPerYear（12）个月；每个动作的耗时只在本配置表一处
 // 维护（content/time-costs.json）：行动按 costs 推进累计月份（角
@@ -826,6 +1002,61 @@ const exploreTuningSchema = z.strictObject({
   hiddenChancePct: num,
   locations: z.record(z.string(), exploreTuningRowSchema),
 });
+// U-418：纵深探索挂钩表 schema——分档数组（步数门槛/两路难度上
+// 浮/回报倍率），档序与取值域在加载自检里逐项核。
+const exploreDepthTierSchema = z.strictObject({
+  id: z.string(), name: z.string(), minSteps: num,
+  combatDcBonus: num, exploreDcBonus: num, rewardMult: num,
+});
+const exploreDepthSchema = z.strictObject({ tiers: z.array(exploreDepthTierSchema) });
+// U-420：高危区域致命探索表 schema——基础概率/纵深加成数组/斗法
+// 难度境界斜率 + 逐高危地点的致命际遇定义（地点键、文案、迎战基
+// 准难度与获胜缴获）；覆盖与取值域在加载自检里逐项核。
+const perilZoneSchema = z.strictObject({
+  locationId: z.string(), title: z.string(), foeName: z.string(), art: z.string(),
+  fightBaseDc: num, winStones: num, winCult: num,
+});
+const perilZonesSchema = z.strictObject({
+  baseChancePct: num, depthBonusPct: z.array(num), fightDcPerRealm: num,
+  zones: z.array(perilZoneSchema),
+});
+// U-421：高风险探索节点表 schema——触发概率/单世次数上限/抵押档
+// 位/胜负基准难度/赢注倍率 + 三种节点皮（文案）；取值域与期望收
+// 益红线在加载自检里逐项核（见下方 U-421 自检段）。
+const gambleNodeSchema = z.strictObject({
+  id: z.string(), title: z.string(), art: z.string(), desc: z.string(),
+});
+const gambleNodesSchema = z.strictObject({
+  chancePct: num, maxPerLife: num, stakePcts: z.array(num), winDcBase: num, winRewardMult: num,
+  nodes: z.array(gambleNodeSchema),
+});
+// U-422：遗藏随机埋点表 schema——察觉概率/线索档加成/挖掘难度
+// 与斜率 + 逐地点模糊线索素材；覆盖（恰好全部地点）与「文案不
+// 得含地点名」的防泄底红线在加载自检里逐项核。
+const cacheClueSchema = z.strictObject({
+  locationId: z.string(), region: z.string(), terrain: z.string(), feature: z.string(),
+});
+const cacheSitesSchema = z.strictObject({
+  noticeChancePct: num, noticeBonusPerClueTier: num, digBaseDc: num, digDcPerRealm: num,
+  clues: z.array(cacheClueSchema),
+});
+// U-423：亲手埋宝表 schema——埋宝成本（定稿双 0）与守宝傀儡的
+// 强度标定参数（tier/might 的境界/地点两路斜率与封顶）。
+const selfBuriedSchema = z.strictObject({
+  buryMonths: num, buryActionPoints: num,
+  guardianName: z.string(), guardianDesc: z.string(),
+  guardianMightBase: num, guardianMightPerRealm: num,
+  guardianTierPerRealm: num, guardianTierLocBonus: num,
+  guardianTierLocBonusMinRealm: num, guardianTierMax: num,
+});
+// U-424：道蕴珠表 schema——封印上限比例、封印/寻回双侧成本
+//（行动点/月数）与文案；取值域在加载自检里逐项核。
+const daoyunBeadSchema = z.strictObject({
+  beadName: z.string(), capPct: num,
+  sealActionPoints: num, sealMonths: num,
+  retrieveActionPoints: num, retrieveMonths: num,
+  sealDesc: z.string(),
+});
 // U-608：细时钟耗时表 schema——monthsPerYear、八个动作耗时键（键
 // 集由 strictObject 锁死，多键/缺键即拦）、逐目的地旅行月数（键
 // 是地点 id、覆盖与取值范围在加载自检里逐项核）。
@@ -930,6 +1161,285 @@ const secretRealmsSchema = z.strictObject({
   slotChancePct: num, bossChancePct: num, techFallbackLegacyPoints: num,
   realms: z.array(secretRealmSchema),
 });
+// U-425：遗府探秘表 schema——顶层呈现概率/难度境界斜率/高档胜
+// 势门槛 + 逐遗府一行（地点/标题/前辈名号/配图/叙事/基准难度/
+// 传承品阶/珍宝通道）；珍宝通道为判别联合（pill 现成丹药 /
+// artifact 该档法宝），引用完整性与取值域在加载自检里逐项核。
+const relicTreasureSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("pill"), pillId: z.enum(["heal", "cult", "brk"]), pillCount: num }),
+  z.strictObject({ kind: z.literal("artifact"), artifactMinRealm: num, occupiedFallback: commissionRewardSchema }),
+]);
+const relicSiteSchema = z.strictObject({
+  locationId: str, title: str, predecessor: str, art: str, desc: str,
+  dcBase: num, techGrade: z.enum(["凡", "黄", "玄", "地", "天"]),
+  treasure: relicTreasureSchema,
+});
+const relicSitesSchema = z.strictObject({
+  chancePct: num, dcPerRealm: num, highMargin: num,
+  sites: z.array(relicSiteSchema),
+});
+// U-426：前人洞府奇遇表 schema——触发概率/难度境界斜率/每世因
+// 果上限/三类因果的业力定值 + 奇遇皮（洞府形态/前辈名号/叙事/
+// 基准难度）+ 因果池（性质 恩/债/仇 + 缘由文案，{name} 为前辈
+// 名号占位）+ 遗物奖励通道参数（稀有丹药/材料数量、法宝槽占
+// 时折作）；取值域与池完整性在加载自检里逐项核。
+const caveSkinSchema = z.strictObject({
+  id: z.string(), title: z.string(), art: z.string(), predecessor: z.string(), desc: z.string(), dcBase: num,
+});
+const caveKarmaSchema = z.strictObject({
+  kind: z.enum(["恩", "债", "仇"]), reason: z.string(),
+});
+const caveEncountersSchema = z.strictObject({
+  chancePct: num, dcPerRealm: num, maxKarmaPerLife: num,
+  karmaByKind: z.strictObject({ "恩": num, "债": num, "仇": num }),
+  skins: z.array(caveSkinSchema),
+  karmaPool: z.array(caveKarmaSchema),
+  reward: z.strictObject({ pillId: z.enum(["heal", "cult", "brk"]), pillCount: num, oreCount: num, occupiedFallback: commissionRewardSchema }),
+});
+// U-427：非人转世形态表 schema——顶层非人世触发概率/形态事
+// 件呈现概率/难度境界斜率 + 逐形态一行（id/名/叙事/四维倾斜/
+// 寿元倍率/倾斜文案/专属事件池）；专属事件 = 标题/配图/叙事/
+// 行动文案/检定属性/基准难度/成败文案/成功奖励（既有 Effect
+// 通道的灵石/修为/业力子集）。取值域与池完整性在加载自检里
+// 逐项核（每形至少 4 个事件等）。
+const formEventRewardSchema = z.strictObject({
+  cult: num.optional(), stones: num.optional(), karma: num.optional(),
+});
+const formEventSchema = z.strictObject({
+  id: z.string(), title: z.string(), art: z.string(), desc: z.string(),
+  actLabel: z.string(), attr: z.enum(["might", "sense", "fortune", "body"]),
+  dcBase: num, winText: z.string(), failText: z.string(), reward: formEventRewardSchema,
+});
+const formDefSchema = z.strictObject({
+  id: z.string(), name: z.string(), desc: z.string(), tiltText: z.string(),
+  attrDelta: z.strictObject({ might: num, sense: num, fortune: num, body: num }),
+  lifespanMult: num,
+  events: z.array(formEventSchema),
+});
+const formsSchema = z.strictObject({
+  chancePct: num, eventChancePct: num, dcPerRealm: num,
+  forms: z.array(formDefSchema),
+});
+// U-434：轮回心态表 schema——顶层心态际遇呈现概率/难度境界斜
+// 率 + 逐档一行（id/名/起始世数/语气/档位叙事/专属事件子池）；
+// 专属事件与形态事件同形（标题/配图/叙事/行动文案/检定属性/
+// 基准难度/成败文案/成功奖励——既有 Effect 通道的灵石/修为/
+// 业力子集）。档位衔接（首档 minLife 1、严格递增）、基础档池
+// 必须为空（基础池即既有全池）、后两档每池至少 6 个事件等硬
+// 口径在加载自检里逐项核。
+const mindsetEventSchema = z.strictObject({
+  id: z.string(), title: z.string(), art: z.string(), desc: z.string(),
+  actLabel: z.string(), attr: z.enum(["might", "sense", "fortune", "body"]),
+  dcBase: num, winText: z.string(), failText: z.string(), reward: formEventRewardSchema,
+});
+const mindsetTierSchema = z.strictObject({
+  id: z.string(), name: z.string(), minLife: num, tone: z.string(), desc: z.string(),
+  events: z.array(mindsetEventSchema),
+});
+const mindsetsSchema = z.strictObject({
+  chancePct: num, dcPerRealm: num,
+  tiers: z.array(mindsetTierSchema),
+});
+// U-436：开辟新灵脉/新绿洲据点表 schema——顶层呈现概率/境界
+// 斜率/据点上限/年度产出（灵石定额 + 矿石件数）+ 逐适用地点一
+// 行（地点/配图/判定基准/呈现叙事/成败文案/据点名对池）；适用
+// 地点覆盖（恰为沉沙古城/北境雪原/万兽山脉三处边荒地）、名对
+// 唯一与数值红线在加载自检里逐项核。
+const strongholdNameSchema = z.strictObject({
+  veinName: z.string(), oasisName: z.string(),
+});
+const strongholdSiteSchema = z.strictObject({
+  locationId: z.string(), art: z.string(), dcBase: num,
+  desc: z.string(), winText: z.string(), failText: z.string(),
+  names: z.array(strongholdNameSchema),
+});
+const strongholdsSchema = z.strictObject({
+  chancePct: num, dcPerRealm: num, maxStrongholds: num,
+  stonesPerYear: num, orePerYear: num, title: z.string(),
+  sites: z.array(strongholdSiteSchema),
+});
+// U-428：险地传承争夺表 schema——顶层呈现概率/争夺者强度标定
+// （基准战力 + 每境增量）/两件传承的引用（天阶功法 id / 帝兵
+// 法宝 id）/无灵根折点与法宝槽占折作 + 逐高危区一行（地点 /
+// 争夺者名号 / 配图 / 出场叙事）；覆盖（恰为 U-420 高危五区）、
+// 引用与「顶格」口径（功法须天阶、法宝门槛须全池最高）在加载
+// 自检里逐项核。
+const heritageZoneSchema = z.strictObject({
+  locationId: z.string(), rivalName: z.string(), art: z.string(), intro: z.string(),
+});
+const heritageContestSchema = z.strictObject({
+  chancePct: num, rivalMightBase: num, rivalMightPerRealm: num,
+  techniqueId: z.string(), artifactId: z.string(),
+  techFallbackLegacyPoints: num, occupiedFallback: commissionRewardSchema,
+  zones: z.array(heritageZoneSchema),
+});
+// U-429：奇物改命表 schema——顶层呈现概率/修炼加成（全池统
+// 一「一档」，不逐件配数值）+ 奇物池逐件一行（id/名号/配图/
+// 体质名/现世叙事/融入体质文案）；池规模（恰 3 件）与加成红
+// 线（[5, 15] 的「一档」口径）在加载自检里逐项核。
+const wonderItemSchema = z.strictObject({
+  id: z.string(), name: z.string(), art: z.string(), constitution: z.string(), desc: z.string(), fuseText: z.string(),
+});
+const wondersSchema = z.strictObject({
+  chancePct: num, cultivateBonusPct: num,
+  items: z.array(wonderItemSchema),
+});
+// U-442：观摩灵宝表 schema——顶层呈现概率/难度标定（基准难
+// 度 + 每档差距增量）/全满层折修为量 + 灵宝池逐件一行
+//（id/名号/配图/档位/现世叙事/顿悟文案）；池规模（恰 4
+// 件）与数值红线在加载自检里逐项核。
+const spiritTreasureItemSchema = z.strictObject({
+  id: z.string(), name: z.string(), art: z.string(), tier: num, desc: z.string(), insightText: z.string(),
+});
+const spiritTreasuresSchema = z.strictObject({
+  chancePct: num, dcBase: num, dcPerGap: num, fallbackCultivation: num,
+  items: z.array(spiritTreasureItemSchema),
+});
+// U-430：猎杀夺宝表 schema——顶层呈现概率/已学宝术遗种的再
+// 现权重（百分比）+ 遗种池逐种一行（id/名号/配图/出没地点倾
+// 向/出场叙事/强度标定（基准战力 + 每境增量）/宝骨（材料 id
+// 与名号）/宝术（名号/说明/效果文案/修正通道/数值））；池规
+// 模（至少 4 种）、覆盖（高危五区每区至少一种出没）、引用与
+// 宝术数值红线在加载自检里逐项核。
+const huntBaoshuSchema = z.strictObject({
+  name: z.string(), desc: z.string(), effectText: z.string(),
+  channel: z.enum(["combatBonus", "cultivatePct", "restHealPct"]), value: num,
+});
+const huntSpeciesSchema = z.strictObject({
+  id: z.string(), name: z.string(), art: z.string(), intro: z.string(),
+  locationIds: z.array(z.string()),
+  mightBase: num, mightPerRealm: num,
+  boneId: z.string(), boneName: z.string(),
+  baoshu: huntBaoshuSchema,
+});
+const huntBeastsSchema = z.strictObject({
+  chancePct: num, learnedWeightPct: num,
+  species: z.array(huntSpeciesSchema),
+});
+// U-437：借势/虚张声势表 schema——顶层呈现概率/宗门声望换算
+// （每 sectBonusPer 点声望 +1 判定修正、封顶 sectBonusCap）/
+// 借势成功声望增量/借势失败声望扣减/借势判定难度标定（基准
+// + 每境增量）+ 三个皮逐皮一行（id/皮名/配图/出场叙事/对头
+// 名号/对头配档：基准战力 + 每境增量）；皮数量（恰 3）、换
+// 算与难度数值红线在加载自检里逐项核。
+const bluffSkinSchema = z.strictObject({
+  id: z.string(), name: z.string(), art: z.string(), intro: z.string(),
+  foeName: z.string(),
+  mightBase: num, mightPerRealm: num,
+});
+const bluffEncountersSchema = z.strictObject({
+  chancePct: num,
+  sectBonusPer: num, sectBonusCap: num,
+  successSectGain: num, failSectLoss: num,
+  bluffDcBase: num, bluffDcPerRealm: num,
+  skins: z.array(bluffSkinSchema),
+});
+// U-438：百年妖兽之乱表 schema——周期（periodYears 年一
+// 轮）/预警年（warnYearInCycle，周期内第几年出预警）/备战
+// 三动作代价（捐灵石 / 差事加练的月数与行动点成本键 / 加
+// 固城防的灵石与月数）/备战难度修正（每次 prepModifierPer、
+// 至多 prepMax 次、封顶 prepModifierCap）/固守判定难度标定
+// （基准 + 每境增量）/妖潮敌手配档（名号 + 基准战力 + 每
+// 境增量）/三分支结算数值（成功声望/灵石、失败声望/灵石/
+// 气血、疏散灵石）；数值红线在加载自检里逐项核。
+const beastTideSchema = z.strictObject({
+  periodYears: num, warnYearInCycle: num,
+  prepMax: num, prepModifierPer: num, prepModifierCap: num,
+  prepDonateStones: num,
+  prepDrillMonths: num, prepDrillActionPointKey: z.string(),
+  prepFortifyStones: num, prepFortifyMonths: num,
+  holdDcBase: num, holdDcPerRealm: num,
+  foeName: z.string(), foeMightBase: num, foeMightPerRealm: num,
+  successSectGain: num, successStones: num,
+  failSectLoss: num, failStonesLoss: num, failHpLoss: num,
+  evacuateStonesLoss: num,
+});
+// U-439：时代事件表 schema——触发概率（降生整世掷一次）/
+// 全局倍率（单档）/两皮抽皮权重/潮汐皮的突破难度档步与
+// 走火概率倍率及封顶/遗迹皮的探索难度档步、敌手档步与
+// 掉落概率倍率 + 两皮逐皮一行（id/名号/降生叙事/效果说
+// 明）；倍率与概率红线在加载自检里逐项核（倍率必须恰为
+// 定夺的 1.5、概率必须恰为 30、权重必须相等——改口径先
+// 改定夺再改表，自检不许放行第二种数值）。
+const eraDefSchema = z.strictObject({
+  id: z.string(), name: z.string(), desc: z.string(), effectText: z.string(),
+});
+const eraEventsSchema = z.strictObject({
+  chancePct: num, multiplier: num,
+  tideWeight: num, ruinsWeight: num,
+  tideBreakthroughDcStep: num, tideBackfireMult: num, tideBackfireCap: num,
+  ruinsExploreDcStep: num, ruinsEnemyTierStep: num, dropChanceMult: num,
+  eras: z.array(eraDefSchema),
+});
+// U-440：跨轮回量劫链表 schema——顶层呈现概率/难度标定
+//（基准 + 每档差距增量）/参与成功传承点/参与修为量级
+//（基准 + 每境增量）/参与失败气血折损/旁观修为比例/周
+// 期完成奖励 + 四环逐环一行（id/名称/配图/档位/现世叙
+// 事/参与成功文案/参与失败文案/旁观文案）；四环固定顺
+// 序与数值定夺在加载自检里逐项锁死。
+const calamityRingSchema = z.strictObject({
+  id: z.string(), name: z.string(), art: z.string(), tier: num,
+  desc: z.string(), joinText: z.string(), failText: z.string(), watchText: z.string(),
+});
+const calamityChainSchema = z.strictObject({
+  chancePct: num, dcBase: num, dcPerGap: num,
+  joinLegacyPoints: num,
+  cultivationBase: num, cultivationPerRealm: num,
+  failHpLoss: num, watchCultivationPct: num,
+  cycleLegacyPoints: num,
+  rings: z.array(calamityRingSchema),
+});
+// U-431：跨世旁观大事件表 schema——顶层呈现概率 + 传说池逐
+// 则一行（id/名号/配图/旁观之身/旁观视角叙事/后世回响句/两
+// 个见证抉择，每抉择带抉择文案与可选小额感悟收益——收益只
+// 许既有通道 cult/stones/karma，红线在加载自检里逐项核）。
+const legendChoiceSchema = z.strictObject({
+  label: z.string(), resultText: z.string(),
+  reward: z.strictObject({ cult: num, stones: num, karma: num }).partial().optional(),
+});
+const legendSchema = z.strictObject({
+  id: z.string(), name: z.string(), art: z.string(), witnessForm: z.string(),
+  desc: z.string(), echoText: z.string(),
+  choices: z.array(legendChoiceSchema),
+});
+const legendsSchema = z.strictObject({
+  chancePct: num,
+  legends: z.array(legendSchema),
+});
+// U-432：借尸转生表 schema——顶层基础呈现概率/二档（逝者身份）
+// 概率 + 高权重地点名单（古战场类：镇魔关/沉沙古城/黄泉鬼域，
+// 逐处概率）+ 一档（无主尸身）的中档出身池 + 二档具名身份池
+// （名号/固定出身/起始灵石附带/来历叙事）；池规模、出身引用
+// 与数值红线在加载自检里逐项核。
+const corpseIdentitySchema = z.strictObject({
+  id: z.string(), name: z.string(), origin: z.string(), bonusStones: num, desc: z.string(),
+});
+const corpseZoneSchema = z.strictObject({
+  locationId: z.string(), chancePct: num,
+});
+const corpseRebirthSchema = z.strictObject({
+  baseChancePct: num, identityChancePct: num,
+  corpseArt: z.string(), corpseTitle: z.string(), corpseDesc: z.string(),
+  identityArt: z.string(), identityTitle: z.string(), identityDesc: z.string(),
+  zones: z.array(corpseZoneSchema),
+  midOrigins: z.array(z.string()),
+  identities: z.array(corpseIdentitySchema),
+});
+// U-433：寿元回溯表 schema——能力键（为 U-435 预留）/呈现
+// 概率/机会上限/寿元定额（年与月双写、加载自检锁死换算）/
+// 无遗藏兜底灵石 + 逐 NPC 一行回溯档案（所擅功法引用/隐
+// 藏关系标记/一生片段）；覆盖（恰好全部 NPC）、引用与数
+// 值红线在加载自检里逐项核。
+const retroProfileSchema = z.strictObject({
+  npcId: z.string(), techniqueId: z.string(), hiddenMark: z.string(), life: z.string(),
+});
+const retrocognitionSchema = z.strictObject({
+  abilityKey: z.string(), unlockAgeYears: num, awakenLog: z.string(), awakenLogRebirth: z.string(),
+  chancePct: num, maxChances: num,
+  costYears: num, costMonths: num, fallbackStones: num,
+  art: z.string(), title: z.string(), presentDesc: z.string(),
+  profiles: z.array(retroProfileSchema),
+});
 export interface ForgeTierDef { tier: number; id: string; name: string; artifactRealm: number; dc: number; stoneCost: number; buyPrice: number; dropWeight: number; minCraftLevel: number; minRealm: number }
 export interface ForgeDef { dropChancePct: number; tiers: ForgeTierDef[] }
 // U-620：本命法宝多途径获取配置表（来源 Q40，2026-11-16 第十一轮
@@ -992,6 +1502,674 @@ export interface SecretRealmsDef {
   techFallbackLegacyPoints: number;
   realms: SecretRealmDef[];
 }
+// U-425 遗府探秘配置表（计划原文：遗府为固定地点事件，触发一次
+// 判定，成功得珍宝或功法传承其一；遗府每世只可探秘一次；相关项
+// U-426、U-422。计划原文的 d150 口径按已定 Q34 统一改走探索 d80
+// 判定链）：三处现有地点钉为遗府所在（古刹 / 听涛洞府 / 沉沙古
+// 城，名单只在本表 content/relic-sites.json 一处维护）——前辈仙
+// 友轮回转世时遗落的仙缘珍宝与功法传承沉睡于此。与 U-426 严格
+// 区分：U-426 是随机洞府奇遇 + 因果，本项是固定地点 + 珍宝/传
+// 承；与 U-401 三界秘境同在沉沙古城也不冲突（秘境是固定掉落槽
+// + Boss，遗府是一次性探秘判定，两套状态分开记账）。
+// - chancePct：在遗府地点探索时，本世未探过的遗府以此概率呈
+//   现为「遗府探秘」待决事件（走既有事件弹窗）；呈现不计次——
+//   暂且退去不算探过、遗府仍会在后续探索里再现；
+// - 每处遗府每世限探一次：探秘判定一旦掷出（成败均算），该处
+//   本世就此封府、不再呈现（状态存角色 relicSites 字段、本世
+//   制、轮回重置；地点卡与事件文案可查探没探过、探得如何）；
+// - 一次 Q34 探索 d80 判定（机缘检定，难度 = dcBase + dcPer-
+//   Realm × 境界序号，Q34 相对差距：前辈的封印随探者境界同步
+//   缄深）：失败无奖、只留叙事与日志；成功得奖——奖励二选一
+//   由判定档位决定：胜势（归一化 scaledMargin）≥ highMargin
+//   为高档，得功法传承（按 U-401 典籍口径保底学会一门该遗府
+//   品阶 techGrade 的未学功法，该品阶已全学会或无灵根不可学
+//   时折传承点，与秘境典籍同口径同折点数）；胜势未及门槛为
+//   低档，得仙缘珍宝（treasure 通道：pill = 现成稀有丹药、
+//   artifact = 该档未持有法宝——皆走既有奖励通道，不新造物品
+//   体系）。
+export type RelicTreasureDef =
+  | { kind: "pill"; pillId: "heal" | "cult" | "brk"; pillCount: number }
+  | { kind: "artifact"; artifactMinRealm: number; occupiedFallback: Effect };
+export interface RelicSiteDef {
+  locationId: string; title: string; predecessor: string; art: string; desc: string;
+  dcBase: number; techGrade: TechGrade;
+  treasure: RelicTreasureDef;
+}
+export interface RelicSitesDef {
+  chancePct: number; dcPerRealm: number; highMargin: number;
+  sites: RelicSiteDef[];
+}
+// U-426 前人洞府奇遇配置表（计划原文：探索到古洞触发奇遇，有
+// 缘者得之（一次判定），得遗物并附带前人因果一条记入因果清
+// 单；计划原文的 d150 口径按已定 Q34 统一改走探索 d80 判定
+// 链）：与 U-425 严格区分——本项是全图随机奇遇（不钉地点）、
+// 奖励为遗物 + 前人因果；U-425 是固定地点遗府、奖励为珍宝 /
+// 功法传承。目标模式自主口径（2026-11-23 施工定，用户事后可
+// 否决）：
+// - chancePct：任意地点探索时以此低概率呈现一桩洞府奇遇（走
+//   既有待决弹窗），触发位置在秘境/致命际遇/赌博节点/遗府探
+//   秘落空之后、密度/路线之前，与 U-425 在其地点互不占用呈
+//   现位（一支落空才轮到下一支）；
+// - 洞府皮 3 种（无名古洞 / 沉潭遗龛 / 断崖石室），呈现时等
+//   权抽一；事件内一次 Q34 探索 d80 判定（机缘检定，难度 =
+//   皮 dcBase + dcPerRealm × 境界序号，Q34 相对差距）：成功
+//   得前人遗物（既有高价值奖励通道三选一：该档法宝 / 稀有
+//   丹药 / 该档材料，种子抽定，不新造物品）并同时记入一条
+//   「前人因果」；失败无奖无因果、只留叙事；
+// - 前人因果是活条目：对象 = 该洞府前辈名号、缘由 = 因果池
+//   文案（{name} 替换为前辈名号）、性质 = 恩/债/仇（因果池
+//   等权抽定），记入跨世因果清单（GameState.karmaLedger，轮
+//   回不清零、因果界面可查）；因果的数值后果只走既有业力通
+//   道（karmaByKind 定值经 applyEffects 落账，后续结算——突
+//   破业力加成、轮回残片——全沿既有因果系统规则，不另造结
+//   算）；
+// - 防刷闸门：每世经此得因果的次数上限 maxKarmaPerLife（呈
+//   现不计数、成功记因果才计数），达上限后本世不再呈现（不
+//   是「只给遗物」——汇报口径已定：取不再呈现）；轮回开新
+//   世计数归零（角色 caveKarmaCount 字段）。
+export type CaveKarmaKind = "恩" | "债" | "仇";
+export interface CaveSkinDef {
+  id: string; title: string; art: string; predecessor: string; desc: string; dcBase: number;
+}
+export interface CaveKarmaDef { kind: CaveKarmaKind; reason: string }
+export interface CaveEncountersDef {
+  chancePct: number; dcPerRealm: number; maxKarmaPerLife: number;
+  karmaByKind: Record<CaveKarmaKind, number>;
+  skins: CaveSkinDef[];
+  karmaPool: CaveKarmaDef[];
+  reward: { pillId: "heal" | "cult" | "brk"; pillCount: number; oreCount: number; occupiedFallback: Effect };
+}
+// U-427：非人转世一世（计划原文：某一世随机以灵体、动物、植
+// 物等非人形态开局，形态决定该世可触发的事件子池与资源获取
+// 方式；形态只影响本世，不改九境与修为折损）。口径（2026-11-23
+// 目标模式自主口径）：
+// - 触发点只在轮回降生（reincarnate）：第一世恒人形（保新手
+//   开局），第二世起每世按 chancePct（8%，克制低概率）掷一次
+//   （种子流 birth-form），命中后自形态池等权抽一形（种子流
+//   birth-form-pick）；未命中即人形。形态只存本世（角色
+//   formId），死亡照常轮回、下一世重新掷，默认人形；
+// - 形态修正只走既有通道：四维倾斜在降生时叠加到灵根四维上
+//   （与命格 applyDestiny 同口径钳制 ≥1）；寿元倾斜 = 寿元上
+//   限倍率，降生时与升境刷新寿元当刻（ascendAfterBreakthrough
+//   的换境分支，与天赋天生寿长同挂点）叠乘，不另造寿元系统；
+// - 每形配专属事件子池（本表 events，每形至少 4 个，加载自检
+//   把关）：仅该形态的世、探索时按 eventChancePct 呈现（见
+//   actions-play 的 maybePresentFormEvent），结算走 Q34 探索
+//   d80 + 既有 applyEffects 奖励通道，失败无奖无惩（与 U-426
+//   洞府奇遇同口径）；人形世永不呈现（守卫先看形态）；
+// - 其余全部系统（九境、突破、渡劫、轮回结算、记忆规则）与
+//   人形世完全一致，本表不引用、不改动。
+export interface FormEventDef {
+  id: string; title: string; art: string; desc: string;
+  actLabel: string; attr: "might" | "sense" | "fortune" | "body";
+  dcBase: number; winText: string; failText: string;
+  reward: { cult?: number; stones?: number; karma?: number };
+}
+export interface FormDef {
+  id: string; name: string; desc: string; tiltText: string;
+  attrDelta: { might: number; sense: number; fortune: number; body: number };
+  lifespanMult: number;
+  events: FormEventDef[];
+}
+export interface FormsDef {
+  chancePct: number; eventChancePct: number; dcPerRealm: number;
+  forms: FormDef[];
+}
+// U-434 轮回心态配置表（计划原文：按累计轮回次数解锁不同心态
+// 与事件池——三世后解锁「试探」类事件、十世后解锁「掀翻」类事
+// 件；心态只做事件池解锁条件与文本语气，不改判定数值）：
+// - 三档按当前世数（lifeNo，累计轮回口径）划分：1–2 世「谨言
+//   慎行」（基础档，专属池为空——探索所遇即既有全池）、3–9 世
+//   「试探」、10 世起「掀翻」；第 N 世达成当世即解锁（世数取
+//   character.lifeNo 现算，不落存档字段，旧存档零迁移）；
+// - 后两档各配一个专属事件子池（每池 6 个，加载自检把关）：
+//   试探池语气为试水/挑衅/打探，掀翻池为掀桌/夺权/镇压；子池
+//   解锁为累计制——已解锁档的事件不因升档退出抽取（掀翻世同
+//   样能遇试探池事件），未解锁档的事件绝不进入抽取（呈现守
+//   卫先按世数算可抽池，池为空连骰都不掷，见 actions-play 的
+//   maybePresentMindsetEvent）；
+// - 心态不改任何既有事件的判定与数值：子池事件自身走与形态
+//   事件同一条结算链（Q34 探索 d80 + 既有 applyEffects 奖励通
+//   道，成功发奖、失败无奖无惩），难度只由事件基准 + 境界斜
+//   率决定，与心态档位无关。
+export interface MindsetEventDef {
+  id: string; title: string; art: string; desc: string;
+  actLabel: string; attr: "might" | "sense" | "fortune" | "body";
+  dcBase: number; winText: string; failText: string;
+  reward: { cult?: number; stones?: number; karma?: number };
+}
+export interface MindsetTierDef {
+  id: string; name: string; minLife: number; tone: string; desc: string;
+  events: MindsetEventDef[];
+}
+export interface MindsetsDef {
+  chancePct: number; dcPerRealm: number;
+  tiers: MindsetTierDef[];
+}
+// U-436 开辟新灵脉/新绿洲据点配置表（计划原文：探索事件加入
+// 「开辟新灵脉/新绿洲据点」，一次判定定成败——原文 d150，按
+// 全批口径走 Q34 探索判定链；成功后多一处稳定产出（每周期固
+// 定灵石/材料）；据点数量上限三处；相关项 U-385）：
+// - 呈现地点限荒漠/边荒类地点（sites 逐地一行：沉沙古城 / 北
+//   境雪原 / 万兽山脉，配置可调）——只在这些地点探索时按
+//   chancePct（10%）呈现为待决事件走既有弹窗，其余地点连骰
+//   都不掷；据点已达上限（maxStrongholds 3 处）后不再呈现；
+// - 呈现不结算：待决里恒有「暂且放弃」（不掷骰、无得失、不
+//   计——灵脉还在原地，本世仍可再遇）；选「开辟据点」掷一
+//   次 Q34 探索 d80（机缘检定，难度 = 地点 dcBase + dcPer-
+//   Realm × 境界序号，Q34 相对差距）定成败——失败只留叙事
+//   与日志（不开辟、无产出、无额外重罚）；成功在当前地点
+//   落一处据点（据点名按地点风味自 names 池抽一对：灵脉名 +
+//   绿洲名，落盘进角色 strongholds）；
+// - 产出周期对齐既有年度节拍：与 U-409 行动点回满、U-410 年
+//   度事件挂同一跨年信号（advanceMonths）——每跨一年，每处
+//   据点产 stonesPerYear 灵石（15）+ orePerYear 件随机矿石
+//   （1 件，按 forge.json 的 dropWeight 加权、走既有材料通
+//   道 ores），直入账并逐处写日志（见 state.ts 的 settle-
+//   StrongholdYear）；
+// - 据点归玩家名下（不要求已入宗门；计划文案的「宗门产出」
+//   以玩家据点口径落地）；据点为本世资产——轮回清空（降生
+//   构造点给空表），旧存档缺失补空表（从未开辟过，与新世
+//   同口径，不凭空发据点）。
+export interface StrongholdNameDef { veinName: string; oasisName: string }
+export interface StrongholdSiteDef {
+  locationId: string; art: string; dcBase: number;
+  desc: string; winText: string; failText: string;
+  names: StrongholdNameDef[];
+}
+export interface StrongholdsDef {
+  chancePct: number; dcPerRealm: number; maxStrongholds: number;
+  stonesPerYear: number; orePerYear: number; title: string;
+  sites: StrongholdSiteDef[];
+}
+// U-428 险地传承争夺配置表（计划原文：探索险地触发传承争夺事
+// 件，须与敌对修士/NPC 争夺——一次斗法对抗，胜者得九秘、帝兵
+// 级传承其一；争夺事件每世只出现一次）：
+// - 入口按 U-417 解锁表（realm-unlocks.json 的 peril_heritage
+//   行，minRealm 3 元婴）——未达元婴不呈现、服务端同口径拦截
+//   （maybePresentHeritageContest 先查 entryUnlockedFor）；
+// - 呈现地点 = U-420 高危五区（peril-zones.json 名单，本表
+//   zones 逐区一行：争夺者名号 / 配图 / 出场叙事），探索时按
+//   chancePct（5%，低概率）呈现，走既有待决弹窗；
+// - 呈现不计次：待决里恒有「退避离开」（不掷骰、无损、不计
+//   次）；一旦应战即计入「每世一次」（角色 heritageState 置
+//   contested，见 state.ts）——与一名敌对修士走 Q34 斗法链
+//   （resolveFight 本体）对抗：争夺者强度按相对差距标定
+//   （tier = 争夺者境界 = 玩家当前境界、might = rivalMight-
+//   Base + rivalMightPerRealm × 境界序号），量级略高于同档普
+//   通敌手（元婴档 dc 162 vs 同档普通敌手最高 154、禁地 Boss
+//   156），境界高了争夺者同步变强，不会随升境变 trivial；
+// - 胜则二选一夺传承（再摆一桩抉择待决事件）：「九秘」= 一门
+//   独特高阶功法（techniqueId 指向 techniques.json 的天阶功
+//   法，走既有功法系统与知识图鉴——学会设为当前修习、图鉴收
+//   录；无灵根遇引气类学不了时按 U-627 硬分流折传承点 tech-
+//   FallbackLegacyPoints）；「帝兵」= 一件顶级法宝（artifact-
+//   Id 指向 artifacts.json 的帝兵，走既有 settleArtifactGrant
+//   口径——槽空认主、U-618 门槛封存/解封，门槛为全池最高档
+//   渡劫境；槽已占时按 occupiedFallback 折作灵石）；
+// - 败则传承被对方夺走、本世不再出现：只留叙事与一条因果
+//   （跨世因果清单记一条「仇」，对象 = 争夺者）与日志，不额
+//   外重罚（斗法败北本身的伤势按斗法链既有口径，那是斗法本
+//   体、不是额外惩罚）；
+// - 争夺状态存档（character.heritageState："" 未争 / contested
+//   已应战待夺 / won 已夺得 / lost 已被夺走），轮回重置。
+export interface HeritageZoneDef {
+  locationId: string; rivalName: string; art: string; intro: string;
+}
+export interface HeritageContestDef {
+  chancePct: number; rivalMightBase: number; rivalMightPerRealm: number;
+  techniqueId: string; artifactId: string;
+  techFallbackLegacyPoints: number; occupiedFallback: Effect;
+  zones: HeritageZoneDef[];
+}
+// U-429 奇物改命配置表（计划原文：探索偶得奇物融入体内，改
+// 变体质与修炼上限；奇物为一次性事件奖励，融入后修炼速度小
+// 幅提升——上限为正常修炼速度的一档；奇物每世只可得一件，
+// 融入后不可取出；风险注记：需验算防修炼速度膨胀）：
+// - 探索时按 chancePct（4%，低概率、个位数）呈现「奇物现
+//   世」待决事件（走既有弹窗，见 actions-play 的 maybePre-
+//   sentWonder），全图随机、不钉地点；玩家二选一：融入（无
+//   判定无代价、选定即落定）或放弃（不计、奇物消散、本世
+//   仍可再遇）；
+// - 融入即本世永久生效：修炼收益按 cultivateBonusPct
+//   （10%，定为「一档」）放大——走既有修炼结算通道、与仙
+//   命 cultivatePct 分开记账叠乘（各自口径不变），日志明
+//   示；另附体质命名标示（constitution 体质名 + fuseText
+//   体质变化文案）常驻角色页（respond 的 wonder 整形）；
+// - 每世限融一件：角色 wonderId 非空后本世不再呈现（呈现
+//   守卫先看 wonderId、连骰都不掷），融入后不可取出（无任
+//   何取出/替换入口，唯轮回开新世重置）；轮回清空（降生构
+//   造点给空串）；
+// - 奇物池恰 3 件（items：流星泪/地心髓/凤凰羽），机制同
+//   档（加成全池统一、不逐件配数值）、风味不同（名号/体
+//   质/叙事各异），呈现时等权抽一；
+// - 与灵根的关系只作叙事点缀（「改命」文案）：奇物不改灵
+//   根与引气规则本身（U-627 无灵根硬分流不动）——无灵根
+//   的炼体收益同走修炼结算链、同样吃这 +10%（炼体也是修
+//   炼），不动任何灵根判定；
+// - 膨胀验算（2026-11-23）：修炼结算链的乘数全部有界且互
+//   不相干——天赋勤勉 ×1.25 / 道侣同修 ×1.12 / 功法有效加
+//   成 ≤×1.35（天阶 30% + 精通档 +5%）/ 命格 cultPct
+//   ≤×1.20 / 法宝 cultPct ≤×1.18（洞府内 cavePct ≤×1.25，
+//   与 cultPct 同槽互斥）/ 四象共鸣 ×1.05 / 仙命 cultiva-
+//   tePct ≤×1.08；全乘数理论上限：不含奇物约 ×3.03（含洞
+//   府 cavePct 口径约 ×3.22），含奇物 ×1.10 后约 ×3.34
+//   （洞府口径约 ×3.54）——增幅恰为奇物自身的 +10% 相对
+//   值，无自乘路径（每世一件、不可叠第二件），衰减系数
+//   ≤1 只降不升、宗门加成为平加不进乘区。故 cultivate-
+//   BonusPct 在加载自检里锁死 [5, 15] 区间守「一档」口径。
+export interface WonderItemDef {
+  id: string; name: string; art: string; constitution: string; desc: string; fuseText: string;
+}
+export interface WondersDef {
+  chancePct: number; cultivateBonusPct: number;
+  items: WonderItemDef[];
+}
+// U-442 观摩灵宝配置表（用户 2026-11-30 审核批准按推荐方案实
+// 施：观摩先天灵宝触发顿悟）：
+// - 探索时按 chancePct（4%，与 U-429 奇物同量级）在任意地点
+//   呈现「灵宝现世」待决事件（走既有弹窗，见 actions-play 的
+//   maybePresentSpiritTreasure），呈现链排在奇物现世之后、同
+//   一次探索只呈现其一；不设境界门槛、不新增地图地点（文案
+//   只写「灵宝陈列地」）；
+// - 灵宝池恰 4 件（items：诛仙剑阵——诛仙四剑合并算一件 /
+//   太极图 / 盘古幡 / 混沌钟），每件每世只可观摩一次：呈现
+//   时自本世未观摩子池等权抽一，观摩判定掷出即计次（成败
+//   均算、失败也用掉当世这一次），轮回重置（角色 spirit-
+//   Viewed 清空）；转身离开不掷骰、不计，本世仍可再遇；
+// - 判定走 Q34 探索判定：难度按相对差距标定——dc = dcBase
+//   （82）+ dcPerGap（6）×（灵宝档位 tier − 玩家境界序
+//   号），档位与九境同标尺（诛仙剑阵/盘古幡 8、太极图/混
+//   沌钟 7）；结算侧另有难度钳制（有效难度 ≤ 本场骰面上限
+//   −1，见 state.ts 的 spiritTreasureDcClampModifier），绝
+//   不出现数学必败；
+// - 成功奖励：当前已学功法中随机一门 +1 层（层数口径与既
+//   有功法层数系统一致：按每层点数到账、攒满总层数即精
+//   通）；已学功法全部满层（或一门未学）时折作一次修炼量
+//   的修为 fallbackCultivation（40，走既有修为通道）；失
+//   败无惩罚，只记一次观摩经历（日志/编年史留痕）；
+// - 观摩只是顿悟：不获得灵宝本体、不新增法宝、不动任何法
+//   宝/传承点账目；灵宝名号只作叙事与观摩记录，不进角色页
+//   常驻标示（观摩记录只存本世已观摩 id 清单）。
+export interface SpiritTreasureItemDef {
+  id: string; name: string; art: string; tier: number; desc: string; insightText: string;
+}
+export interface SpiritTreasuresDef {
+  chancePct: number; dcBase: number; dcPerGap: number; fallbackCultivation: number;
+  items: SpiritTreasureItemDef[];
+}
+// U-430 猎杀夺宝配置表（计划原文：探索险地触发猎杀事件，打
+// 赢遗种（斗法对抗）即夺宝骨、学得对应宝术（一次性被动）；
+// 探索险地以战养战：猎杀奖励可直接用于下一场猎杀；与 U-428
+// 的区别：本项是猎杀夺取目标能力，U-428 是争夺现成传承）：
+// - 入口按 U-417 解锁表（realm-unlocks.json 的 hunt_treasure
+//   行，minRealm 3 元婴，与 U-428 同档）——未达元婴不呈现、
+//   服务端同口径拦截、无占位行（U-613：maybePresentHunt 先查
+//   entryUnlockedFor，地图卡猎杀行同样只在解锁后渲染）；
+// - 呈现地点 = U-420 高危五区（peril-zones.json 名单）：遗种
+//   逐种带出没地点倾向（locationIds，一至二处、皆须为高危
+//   区），探索身处其出没地时按 chancePct（6%，低概率）呈现
+//   「猎杀」待决事件，走既有待决弹窗；同地多种遗种出没时加
+//   权抽一（种子流 explore:hunt-pick），已学其宝术的遗种权
+//   重降为 learnedWeightPct（25%）——猎杀可重复呈现（与
+//   U-428 每世一次相区分），但宝术到手后该种明显变稀有；
+// - 呈现不计次：待决里恒有「退避离开」（不掷骰、无损、不
+//   计次）；迎战走 Q34 斗法链（resolveFight 本体）：遗种强
+//   度按相对差距标定（tier = 玩家当前境界、might = might-
+//   Base + mightPerRealm × 境界序号），量级与 U-428 争夺者
+//   同档（元婴档 dc 160–168，险地越深越强）；败北按既有斗
+//   法败北口径受伤、但以 nonLethal 钳制不致死（气血最低 1
+//   点、不调 checkDeath）——猎杀是玩家主动迎战的常规斗法，
+//   与 U-420 致命际遇的「败则横死」严格区分；
+// - 胜则夺宝：宝骨入行囊——走既有材料通道（c.ores 计数，
+//   键 = 该种 boneId），并学得对应宝术：宝术为本世被动，逐
+//   条在配置里明示修正通道与数值（baoshu.channel/value，只
+//   许 combatBonus 斗法判定 / cultivatePct 修炼收益 /
+//   restHealPct 休整回复三条既有通道，与 U-419 仙命同一套
+//   通道口径、数值钳在仙命同量级红线内，见加载自检），结
+//   算挂点与仙命/奇物同链分开记账；同种宝术只学一次（角
+//   色 huntArts 存已学遗种 id）——再猎同种只得宝骨；宝术
+//   的斗法向加成天然形成「以战养战」（前一场所得强化后一
+//   场），不另造机制；
+// - 宝术与宝骨皆本世制：轮回清空（降生构造点 huntArts 给
+//   空表、ores 给空表），角色页常驻展示已学宝术与宝骨数
+//   （respond 的 huntArts / huntBeasts 整形）。
+export interface HuntBaoshuDef {
+  name: string; desc: string; effectText: string;
+  channel: "combatBonus" | "cultivatePct" | "restHealPct"; value: number;
+}
+export interface HuntSpeciesDef {
+  id: string; name: string; art: string; intro: string;
+  locationIds: string[];
+  mightBase: number; mightPerRealm: number;
+  boneId: string; boneName: string;
+  baoshu: HuntBaoshuDef;
+}
+export interface HuntBeastsDef {
+  chancePct: number; learnedWeightPct: number;
+  species: HuntSpeciesDef[];
+}
+// U-437 借势/虚张声势配置表（用户 2026-11-27 定夺口径）：探
+// 索遇险时多一条路——把家长辈包装成「隐世老祖」，用宗门声
+// 望代替硬实力把对头唬退：
+// - 独立特殊事件，挂在地点探索的特殊呈现链末位（秘境两支/
+//   致命际遇/传承争夺/猎杀/赌博节点/遗府/洞府奇遇/形态际
+//   遇/奇物现世/旁观大事件/借尸凭据/回溯之机/心态际遇/开辟
+//   据点皆落空后、密度/路线之前），按 chancePct（5%）呈现，
+//   三个皮等权抽一（山匪拦路/别派弟子挑衅/妖修压境）；无任
+//   何境界/宗门/地点门槛，未入宗门、声望为 0 也照常呈现，
+//   无每世次数上限、呈现不计数；呈现本身不消耗月份/行动
+//   点/任何资源（探索动作自身的耗时与行动点是探索本体的
+//   口径、与邻居一致）；「隐世老祖」纯虚构名头，不挂任何
+//   现有 NPC、不动关系系统；
+// - 弹窗三选固定：借势唬人 / 硬扛开打 / 转身退走。退走零
+//   代价、状态零变化（只清待决）；
+// - 借势判定走既有探索判定链（Q34 探索 d80、难度经相对差
+//   距重标，与普通探索事件同一套 rollCheck 机制）：基准难
+//   度 = bluffDcBase + bluffDcPerRealm × 玩家境界序号（对
+//   头档位随境界缩放，与传承争夺对手按境界配档同原则）；
+//   宗门声望折成情境加成算进修正——声望即既有字段 sect-
+//   Contrib（玩家口径称「宗门声望」，不新设字段、不新设
+//   货币），换算 = min(sectBonusCap, floor(sectContrib /
+//   sectBonusPer))（每 10 点 +1、封顶 +5），走判定修正链
+//   （modifier）并在判定明细里以「宗门声望」标签留痕，选
+//   项副文案明示当前加成数值；
+// - 借势成功：无伤解围（气血分毫不动），宗门声望 +suc-
+//   cessSectGain（2）——走 applyReputation 相同的落账方式
+//   写 sectContrib 并在日志/结果文案里明示；借势失败：宗
+//   门声望 −failSectLoss（3，sectContrib 下限 0 沿既有
+//   「不为负」约定），且对头识破、当场在同一次选项结算内
+//   自动转入战斗；
+// - 硬扛开打直接进入同一场战斗：战斗走既有斗法判定链，
+//   对手强度按皮与玩家境界配档（tier = 玩家当前境界、
+//   might = 皮 mightBase + mightPerRealm × 境界序号）；
+//   两条战斗路径都以 nonLethal 口径钳制不致死（与传承争
+//   夺/猎杀夺宝同口径：败北气血钳到 1、绝不走死亡/轮回
+//   流程）；战斗胜 = 解围、无额外声望变动，缴获照斗法链
+//   既定口径（resolveFight 本体自带），不新造奖励；战斗
+//   败 = 受伤了事（气血钳 1），事件了结。
+export interface BluffSkinDef {
+  id: string; name: string; art: string; intro: string;
+  foeName: string;
+  mightBase: number; mightPerRealm: number;
+}
+export interface BluffEncountersDef {
+  chancePct: number;
+  sectBonusPer: number; sectBonusCap: number;
+  successSectGain: number; failSectLoss: number;
+  bluffDcBase: number; bluffDcPerRealm: number;
+  skins: BluffSkinDef[];
+}
+// U-438：周期性大灾「百年妖兽之乱」配置表（计划原文：周期
+// 性大灾——每百年妖兽攻城，宗门需提前备战守护凡人城池，
+// 备战降低大灾难度；成败影响声望与资源）：
+// - 周期按跨世世界历计（世界年 = floor(世界累计月数 / 12)
+//   + 1，世界累计月数 = 历世累计 worldMonths + 本世
+//   totalMonths，见 state.ts 的 worldYearOf）——不按单世
+//   年龄计：寿元上限 120 岁、降生恒 16 岁，按单世年龄 100
+//   岁触发则绝大多数世活不到、大灾成摆设（用户定夺口径）；
+// - 世界年第 warnYearInCycle 年（97）在年度结算呈现一次
+//   「妖潮预警」待决事件（走既有待决事件排队机制顺延、不
+//   吞普通年度事件），预警后开启备战窗口直到大灾触发：
+//   窗口内在地图页顶部出备战卡，三种备战动作（捐灵石 /
+//   差事加练 / 加固城防，代价见本表）各耗其代价，每做一
+//   次本轮大灾难度修正 prepModifierPer（−2），至多
+//   prepMax 次（3）、修正封顶 prepModifierCap（−6）；备
+//   战只进大灾难度修正（判定修正链），不改判定阈值；
+// - 世界年每满 periodYears 年（100）在年度结算呈现「妖
+//   兽之乱」待决事件（排队同预警，同一百年周期只触发一
+//   次），事件三选：出城迎击（既有斗法链对妖潮敌手，敌
+//   手档位按相对差距随玩家境界重标）/ 固守待援（一次探
+//   索判定，难度随境界重标）/ 疏散凡人（无判定：保声望
+//   弃资源）；备战修正叠加到迎击的斗法难度与固守的探索
+//   难度上、走判定修正链在判定明细里留痕；
+// - 成败结算（声望只走既有 sectContrib 通道、下限 0）：
+//   成功声望 +successSectGain、灵石 +successStones；失败
+//   声望 −failSectLoss、灵石 −failStonesLoss（扣到 0）、
+//   气血 −failHpLoss 但钳到至少留 1、绝不致死、不走死亡
+//   流程；疏散：声望/气血不变、灵石 −evacuateStonesLoss
+//   （不足扣到 0）、不发成功奖励，记为已处置；
+// - 大灾结算后本轮备战计数与窗口清零，等下一百年周期。
+//   不碰灵气潮汐、不做量劫链（后续计划项，另行定夺）。
+export interface BeastTideDef {
+  periodYears: number; warnYearInCycle: number;
+  prepMax: number; prepModifierPer: number; prepModifierCap: number;
+  prepDonateStones: number;
+  prepDrillMonths: number; prepDrillActionPointKey: string;
+  prepFortifyStones: number; prepFortifyMonths: number;
+  holdDcBase: number; holdDcPerRealm: number;
+  foeName: string; foeMightBase: number; foeMightPerRealm: number;
+  successSectGain: number; successStones: number;
+  failSectLoss: number; failStonesLoss: number; failHpLoss: number;
+  evacuateStonesLoss: number;
+}
+// U-439：时代事件「灵气潮汐 / 遗迹开启」配置表（用户
+// 2026-11-29 定夺口径）：
+// - 触发：每一世降生时整世掷一次，chancePct（30%）概率赶
+//   上时代事件，第一世也算；没掷中 = 平世，无任何效果。
+//   掷中后按 tideWeight : ruinsWeight（1 : 1，即 50/50）抽
+//   一皮，整世有效、轮回即清、下一世重新掷；老存档正在进
+//   行中的一世不追溯补掷（eraId 缺失按平世，见 savefields
+//   注册表）。
+// - 系数：单档 multiplier（×1.5），收益与危险同乘这一档；
+//   只乘下方两皮字段清单内的字段，不全域乱乘。危险侧严禁
+//   把判定难度数值直接 ×1.5——一律按相对差距原则重标档
+//   位（基准标尺上的档步），且任何受时代影响的判定在结算
+//   时经时代钳制兜底：有效难度 ≤ 本场骰面上限 −1，绝不
+//   出现必败（state.ts 的 eraDcClampModifier，沿 #59 口径）。
+// - 灵气潮汐（tide，偏修炼与突破）字段清单：
+//   收益 ① 修炼修为收益 ×multiplier（修炼结算链专属一乘、
+//   与仙命/奇物/宝术分开记账、该步 floor 取整）；
+//   收益 ② 突破判定难度 −tideBreakthroughDcStep（基准标
+//   尺档步，灵气充沛关窍易开；走 breakthroughCheckParams
+//   单一参数点，风险预览与结算同源）；
+//   危险 ③ 突破失败走火入魔概率 ×tideBackfireMult（封顶
+//   tideBackfireCap；走 backfireChanceFor 单一口径，预览
+//   与结算同源）。
+// - 遗迹开启（ruins，偏探索与机缘）字段清单：
+//   收益 ① 牌堆际遇（presentDrawnEvent 摆出的牌堆事件，
+//   含路线事件节点/经营日常打断/日常委托触发）成功时正
+//   向灵石/修为 ×multiplier（待决事件 era 快照，结算点与
+//   纵深倍率同点叠加、各自取整）；
+//   收益 ② 地点掉落三掷（功法残页/探索拾矿/法宝掉落）命
+//   中概率 ×dropChanceMult（封顶 100%）；
+//   危险 ③ 牌堆际遇选项难度 +ruinsExploreDcStep（基准标
+//   尺档步，呈现时记进待决选项、所见即所用）+ 结算钳制；
+//   危险 ④ 分叉路线战斗/精英节点敌手档位 +ruinsEnemy-
+//   TierStep 档（斗法难度按既有每档公式随档上升、伤害与
+//   缴获按既有公式随档结算）+ 结算钳制。
+// - 清单之外一律不乘：副职/社交/宗门差事/签到/委托奖励/
+//   秘境固定槽/年度事件/翻格/模式探索等皆不在清单内；与
+//   百年妖兽之乱（U-438）互不干扰——妖潮的判定与结算不
+//   挂时代钩子，两者可同世叠加、各自结算。
+// - 呈现：降生日志明示本世时代（平世不写时代行）、角色
+//   页整世常驻时代标记、编年史留一条时代记录（降生日志
+//   本身即编年史条目）。
+export interface EraDef {
+  id: string; name: string; desc: string; effectText: string;
+}
+export interface EraEventsDef {
+  chancePct: number; multiplier: number;
+  tideWeight: number; ruinsWeight: number;
+  tideBreakthroughDcStep: number; tideBackfireMult: number; tideBackfireCap: number;
+  ruinsExploreDcStep: number; ruinsEnemyTierStep: number; dropChanceMult: number;
+  eras: EraDef[];
+}
+// U-440 跨轮回世界大事件链「量劫链」配置表（用户 2026-12-01
+// 审核批准按推荐方案实施）：
+// - 四环固定顺序（rings 数组序即环序）：龙汉初劫 → 巫妖
+//   量劫 → 封神之战 → 西游量劫。每世降生时推进一环：本
+//   世所处环由跨世链进度（GameState.calamityChain）决定，
+//   四世走完一轮（一个周期），之后循环进入下一周期；链
+//   进度跨世累计、轮回绝不清零（与 U-438 世界历同口径、
+//   独立字段，不复用妖潮的周期计数）；
+// - 当环事件：探索时按 chancePct（6%）呈现「量劫临世」
+//   待决事件（走既有弹窗，见 actions-play 的 maybePresent-
+//   CalamityChain），呈现链排在观摩灵宝之后、同一次探索
+//   只呈现其一；每世最多呈现一次（本世当环已结算即不再
+//   呈现），呈现本身不消耗月份/行动点/资源；弹窗二选固
+//   定：参与量劫 / 旁观其变；
+// - 参与：走 Q34 探索判定，难度按相对差距标定——dc =
+//   dcBase（82）+ dcPerGap（6）×（环档位 tier − 玩家境
+//   界序号），环越靠后档位越高（四环档位 2/4/6/8，与九
+//   境同标尺）；结算侧另有难度钳制（有效难度 ≤ 本场骰
+//   面上限 −1，见 state.ts 的 calamityDcClampModifier），
+//   绝不出现数学必败；
+// - 结算：参与成功 → 传承点 +joinLegacyPoints（2）+ 修
+//   为一笔（cultivationBase 25 + cultivationPerRealm 10
+//   × 境界序号，走既有修为通道、不自乘时代/纵深等倍
+//   率）；参与失败 → 仅气血折损 failHpLoss（30，结算钳
+//   到至少留 1、绝不致死、不走死亡流程），无其他惩罚；
+//   旁观 → 无判定无风险，修为 = 参与成功修为 × watch-
+//   CultivationPct（50%），无传承点；
+// - 未亲历：本世始终没撞上当环事件时，环照样在本世结束
+//   （轮回）时推进，编年史把本环结果补记为「未亲历」；
+// - 周期完成奖励：一轮四环全部走完（每环无论参与、旁观
+//   或未亲历均算走完）时，在第四环所在世结束结算时一次
+//   性发传承点 +cycleLegacyPoints（5），每个周期只发一
+//   次，发放留日志与编年史记录；
+// - 第一版不与 U-438 妖潮、U-439 时代做任何数值耦合（可
+//   同世并存、各自结算），只在编年史文案里可互相呼应。
+export interface CalamityRingDef {
+  id: string; name: string; art: string; tier: number;
+  desc: string; joinText: string; failText: string; watchText: string;
+}
+export interface CalamityChainDef {
+  chancePct: number; dcBase: number; dcPerGap: number;
+  joinLegacyPoints: number;
+  cultivationBase: number; cultivationPerRealm: number;
+  failHpLoss: number; watchCultivationPct: number;
+  cycleLegacyPoints: number;
+  rings: CalamityRingDef[];
+}
+// U-431 跨世旁观大事件配置表（计划原文：以前世旁观者身份参
+// 与传说事件——如以锦鲤之身见证衔烛之龙、以飞鸟之世见证涅
+// 槃之凤；旁观只做见证与抉择记录，不参战；前世旁观的传说
+// 会变成后世的世界背景，写入编年史与世界背景文本）：
+// - 入口在探索呈现链末位（秘境两支/致命际遇/传承争夺/猎
+//   杀/赌博节点/遗府/洞府奇遇/形态际遇/奇物现世皆落空后、
+//   密度/路线之前），第二世起（有过前世）才掷呈现骰——第
+//   一世无前世可旁观，守卫先看 lives、连骰都不掷；
+// - 每则传说全存档只可被见证一次：见证集 witnessedLegends
+//   跨世存档（GameState 层、轮回不清零），池抽完即不再呈
+//   现；抉择两个，皆为见证抉择（选哪个都算见证、只记录站
+//   位不同），不掷骰、无斗法、无代价；
+// - 收益克制：一则一得、至多一个抉择带小额感悟收益（既有
+//   通道 cult/stones/karma，红线在加载自检锁死：cult ≤ 20、
+//   stones ≤ 40、|karma| ≤ 2），另一个抉择可纯叙事；不产
+//   出记忆碎片（前世之谜主线专属物），不改任何判定与数值
+//   体系；
+// - 回响落点：见证当刻写入编年史（pushLog）；后世在轮回历
+//   史页「见闻录」折叠区逐则可查（名号/见证之世/所选抉择/
+//   回响句）；降生页（Creation，每世降生都经此页）带一句
+//   最近见证传说的世界背景引用（echoText）。
+export interface LegendChoiceDef {
+  label: string; resultText: string;
+  reward?: { cult?: number; stones?: number; karma?: number };
+}
+export interface LegendDef {
+  id: string; name: string; art: string; witnessForm: string;
+  desc: string; echoText: string;
+  choices: LegendChoiceDef[];
+}
+export interface LegendsDef {
+  chancePct: number;
+  legends: LegendDef[];
+}
+// U-432 借尸转生配置表（计划原文 + Q28 已定口径：借尸转生只做
+// 与默认随机出身并存的可选转生方式，不替换 Q6/Q11/Q13 的随机
+// 出身规则；没尸体/身份时走正常随机出身、绝不卡轮回流程）：
+// - 凭据两档：一档「无主尸身」——无名无姓，借之转生则下一世
+//   出身落进中档出身池（midOrigins，降生时自池中掷定），姓名
+//   照常自填或随机；二档「逝者身份」——具名身份，姓名与出身
+//   按身份落定（identities 逐条固定），另带一份小额开局附带
+//   （起始灵石 bonusStones，进新世的 50 灵石基数上叠加，走
+//   既有灵石通道，不新造货币）；两档的命格/灵根/天赋皆仍走
+//   Q13 降生抽选原流程；
+// - 获取通道：探索稀有事件——任意地点按 baseChancePct（3%）
+//   呈现，古战场类地点（zones：镇魔关/沉沙古城/黄泉鬼域）权
+//   重更高（7–8%）；事件内可取可弃（取则凭据落盘、弃则无得
+//   失不计）；凭据单槽持有（已持有时不再呈现），本世内持有
+//   并跨死亡保留到轮回结算；
+// - 结算口径：结算时若持有凭据，多出一个「借尸转生」可选项
+//   （无凭据时该选项不出现，遵 U-613）；选借尸则凭据消耗、
+//   下一世姓名/出身按凭据落定；不选则凭据作废（不跨多世囤
+//   积），照常随机出身；借尸必为人形世（借的是人尸）——当
+//   世不再掷 U-427 非人形态；结算主流程（传承点赎回/免费带
+//   走功法/轮回点/记忆判定）顺序与规则一律不动，借尸只是并
+//   列新增的一项出身落定方式。
+export interface CorpseIdentityDef {
+  id: string; name: string; origin: string; bonusStones: number; desc: string;
+}
+export interface CorpseZoneDef {
+  locationId: string; chancePct: number;
+}
+export interface CorpseRebirthDef {
+  baseChancePct: number; identityChancePct: number;
+  corpseArt: string; corpseTitle: string; corpseDesc: string;
+  identityArt: string; identityTitle: string; identityDesc: string;
+  zones: CorpseZoneDef[];
+  midOrigins: string[];
+  identities: CorpseIdentityDef[];
+}
+// U-433 寿元回溯配置表（计划原文：探索事件奖励改为回溯机
+// 会，玩家付寿元（定额，如 5 年）回溯一位 NPC 的一生，得
+// 其经历信息（功法线索/遗藏位置/仇敌关系其一）；寿元即货
+// 币，信息本身就是战利品；回溯不改变被回溯者的状态；相
+// 关项 U-435）：
+// - abilityKey 为能力键 "retrocognition"——U-433 只登记此
+//   键；开启门闩由 U-435 统一加（见下「U-435 金手指延迟开
+//   启」段与 state.ts 的 retroGateUnlocked/syncRetroGate）；
+// - U-435 金手指延迟开启：推演/预知类能力统一门闩——解锁
+//   节点 = 第一世年满 unlockAgeYears 岁（16）；未解锁期间
+//   回溯之机不呈现、社交页回溯入口整段不可见、retrocognize
+//   服务端同口径拦截（三层一致）；一旦解锁为永久解锁（跨
+//   世标记 retroUnlocked 随魂长驻，第二世起开局即有），解
+//   锁瞬间记一条一次性觉醒叙事日志（awakenLog，只叙事不发
+//   奖励）。当前游戏内实际存在的推演/预知类能力只有本项回
+//   溯（卜卦推演副职尚未实装、无对象可锁，落地时按同一门
+//   闩挂 retroGateUnlocked）；
+// - 获取：探索稀有事件「回溯之机」——任意地点按 chancePct
+//   （5%）呈现待决事件，收下得 1 次机会记入角色 retro-
+//   Chances（本世制），可攒、上限 maxChances（3 次，满额
+//   不再呈现）；
+// - 发动：在社交页对一位已结识 NPC 发动（retrocognize 动
+//   作）——消耗 1 次机会 + 寿元定额 costYears 年（cost-
+//   Months 60 个月，自寿元上限 lifespan 扣减、走既有寿元
+//   账目 lifespanMonthsOf/lifespanMonthsLeft）：剩余寿元
+//   须严格大于定额才付得起（付后至少留 1 个月），不足时
+//   服务端拦下并明示，绝不因回溯直接致死（结算不调
+//   checkDeath、不推进累计月份）；
+// - 回报三类真实可用的信息之一（种子流 retro:kind 等权
+//   掷定，逐类映射既有系统，禁止空文案奖励）：①功法线
+//   索——揭示该 NPC 所擅功法（profiles.techniqueId），并
+//   对玩家当前修习功法走既有 gainTechniqueProficiency
+//   通道得一次参悟（practice 涨幅 +6 点层数进度；未习功
+//   法时参悟折作修为 +20 走 applyEffects）；②遗藏位置
+//   ——本世一处 U-422 随机埋点遗藏（veiled）的线索档位
+//   +1（封顶 CACHE_CLUE_TIER_MAX，线索文本与察觉概率随
+//   档提升，玩家所见即所得）；无 veiled 遗藏时折为该
+//   NPC 的私藏线索——按其生平所指寻回小额灵石（fall-
+//   backStones，走既有 applyEffects 灵石通道）；③仇敌关
+//   系——揭示该 NPC 的隐藏关系/敌意标记（profiles.
+//   hiddenMark），记入角色 retroMarks 并在社交界面常驻
+//   标示（该 NPC 已揭示过此标记时本路自动折为功法线索
+//   路，不重复卖同一条信息）；
+// - 回溯叙事呈现该 NPC 的一生片段（profiles.life，按
+//   NPC 逐人写定、进本配置表）；回溯不改变被回溯者的任
+//   何状态数值：relations 的 kind/bond/note 一字不动（结
+//   算函数从不写 relations，标记另存 retroMarks），好
+//   感/关系/存亡全不变。
+export interface RetroProfileDef {
+  npcId: string; techniqueId: string; hiddenMark: string; life: string;
+}
+export interface RetrocognitionDef {
+  abilityKey: string; unlockAgeYears: number; awakenLog: string; awakenLogRebirth: string;
+  chancePct: number; maxChances: number;
+  costYears: number; costMonths: number; fallbackStones: number;
+  art: string; title: string; presentDesc: string;
+  profiles: RetroProfileDef[];
+}
 function load<T>(name: string, schema: z.ZodType<T>, raw: unknown): T {
   const r = schema.safeParse(raw);
   if (!r.success) {
@@ -1038,6 +2216,12 @@ export const EVENT_PACKS: EventPacksDef = load("event-packs.json", eventPacksSch
 export const EVENT_RELEASES: EventReleasesDef = load("event-releases.json", eventReleasesSchema, eventReleasesJson);
 export const LOCATION_DROPS: LocationDropsDef = load("location-drops.json", locationDropsSchema, locationDropsJson);
 export const EXPLORE_TUNING: ExploreTuningDef = load("explore-tuning.json", exploreTuningSchema, exploreTuningJson);
+export const EXPLORE_DEPTH: ExploreDepthDef = load("explore-depth.json", exploreDepthSchema, exploreDepthJson);
+export const PERIL_ZONES: PerilZonesDef = load("peril-zones.json", perilZonesSchema, perilZonesJson);
+export const GAMBLE_NODES: GambleNodesDef = load("gamble-nodes.json", gambleNodesSchema, gambleNodesJson);
+export const CACHE_SITES: CacheSitesDef = load("cache-sites.json", cacheSitesSchema, cacheSitesJson);
+export const SELF_BURIED: SelfBuriedDef = load("self-buried.json", selfBuriedSchema, selfBuriedJson);
+export const DAOYUN_BEAD: DaoyunBeadDef = load("daoyun-bead.json", daoyunBeadSchema, daoyunBeadJson);
 export const TIME_COSTS: TimeCostsDef = load("time-costs.json", timeCostsSchema, timeCostsJson);
 export const ACTION_POINTS: ActionPointsDef = load("action-points.json", actionPointsSchema, actionPointsJson);
 export const CRAFT_SKILLS: CraftSkillsDef = load("craft-skills.json", craftSkillsSchema, craftSkillsJson);
@@ -1045,11 +2229,471 @@ export const TECHNIQUE_MASTERY: TechniqueMasteryDef = load("technique-mastery.js
 export const FORGE: ForgeDef = load("forge.json", forgeSchema, forgeJson);
 export const ARTIFACT_SOURCES: ArtifactSourcesDef = load("artifact-sources.json", artifactSourcesSchema, artifactSourcesJson);
 export const SECRET_REALMS: SecretRealmsDef = load("secret-realms.json", secretRealmsSchema, secretRealmsJson);
+export const RELIC_SITES: RelicSitesDef = load("relic-sites.json", relicSitesSchema, relicSitesJson);
+export const CAVE_ENCOUNTERS: CaveEncountersDef = load("cave-encounters.json", caveEncountersSchema, caveEncountersJson);
+export const FORMS: FormsDef = load("forms.json", formsSchema, formsJson);
+export const HERITAGE_CONTEST: HeritageContestDef = load("heritage-contest.json", heritageContestSchema, heritageContestJson);
+export const WONDERS: WondersDef = load("wonders.json", wondersSchema, wondersJson);
+export const SPIRIT_TREASURES: SpiritTreasuresDef = load("spirit-treasures.json", spiritTreasuresSchema, spiritTreasuresJson);
+export const HUNT_BEASTS: HuntBeastsDef = load("hunt-beasts.json", huntBeastsSchema, huntBeastsJson);
+export const BLUFF_ENCOUNTERS: BluffEncountersDef = load("bluff-encounters.json", bluffEncountersSchema, bluffEncountersJson);
+export const BEAST_TIDE: BeastTideDef = load("beast-tide.json", beastTideSchema, beastTideJson);
+export const ERA_EVENTS: EraEventsDef = load("era-events.json", eraEventsSchema, eraEventsJson);
+export const CALAMITY_CHAIN: CalamityChainDef = load("calamity-chain.json", calamityChainSchema, calamityChainJson);
+export const LEGENDS: LegendsDef = load("legends.json", legendsSchema, legendsJson);
+export const CORPSE_REBIRTH: CorpseRebirthDef = load("corpse-rebirth.json", corpseRebirthSchema, corpseRebirthJson);
+export const RETROCOGNITION: RetrocognitionDef = load("retrocognition.json", retrocognitionSchema, retrocognitionJson);
+export const MINDSETS: MindsetsDef = load("mindsets.json", mindsetsSchema, mindsetsJson);
+export const STRONGHOLDS: StrongholdsDef = load("strongholds.json", strongholdsSchema, strongholdsJson);
 
 // U-401：按地点取秘境定义（非秘境地点返回 undefined，调用方不掷
 // 秘境槽位/Boss 判定，探索流程与改前逐字一致）。
 export function secretRealmAt(locationId: string): SecretRealmDef | undefined {
   return SECRET_REALMS.realms.find((r) => r.locationId === locationId);
+}
+
+// U-425：按地点取遗府定义（非遗府地点返回 undefined，调用方不掷
+// 遗府呈现判定，探索流程与改前逐字一致）。
+export function relicSiteAt(locationId: string): RelicSiteDef | undefined {
+  return RELIC_SITES.sites.find((s) => s.locationId === locationId);
+}
+
+// U-425：遗府探秘判定难度——地点基准 + 境界斜率（Q34 相对差距：
+// 境界高了，前辈留下的封印也更深，难度同步缩放）；记进待决选项
+// dc，玩家所见即结算所用（与 U-420/U-422 同口径）。
+export function relicExploreDcFor(def: RelicSiteDef, realmIdx: number): number {
+  return def.dcBase + RELIC_SITES.dcPerRealm * Math.max(0, realmIdx);
+}
+
+// U-425：遗府珍宝的人话名（地点卡/事件文案/日志共用，与服务端
+// 发放同一份配置现算）：丹药通道 = 丹药名 × 数量；法宝通道 =
+// 该档法宝一件（档名按法宝门槛境界取「X 境档法宝」）。
+export function relicTreasureLabel(def: RelicSiteDef): string {
+  const t = def.treasure;
+  if (t.kind === "pill") return `${SHOP[t.pillId].name} ×${t.pillCount}`;
+  return `${CLASSIC_REALMS[t.artifactMinRealm]?.name ?? ""}境档法宝一件`;
+}
+
+// U-426：按 id 取洞府奇遇皮（chooseOption 结算时按待决事件 id
+// 回查；查无此皮时调用方按事件失效处理）。
+export function caveSkinById(id: string): CaveSkinDef | undefined {
+  return CAVE_ENCOUNTERS.skins.find((s) => s.id === id);
+}
+
+// U-426：洞府奇遇判定难度——皮基准 + 境界斜率（Q34 相对差距：
+// 前辈的封印随来者境界同步缄深，与 U-425 遗府同口径）；记进
+// 待决选项 dc，玩家所见即结算所用。
+export function caveEncounterDcFor(skin: CaveSkinDef, realmIdx: number): number {
+  return skin.dcBase + CAVE_ENCOUNTERS.dcPerRealm * Math.max(0, realmIdx);
+}
+
+// U-429：按 id 取奇物定义（chooseOption 结算时按待决事件 id
+// 回查、角色页整形时按存档 wonderId 回查；查无此奇物时调用
+// 方按未融入/事件失效处理）。
+export function wonderById(id: string): WonderItemDef | undefined {
+  return WONDERS.items.find((w) => w.id === id);
+}
+
+// U-442：按 id 取灵宝定义（chooseOption 结算时按待决事件 id
+// 回查；查无此灵宝时调用方按事件失效处理）。
+export function spiritTreasureById(id: string): SpiritTreasureItemDef | undefined {
+  return SPIRIT_TREASURES.items.find((t) => t.id === id);
+}
+
+// U-442：观摩判定难度——相对差距标定（灵宝档位 vs 玩家境
+// 界：档位每高一境难度 +dcPerGap，玩家境界追平/反超则同
+// 步降低，下限 1）；记进待决选项 dc，玩家所见即结算所用
+//（与 U-425/U-427 同口径）；结算侧另有钳制兜底（有效难
+// 度 ≤ 骰面上限 −1），本函数只出基准难度。
+export function spiritTreasureDcFor(item: SpiritTreasureItemDef, realmIdx: number): number {
+  return Math.max(1, SPIRIT_TREASURES.dcBase + SPIRIT_TREASURES.dcPerGap * (item.tier - Math.max(0, realmIdx)));
+}
+
+// U-440：按环序取量劫环定义（环序收敛到 [0, rings.length)
+// ——链状态推进与迁移初始化都只写此区间内的值，此处再兜
+// 一层，越界按首环处理，绝不返回 undefined）。
+export function calamityRingAt(ringIndex: number): CalamityRingDef {
+  const rings = CALAMITY_CHAIN.rings;
+  const idx = Number.isFinite(ringIndex) ? Math.floor(ringIndex) : 0;
+  return rings[((idx % rings.length) + rings.length) % rings.length] ?? rings[0]!;
+}
+
+// U-440：按 id 取量劫环定义（chooseOption 结算时按待决事件
+// id 回查；查无此环时调用方按事件失效处理）。
+export function calamityRingById(id: string): CalamityRingDef | undefined {
+  return CALAMITY_CHAIN.rings.find((r) => r.id === id);
+}
+
+// U-440：参与量劫判定难度——相对差距标定（环档位 vs 玩家
+// 境界：档位每高一境难度 +dcPerGap，玩家境界追平/反超则
+// 同步降低，下限 1）；记进待决选项 dc，玩家所见即结算所
+// 用（与 U-442 同口径）；结算侧另有钳制兜底（有效难度 ≤
+// 本场骰面上限 −1），本函数只出基准难度。
+export function calamityDcFor(ring: CalamityRingDef, realmIdx: number): number {
+  return Math.max(1, CALAMITY_CHAIN.dcBase + CALAMITY_CHAIN.dcPerGap * (ring.tier - Math.max(0, realmIdx)));
+}
+
+// U-440：参与成功修为量——按玩家境界给一笔（基准 + 每境
+// 增量，量级与既有事件修为同档）；旁观修为按配置比例
+//（watchCultivationPct）取其一部分（向下取整）。
+export function calamityCultivationFor(realmIdx: number): number {
+  return CALAMITY_CHAIN.cultivationBase + CALAMITY_CHAIN.cultivationPerRealm * Math.max(0, realmIdx);
+}
+export function calamityWatchCultivationFor(realmIdx: number): number {
+  return Math.floor(calamityCultivationFor(realmIdx) * CALAMITY_CHAIN.watchCultivationPct / 100);
+}
+
+// U-431：按 id 取传说定义（chooseOption 结算时按待决事件 id
+// 回查；查无此传说时调用方按事件失效处理）。
+export function legendById(id: string): LegendDef | undefined {
+  return LEGENDS.legends.find((l) => l.id === id);
+}
+
+// U-432：借尸凭据在某地点的呈现概率——古战场类地点（zones
+// 名单）用各自的高权重概率，其余地点用基础概率。
+export function corpseChancePctFor(locationId: string): number {
+  return CORPSE_REBIRTH.zones.find((zn) => zn.locationId === locationId)?.chancePct ?? CORPSE_REBIRTH.baseChancePct;
+}
+
+// U-432：按 id 取逝者身份定义（chooseOption 结算时按待决标
+// 记回查、轮回降生落定时按凭据回查；查无此身份时调用方按
+// 事件失效/凭据失效处理）。
+export function corpseIdentityById(id: string): CorpseIdentityDef | undefined {
+  return CORPSE_REBIRTH.identities.find((i) => i.id === id);
+}
+
+// U-433：按 NPC id 取回溯档案（retrocognize 结算与呈现时回
+// 查；查无此档案时调用方按不可回溯处理——加载自检保证全
+// NPC 覆盖，正常流程恒有档案）。
+export function retroProfileByNpc(npcId: string): RetroProfileDef | undefined {
+  return RETROCOGNITION.profiles.find((p) => p.npcId === npcId);
+}
+
+// U-427：按 id 取非人形态定义（人形 "human" 与未知 id 皆返回
+// undefined——调用方据此按人形世处理，形态守卫的唯一入口）。
+export function formById(id: string): FormDef | undefined {
+  return FORMS.forms.find((f) => f.id === id);
+}
+
+// U-427：按事件 id 在全部形态池里回查专属事件（chooseOption 结
+// 算时按待决事件 id 回查，返回所属形态与事件本体；查无此事件
+// 时调用方按事件失效处理）。事件 id 全池唯一（加载自检把关）。
+export function formEventById(eventId: string): { form: FormDef; event: FormEventDef } | undefined {
+  for (const form of FORMS.forms) {
+    const event = form.events.find((e) => e.id === eventId);
+    if (event) return { form, event };
+  }
+  return undefined;
+}
+
+// U-427：形态专属事件判定难度——事件基准 + 境界斜率（Q34 相对
+// 差距，与 U-425/U-426 同口径）；记进待决选项 dc，玩家所见即
+// 结算所用。
+export function formEventDcFor(event: FormEventDef, realmIdx: number): number {
+  return event.dcBase + FORMS.dcPerRealm * Math.max(0, realmIdx);
+}
+
+// U-434：按世数取当前心态档——档位表按 minLife 升序（加载自检
+// 把关），取 minLife ≤ 世数的最后一档；世数 < 1（无角色推导）
+// 回退首档。世数口径 = 当前角色 lifeNo（第 N 世当世即按第 N
+// 世算），与 U-394 分包解锁同一口径。
+export function mindsetTierForLife(lifeNo: number): MindsetTierDef {
+  let tier = MINDSETS.tiers[0] as MindsetTierDef;
+  for (const t of MINDSETS.tiers) if (lifeNo >= t.minLife) tier = t;
+  return tier;
+}
+
+// U-434：按世数取下一档心态（已是最高档时返回 undefined）——
+// 客户端「下一档解锁提示」与服务端同一份推导，所见即所解锁。
+export function nextMindsetTierForLife(lifeNo: number): MindsetTierDef | undefined {
+  return MINDSETS.tiers.find((t) => t.minLife > lifeNo);
+}
+
+// U-434：按世数取已解锁的全部心态子池事件（累计解锁——低档事
+// 件升档后仍在池中）——每条带其所属档位（呈现/结算标记用）。
+// 探索抽取的唯一入口：未解锁档的事件从不出现在返回值里。
+export function mindsetPoolForLife(lifeNo: number): { tier: MindsetTierDef; event: MindsetEventDef }[] {
+  const pool: { tier: MindsetTierDef; event: MindsetEventDef }[] = [];
+  for (const tier of MINDSETS.tiers) {
+    if (lifeNo < tier.minLife) continue;
+    for (const event of tier.events) pool.push({ tier, event });
+  }
+  return pool;
+}
+
+// U-434：按事件 id 在全部心态子池里回查专属事件（chooseOption
+// 结算时按待决事件 id 回查，返回所属档位与事件本体；查无此事
+// 件时调用方按事件失效处理）。事件 id 全池唯一（加载自检）。
+export function mindsetEventById(eventId: string): { tier: MindsetTierDef; event: MindsetEventDef } | undefined {
+  for (const tier of MINDSETS.tiers) {
+    const event = tier.events.find((e) => e.id === eventId);
+    if (event) return { tier, event };
+  }
+  return undefined;
+}
+
+// U-434：心态专属事件判定难度——事件基准 + 境界斜率（Q34 相对
+// 差距，与 U-427 形态事件同口径；心态档位本身不进难度公式）；
+// 记进待决选项 dc，玩家所见即结算所用。
+export function mindsetEventDcFor(event: MindsetEventDef, realmIdx: number): number {
+  return event.dcBase + MINDSETS.dcPerRealm * Math.max(0, realmIdx);
+}
+
+// U-436：按地点取据点开辟定义（非适用地点返回 undefined，调用
+// 方不掷呈现判定——呈现地点限配置表 sites 的荒漠/边荒类地点，
+// 探索流程与改前逐字一致）。
+export function strongholdSiteAt(locationId: string): StrongholdSiteDef | undefined {
+  return STRONGHOLDS.sites.find((s) => s.locationId === locationId);
+}
+
+// U-436：据点开辟判定难度——地点基准 + 境界斜率（Q34 相对差
+// 距，与 U-425/U-434 同口径）；记进待决选项 dc，玩家所见即结
+// 算所用。
+export function strongholdDcFor(site: StrongholdSiteDef, realmIdx: number): number {
+  return site.dcBase + STRONGHOLDS.dcPerRealm * Math.max(0, realmIdx);
+}
+
+// U-428：按地点取险地传承争夺定义（非高危五区返回 undefined，
+// 调用方不掷呈现判定，探索流程与改前逐字一致）。
+export function heritageZoneAt(locationId: string): HeritageZoneDef | undefined {
+  return HERITAGE_CONTEST.zones.find((zn) => zn.locationId === locationId);
+}
+
+// U-428：争夺者的强度标定（Q34 相对差距）——tier = 玩家当前境
+// 界序号（钳在经典九境内）、might = 基准 + 每境增量；难度走既
+// 有 combatDc 公式（combatDcFor），本函数只出 tier/might 两元，
+// 与 U-423 守宝傀儡的标定同构。量级略高于同档普通敌手：元婴
+// 档（realmIdx 3）tier 3 / might 38 → dc 162，同档普通敌手最
+// 高 154（镇魔关魔将 tier 3 / might 30）。
+export function heritageRivalStats(realmIdx: number): { tier: number; might: number } {
+  const r = Math.max(0, Math.min(realmIdx, CLASSIC_REALMS.length - 1));
+  return { tier: r, might: HERITAGE_CONTEST.rivalMightBase + HERITAGE_CONTEST.rivalMightPerRealm * r };
+}
+
+// U-430：按 id 取太古遗种定义（chooseOption 结算时按待决事
+// 件 id 回查、角色页整形时按存档 huntArts 回查；查无此种时
+// 调用方按事件失效/未学处理）。
+export function huntBeastById(id: string): HuntSpeciesDef | undefined {
+  return HUNT_BEASTS.species.find((s) => s.id === id);
+}
+
+// U-430：在某地点出没的遗种（出没倾向含此地点的全部种，非
+// 猎杀地点返回空表，调用方不掷呈现判定，探索流程与改前逐字
+// 一致）。
+export function huntSpeciesAt(locationId: string): HuntSpeciesDef[] {
+  return HUNT_BEASTS.species.filter((s) => s.locationIds.includes(locationId));
+}
+
+// U-430：遗种的强度标定（Q34 相对差距）——tier = 玩家当前境
+// 界序号（钳在经典九境内）、might = 该种基准 + 每境增量；难
+// 度走既有 combatDc 公式（combatDcFor），本函数只出 tier/
+// might 两元，与 U-428 争夺者标定同构。量级：元婴档（realm-
+// Idx 3）梼杌 dc 160 → 混沌 dc 168，与争夺者（162）同档、险
+// 地越深的遗种越强，境界高了遗种同步变强，不会随升境变
+// trivial。
+export function huntBeastStats(species: HuntSpeciesDef, realmIdx: number): { tier: number; might: number } {
+  const r = Math.max(0, Math.min(realmIdx, CLASSIC_REALMS.length - 1));
+  return { tier: r, might: species.mightBase + species.mightPerRealm * r };
+}
+
+// U-437：按 id 取借势事件的皮（chooseOption 结算时按待决事
+// 件 id 回查；查无此皮时调用方按事件失效收卡）。
+export function bluffSkinById(id: string): BluffSkinDef | undefined {
+  return BLUFF_ENCOUNTERS.skins.find((s) => s.id === id);
+}
+
+// U-437：对头的强度标定（Q34 相对差距）——tier = 玩家当前
+// 境界序号（钳在经典九境内）、might = 该皮基准 + 每境增
+// 量；难度走既有 combatDc 公式（combatDcFor），本函数只出
+// tier/might 两元，与 U-428 争夺者、U-430 遗种标定同构。
+// 量级略低于同档争夺者：路边拦路的对头不是冲着传承来的
+// 顶尖对手——炼气档（realmIdx 0）dc 84–90、元婴档（realm-
+// Idx 3）dc 156–162。
+export function bluffFoeStats(skin: BluffSkinDef, realmIdx: number): { tier: number; might: number } {
+  const r = Math.max(0, Math.min(realmIdx, CLASSIC_REALMS.length - 1));
+  return { tier: r, might: skin.mightBase + skin.mightPerRealm * r };
+}
+
+// U-437：借势判定的基准难度（相对差距重标前的 d150 标尺难
+// 度，掷骰时由 rollCheck 按探索 d80 等概率换算）——基准 +
+// 每境增量 × 玩家境界序号：对头档位随玩家境界同步缩放，
+// 与 FATE_TIER 的「与境界相称难度」斜率（每境 +7）同量级。
+export function bluffDcFor(realmIdx: number): number {
+  const r = Math.max(0, Math.min(realmIdx, CLASSIC_REALMS.length - 1));
+  return BLUFF_ENCOUNTERS.bluffDcBase + BLUFF_ENCOUNTERS.bluffDcPerRealm * r;
+}
+
+// U-437：宗门声望折成的借势判定情境加成——每 sectBonusPer
+// 点声望 +1、封顶 sectBonusCap（floor(sectContrib / 10)
+// 封顶 5）；声望为 0（或未入宗门）时为 0，照常能借势、只
+// 是没有这份加成。呈现（选项副文案）、结算（判定修正链）
+// 与状态下发（respond 的 bluffEncounters.sectBonus）三处
+// 共用本函数，玩家所见即结算所用。
+export function bluffSectBonusFor(sectContrib: number): number {
+  const raw = Math.floor(Math.max(0, sectContrib) / BLUFF_ENCOUNTERS.sectBonusPer);
+  return Math.min(BLUFF_ENCOUNTERS.sectBonusCap, raw);
+}
+
+// ---------- U-438 百年妖兽之乱：世界历周期换算 ----------
+// 世界年自 1 起、每 periodYears 年一轮（周期序号自 1 起）：
+// 周期内年份 = ((世界年 − 1) mod 周期) + 1（1..100），预
+// 警年 = warnYearInCycle（97）、大灾年 = periodYears
+// （100）。纯函数只吃世界年，世界年本身由 state.ts 的
+// worldYearOf 按世界累计月数现算。
+/** U-438：世界年所属的百年周期序号（自 1 起）。 */
+export function beastCycleOf(worldYear: number): number {
+  const y = Math.max(1, Math.floor(worldYear));
+  return Math.floor((y - 1) / BEAST_TIDE.periodYears) + 1;
+}
+/** U-438：世界年在周期内的年份（1..periodYears）。 */
+export function beastYearInCycle(worldYear: number): number {
+  const y = Math.max(1, Math.floor(worldYear));
+  return ((y - 1) % BEAST_TIDE.periodYears) + 1;
+}
+/** U-438：第 cycle 个周期的预警年（世界年）。 */
+export function beastWarnYearOf(cycle: number): number {
+  return (Math.max(1, Math.floor(cycle)) - 1) * BEAST_TIDE.periodYears + BEAST_TIDE.warnYearInCycle;
+}
+/** U-438：第 cycle 个周期的大灾年（世界年）。 */
+export function beastTideYearOf(cycle: number): number {
+  return Math.max(1, Math.floor(cycle)) * BEAST_TIDE.periodYears;
+}
+/**
+ * U-438：备战难度修正——已备战次数 × 每次修正（−2），
+ * 封顶 prepModifierCap（−6）；次数先钳进 [0, prepMax]。
+ * 呈现（备战卡与大灾选项副文案）、结算（判定修正链）与
+ * 状态下发（respond 的 beastTide.difficultyModifier）三
+ * 处共用本函数，玩家所见即结算所用。
+ */
+export function beastPrepModifierFor(prepCount: number): number {
+  const n = Math.max(0, Math.min(BEAST_TIDE.prepMax, Math.floor(prepCount)));
+  return Math.max(BEAST_TIDE.prepModifierCap, BEAST_TIDE.prepModifierPer * n);
+}
+/**
+ * U-438：固守待援判定的基准难度（相对差距重标前的基准
+ * 标尺难度，掷骰时由 rollCheck 按探索骰面等概率换算）——
+ * 基准 + 每境增量 × 玩家境界序号：妖潮档位随玩家境界同
+ * 步缩放，与借势判定标定（bluffDcFor）同构。
+ */
+export function beastHoldDcFor(realmIdx: number): number {
+  const r = Math.max(0, Math.min(realmIdx, CLASSIC_REALMS.length - 1));
+  return BEAST_TIDE.holdDcBase + BEAST_TIDE.holdDcPerRealm * r;
+}
+/**
+ * U-438：妖潮敌手的强度标定（相对差距）——tier = 玩家
+ * 当前境界序号（钳在经典九境内）、might = 基准 + 每境
+ * 增量；难度走既有 combatDc 公式（resolveFight 内部查
+ * 表），与借势对头、争夺者、遗种标定同构。
+ */
+export function beastFoeStats(realmIdx: number): { tier: number; might: number } {
+  const r = Math.max(0, Math.min(realmIdx, CLASSIC_REALMS.length - 1));
+  return { tier: r, might: BEAST_TIDE.foeMightBase + BEAST_TIDE.foeMightPerRealm * r };
+}
+
+/** U-439：按 id 取时代定义（tide 灵气潮汐 / ruins 遗迹开启）；未知 id 返回 undefined（平世与旧存档据此收敛）。 */
+export function eraDefById(id: string | null | undefined): EraDef | undefined {
+  return id ? ERA_EVENTS.eras.find((e) => e.id === id) : undefined;
+}
+
+// ---------- U-417 境界解锁新系统节奏 ----------
+// 解锁表进独立配置表（content/realm-unlocks.json）：每到新境界解
+// 锁一批玩法入口，解锁只控制入口可见性与服务端受理，不改各系统
+// 内部规则、数值与判定。与 U-400 地点境界门槛并存不冲突：U-400
+// 管旅行可达性（locUnlocked），本表管系统入口节奏。克制分档
+// （2026-11-23 目标模式自主口径，用户事后可否决）：
+// - 炼气（minRealm 0，开局全保留）：地点探索、随机探索·远征/探
+//   秘、委托板与连环任务、本轮目标、副职、宗门、社交、坊市等基
+//   础盘一律不锁——基础盘不进本表，进表即代表有门槛；
+// - 筑基（1）：三界秘境固定掉落槽/Boss 系统激活（secret_realm_
+//   slots；地点旅行门槛仍按 U-400，不叠加新锁）、试炼塔
+//   （random_tower）；
+// - 金丹（2）：翻格遇事件（grid_events，U-412）；
+// - 元婴（3）：险地传承争夺（peril_heritage，U-428 已实装：
+//   高危五区探索低概率呈现、应战计入每世一次）与猎杀夺宝
+//   （hunt_treasure，U-430 已实装：高危五区探索低概率呈现太
+//   古遗种、迎战夺宝骨学宝术、可重复呈现）；
+// - 化神及以上（4+）：暂不新增锁定，仅在表外留档位（本表不设
+//   minRealm ≥ 4 的行，需要时加行即可）。
+// 解锁状态按角色当前境界序号直接推导（realmIdx >= minRealm），
+// 不落盘、不新增存档字段：老存档读入即按现境界推导，突破跨档
+// 后下一次响应即带新解锁状态。未解锁的呈现与 U-400 地点卡锁
+// 定口径一致：入口显示为锁定态并明示「X 境解锁」，服务端同步
+// 拦截并记 hint 日志（不静默）。kind=reserved 的预留行不挂任何
+// 现有入口，客户端只在解锁总览里展示，不造空入口。
+export type RealmUnlockKind = "system" | "reserved";
+export interface RealmUnlockEntryDef { id: string; label: string; minRealm: number; kind: RealmUnlockKind; desc: string }
+export interface RealmUnlocksDef { entries: RealmUnlockEntryDef[] }
+
+const realmUnlocksSchema = z.strictObject({
+  entries: z.array(z.strictObject({
+    id: str, label: str, minRealm: num,
+    kind: z.enum(["system", "reserved"]), desc: str,
+  })),
+});
+
+export const REALM_UNLOCKS: RealmUnlocksDef = load("realm-unlocks.json", realmUnlocksSchema, realmUnlocksJson);
+const REALM_UNLOCK_BY_ID = new Map(REALM_UNLOCKS.entries.map((e) => [e.id, e]));
+export function realmUnlockById(id: string): RealmUnlockEntryDef | undefined {
+  return REALM_UNLOCK_BY_ID.get(id);
+}
+/** 某入口的解锁门槛（境界序号）；未登记的 id 视为无门槛（0）。 */
+export function realmUnlockMinRealm(id: string): number {
+  return REALM_UNLOCK_BY_ID.get(id)?.minRealm ?? 0;
+}
+/** 按当前境界序号推导某入口是否已解锁（不读存档字段）。 */
+export function realmEntryUnlocked(realmIdx: number, id: string): boolean {
+  return realmIdx >= realmUnlockMinRealm(id);
+}
+
+// ---------- U-419 突破三选一境界特性（仙命） ----------
+// 大境界突破（渡劫成功、正式升境）后三选一的被动特性：选定即
+// 生效、直至下次大境界突破时替换；小境界升阶不触发、渡劫失败
+// 不触发、轮回后清空。池子只在本表一处维护（content/immortal-
+// fates.json）：全池 12 条仙命，每条只声明一条既有修正通道与数
+// 值——cultivatePct 修炼收益 %（与命格/法宝 cultPct 同口径叠
+// 乘）/ restHealPct 休整回血额外百分点（占气血上限，与 U-617
+// 回春类法宝 healPct 同口径）/ exploreBonus 探索际遇判定情境
+// 加成（加进 rollCheck 的 extraBonus，不动骰面与难度）/
+// combatBonus 斗法判定情境加成（同上）/ breakthroughBonus 突
+// 破判定情境加成（同上）/ actionPoints 年度行动点 +N（跨年回
+// 满时叠加，选定当下即补同额）。红线：不新造系统、不改 Q34
+// 骰面公式、不改任何判定阈值（难度 dc）与修为折损。每大境界
+// 一档候选池（pools 按 targetRealm 1..8 各一档、每档 4 条），
+// 渡劫成功时从目标境界档里种子化抽 3 条供选（恒 3 个可选、无
+// 代价、必选）。触发与存档在 state.ts（concludeTribulation 胜
+// 分支挂点 + Character.immortalFate / pendingImmortalFate），
+// 选择动作 chooseImmortalFate 在 actions-play.ts，各通道的结
+// 算挂点都在既有结算函数里读本表派生值。
+export type ImmortalFateChannel = "cultivatePct" | "restHealPct" | "exploreBonus" | "combatBonus" | "breakthroughBonus" | "actionPoints";
+export interface ImmortalFateDef {
+  id: string; name: string; desc: string;
+  channel: ImmortalFateChannel; value: number; effectText: string;
+}
+export interface ImmortalFatePoolDef { targetRealm: number; fateIds: string[] }
+export interface ImmortalFatesDef { fates: ImmortalFateDef[]; pools: ImmortalFatePoolDef[] }
+/** 三选一的抽取数（恒 3 个可选，配置自检锁死池档容量大于它）。 */
+export const IMMORTAL_FATE_DRAW_COUNT = 3;
+
+const immortalFateSchema = z.strictObject({
+  id: str, name: str, desc: str,
+  channel: z.enum(["cultivatePct", "restHealPct", "exploreBonus", "combatBonus", "breakthroughBonus", "actionPoints"]),
+  value: num, effectText: str,
+});
+const immortalFatesSchema = z.strictObject({
+  fates: z.array(immortalFateSchema),
+  pools: z.array(z.strictObject({ targetRealm: num, fateIds: z.array(str) })),
+});
+
+export const IMMORTAL_FATES: ImmortalFatesDef = load("immortal-fates.json", immortalFatesSchema, immortalFatesJson);
+const IMMORTAL_FATE_BY_ID = new Map(IMMORTAL_FATES.fates.map((f) => [f.id, f]));
+export function immortalFateById(id: string): ImmortalFateDef | undefined {
+  return IMMORTAL_FATE_BY_ID.get(id);
+}
+/** 按目标境界序号取该档候选池的仙命定义（顺序按配置表）；无对应档返回空数组。 */
+export function immortalFatePoolFor(targetRealm: number): ImmortalFateDef[] {
+  const pool = IMMORTAL_FATES.pools.find((p) => p.targetRealm === targetRealm);
+  if (!pool) return [];
+  return pool.fateIds.map((id) => IMMORTAL_FATE_BY_ID.get(id)).filter((f): f is ImmortalFateDef => !!f);
 }
 
 // ---------- U-402 随机探索（远征 / 探秘 / 试炼塔） ----------
@@ -1680,6 +3324,101 @@ export function exploreDensityWord(locationId: string): string {
   return row.density >= 0.8 ? "稠密" : row.density >= 0.65 ? "适中" : "稀疏";
 }
 
+// U-418：按连续探索步数取纵深档——步数达到某档 minSteps 即入该
+// 档（取达标的最高档）；步数 < 1（尚未在此地探索）回第一档（浅
+// 层，基准档）。分档表由加载自检保证首档 minSteps = 1、门槛严
+// 格递增，故恒有结果，末行回退只是防御。
+export function exploreDepthTierFor(steps: number): ExploreDepthTierDef {
+  let cur = EXPLORE_DEPTH.tiers[0];
+  for (const t of EXPLORE_DEPTH.tiers) {
+    if (steps >= t.minSteps) cur = t;
+  }
+  return cur ?? { id: "shallow", name: "浅层", minSteps: 1, combatDcBonus: 0, exploreDcBonus: 0, rewardMult: 1 };
+}
+
+// U-418：下一档（步数未达最高档时）——展示「再探 N 步入 X 层」
+// 用；已在最高档时返回 undefined。
+export function exploreDepthNextTier(steps: number): ExploreDepthTierDef | undefined {
+  return EXPLORE_DEPTH.tiers.find((t) => steps < t.minSteps);
+}
+
+// U-420：按地点取高危定义（非高危地点返回 undefined，调用方不掷
+// 致命际遇判定，探索流程与改前逐字一致）。
+export function perilZoneAt(locationId: string): PerilZoneDef | undefined {
+  return PERIL_ZONES.zones.find((z) => z.locationId === locationId);
+}
+
+// U-420：当前纵深步数下的致命际遇触发概率（%）——基础概率 + 按
+// 纵深档序取的加成（档序与 explore-depth.json 的 tiers 同序，加
+// 成数组长度由加载自检保证与档数一致；步数 < 1 按浅层档计）。
+export function perilChancePctForSteps(steps: number): number {
+  let idx = 0;
+  EXPLORE_DEPTH.tiers.forEach((t, i) => { if (steps >= t.minSteps) idx = i; });
+  return PERIL_ZONES.baseChancePct + (PERIL_ZONES.depthBonusPct[idx] ?? 0);
+}
+
+// U-420：迎战难度——地点基准 + 境界斜率（Q34 相对差距：凶物随
+// 玩家境界同步变强）；记进待决选项 dc，玩家所见即结算所用。
+export function perilFightDcFor(zone: PerilZoneDef, realmIdx: number): number {
+  return zone.fightBaseDc + PERIL_ZONES.fightDcPerRealm * realmIdx;
+}
+
+// U-421：按 id 取高风险节点皮（未知 id 返回 undefined，调用方按
+// 待决事件已失效处理，不掷骰不结算）。
+export function gambleNodeById(id: string): GambleNodeDef | undefined {
+  return GAMBLE_NODES.nodes.find((n) => n.id === id);
+}
+
+// U-422：按地点取遗藏埋点的模糊线索素材（覆盖由加载自检保证恰
+// 好全部地点；未知地点返回 undefined 只是防御）。
+export function cacheClueAt(locationId: string): CacheClueDef | undefined {
+  return CACHE_SITES.clues.find((cl) => cl.locationId === locationId);
+}
+
+// U-422：线索档位封顶（0 初始 / 1 一次挖掘失败后 / 2 两次及以上
+// ——感应近乎锁定）；察觉概率与线索文案都按封顶后的档位算。
+export const CACHE_CLUE_TIER_MAX = 2;
+export function cacheClueTierOf(tier: number | undefined): number {
+  const t = typeof tier === "number" && Number.isFinite(tier) ? Math.floor(tier) : 0;
+  return Math.min(CACHE_CLUE_TIER_MAX, Math.max(0, t));
+}
+
+// U-422：到对地点探索时察觉埋点的概率（%）——基础概率 + 每档
+// 线索的加成，封顶 100（线索升满后到对地点必能察觉，只剩挖掘
+// 判定这一关）。
+export function cacheNoticeChancePct(tier: number | undefined): number {
+  return Math.min(100, CACHE_SITES.noticeChancePct + cacheClueTierOf(tier) * CACHE_SITES.noticeBonusPerClueTier);
+}
+
+// U-422：挖掘判定难度——基准 + 境界斜率（Q34 相对差距：境界高
+// 了，前世埋藏的封印也更深，难度同步缩放）；记进待决选项 dc，
+// 玩家所见即结算所用。
+export function cacheDigDcFor(realmIdx: number): number {
+  return CACHE_SITES.digBaseDc + CACHE_SITES.digDcPerRealm * Math.max(0, realmIdx);
+}
+
+// U-423：守宝傀儡的强度标定（Q34 相对差距）——tier 随取回者当
+// 前境界走（每境 +guardianTierPerRealm），埋宝地点的档位
+// （minRealm 达到门槛）再 +guardianTierLocBonus，整体封顶
+// guardianTierMax；might = 基准 + 每境增量。难度由既有
+// combatDcFor(tier, might) 换算，本函数只出 tier/might 两元，
+// 呈现（respond）与结算（state.settleSelfBuriedFight）共用。
+export function selfBuriedGuardianStats(realmIdx: number, locationMinRealm: number): { tier: number; might: number } {
+  const r = Math.max(0, realmIdx);
+  const tierRaw = r * SELF_BURIED.guardianTierPerRealm + (locationMinRealm >= SELF_BURIED.guardianTierLocBonusMinRealm ? SELF_BURIED.guardianTierLocBonus : 0);
+  return {
+    tier: Math.min(SELF_BURIED.guardianTierMax, tierRaw),
+    might: SELF_BURIED.guardianMightBase + r * SELF_BURIED.guardianMightPerRealm,
+  };
+}
+
+// U-424：道蕴珠封印上限——本世当前修为 × capPct（向下取整）。
+// 呈现（respond 的 daoyunConfig.sealCap）与封印动作的服务端校
+// 验共用同一口径，玩家所见上限即拦截上限。
+export function daoyunSealCapFor(cultivation: number): number {
+  return Math.floor(Math.max(0, cultivation) * DAOYUN_BEAD.capPct);
+}
+
 // U-608：某动作的耗时月数（配置表 costs；键集由 schema 锁死，恒有值）。
 export function timeCostMonths(key: TimeCostKey): number {
   return TIME_COSTS.costs[key];
@@ -2121,6 +3860,140 @@ function assertContentIntegrity(): void {
   for (const l of LOCATIONS) {
     if (!(l.id in EXPLORE_TUNING.locations)) throw bad(`explore-tuning missing location ${l.id}`);
   }
+  // U-418：纵深挂钩表自检——至少一档；首档 minSteps 必须恰为 1
+  // （第 1 步即入浅层）、combatDcBonus/exploreDcBonus 必须为 0、
+  // rewardMult 必须恰为 1（浅层 = U-418 之前的基准口径，漂移即
+  // 改旧行为）；其后各档 minSteps 严格递增、难度上浮为 [0, 20]
+  // 的整数且不递减、回报倍率为 [1, 3] 且不递减（越深越难、回报
+  // 越高是本表的立身之本，倒挂即拦）；档 id 不许重复。
+  {
+    const tiers = EXPLORE_DEPTH.tiers;
+    if (tiers.length < 1) throw bad("explore-depth must define at least one tier");
+    const seen = new Set<string>();
+    let prevSteps = 0;
+    let prevCombat = 0;
+    let prevExplore = 0;
+    let prevMult = 1;
+    for (const [i, t] of tiers.entries()) {
+      if (seen.has(t.id)) throw bad(`explore-depth duplicate tier id ${t.id}`);
+      seen.add(t.id);
+      if (!Number.isInteger(t.minSteps) || t.minSteps <= prevSteps) throw bad(`explore-depth tier ${t.id} minSteps must be a strictly increasing integer (got ${t.minSteps})`);
+      prevSteps = t.minSteps;
+      if (!Number.isInteger(t.combatDcBonus) || t.combatDcBonus < 0 || t.combatDcBonus > 20 || t.combatDcBonus < prevCombat) throw bad(`explore-depth tier ${t.id} combatDcBonus must be a non-decreasing integer in [0, 20] (got ${t.combatDcBonus})`);
+      prevCombat = t.combatDcBonus;
+      if (!Number.isInteger(t.exploreDcBonus) || t.exploreDcBonus < 0 || t.exploreDcBonus > 20 || t.exploreDcBonus < prevExplore) throw bad(`explore-depth tier ${t.id} exploreDcBonus must be a non-decreasing integer in [0, 20] (got ${t.exploreDcBonus})`);
+      prevExplore = t.exploreDcBonus;
+      if (typeof t.rewardMult !== "number" || !(t.rewardMult >= 1) || !(t.rewardMult <= 3) || t.rewardMult < prevMult) throw bad(`explore-depth tier ${t.id} rewardMult must be non-decreasing in [1, 3] (got ${t.rewardMult})`);
+      prevMult = t.rewardMult;
+      if (i === 0 && (t.minSteps !== 1 || t.combatDcBonus !== 0 || t.exploreDcBonus !== 0 || t.rewardMult !== 1)) throw bad("explore-depth first tier must be the baseline (minSteps 1, bonuses 0, rewardMult 1)");
+    }
+  }
+  // U-420：高危区域表自检——基础概率必须为个位数百分比量级
+  // （[1, 20]，致命际遇是低概率替换、不是日常）；纵深加成数组
+  // 必须与纵深档数恰好同长、逐项为 [0, 5] 的整数且不递减、首项
+  // 必须为 0（浅层不加成，与基础概率口径一致）；境界斜率为
+  // [0, 30] 的整数；高危地点必须真实存在、不得重复、不得为空
+  // （空表 = 本项形同虚设，拦下）；迎战基准难度为 [40, 160] 的
+  // 整数（斗法基准标尺：寻仇 70 起、本地点敌手约 60–130），获
+  // 胜缴获为非负整数。
+  {
+    if (!Number.isInteger(PERIL_ZONES.baseChancePct) || PERIL_ZONES.baseChancePct < 1 || PERIL_ZONES.baseChancePct > 20) throw bad(`peril-zones baseChancePct must be an integer in [1, 20] (got ${PERIL_ZONES.baseChancePct})`);
+    if (PERIL_ZONES.depthBonusPct.length !== EXPLORE_DEPTH.tiers.length) throw bad(`peril-zones depthBonusPct must have exactly one entry per explore-depth tier (got ${PERIL_ZONES.depthBonusPct.length} vs ${EXPLORE_DEPTH.tiers.length})`);
+    let prevBonus = 0;
+    for (const [i, b] of PERIL_ZONES.depthBonusPct.entries()) {
+      if (!Number.isInteger(b) || b < 0 || b > 5 || b < prevBonus) throw bad(`peril-zones depthBonusPct[${i}] must be a non-decreasing integer in [0, 5] (got ${b})`);
+      if (i === 0 && b !== 0) throw bad("peril-zones depthBonusPct[0] must be 0 (shallow tier takes the base chance)");
+      prevBonus = b;
+    }
+    if (!Number.isInteger(PERIL_ZONES.fightDcPerRealm) || PERIL_ZONES.fightDcPerRealm < 0 || PERIL_ZONES.fightDcPerRealm > 30) throw bad(`peril-zones fightDcPerRealm must be an integer in [0, 30] (got ${PERIL_ZONES.fightDcPerRealm})`);
+    if (PERIL_ZONES.zones.length < 1) throw bad("peril-zones must define at least one high-peril location");
+    const seenLoc = new Set<string>();
+    for (const zn of PERIL_ZONES.zones) {
+      if (seenLoc.has(zn.locationId)) throw bad(`peril-zones duplicate location ${zn.locationId}`);
+      seenLoc.add(zn.locationId);
+      if (!LOCATIONS.some((l) => l.id === zn.locationId)) throw bad(`peril-zones references unknown location ${zn.locationId}`);
+      if (!Number.isInteger(zn.fightBaseDc) || zn.fightBaseDc < 40 || zn.fightBaseDc > 160) throw bad(`peril-zones ${zn.locationId} fightBaseDc must be an integer in [40, 160] (got ${zn.fightBaseDc})`);
+      if (!Number.isInteger(zn.winStones) || zn.winStones < 0 || !Number.isInteger(zn.winCult) || zn.winCult < 0) throw bad(`peril-zones ${zn.locationId} win rewards must be non-negative integers`);
+    }
+  }
+  // U-421：高风险探索节点表自检——触发概率为低概率量级（[1,
+  // 20] 的整数）；单世次数上限为 [1, 10] 的整数（防刷闸门，不
+  // 许关掉）；抵押档位恰 3 档、为 [1, 50] 的整数且严格递增、
+  // 末档必须恰为 50（计划原文的抵押硬上限：一半，绝不一次赌
+  // 光）；节点皮至少 2 种、id 不重复、文案齐备；赢注倍率为
+  // [1, 1.5]；期望红线按 checks.ts 的基准胜率公式（BASELINE_
+  // SIDES 150：胜率 = (151 − winDcBase)/150，摆注时 dc 已把基
+  // 准修正加回、胜率与玩家气运无关）复核单注期望 = 胜率 × 倍
+  // 率 − (1 − 胜率)：> +0.01（+1%/注）即拦下——配置漂移成可刷
+  // 钱的正期望赌局时，加载期就抛错，不等上线才发现。
+  {
+    const G = GAMBLE_NODES;
+    if (!Number.isInteger(G.chancePct) || G.chancePct < 1 || G.chancePct > 20) throw bad(`gamble-nodes chancePct must be an integer in [1, 20] (got ${G.chancePct})`);
+    if (!Number.isInteger(G.maxPerLife) || G.maxPerLife < 1 || G.maxPerLife > 10) throw bad(`gamble-nodes maxPerLife must be an integer in [1, 10] (got ${G.maxPerLife})`);
+    if (G.stakePcts.length !== 3) throw bad(`gamble-nodes stakePcts must have exactly 3 tiers (got ${G.stakePcts.length})`);
+    let prevPct = 0;
+    for (const [i, p] of G.stakePcts.entries()) {
+      if (!Number.isInteger(p) || p < 1 || p > 50 || p <= prevPct) throw bad(`gamble-nodes stakePcts[${i}] must be a strictly increasing integer in [1, 50] (got ${p})`);
+      prevPct = p;
+    }
+    if (G.stakePcts[G.stakePcts.length - 1] !== 50) throw bad("gamble-nodes stakePcts last tier must be exactly 50 (the half-of-current hard cap)");
+    if (typeof G.winRewardMult !== "number" || !(G.winRewardMult >= 1) || !(G.winRewardMult <= 1.5)) throw bad(`gamble-nodes winRewardMult must be in [1, 1.5] (got ${G.winRewardMult})`);
+    if (!Number.isInteger(G.winDcBase) || G.winDcBase < 40 || G.winDcBase > 140) throw bad(`gamble-nodes winDcBase must be an integer in [40, 140] (got ${G.winDcBase})`);
+    const winProb = Math.min(1, Math.max(0, (151 - G.winDcBase) / 150));
+    const evPerStake = winProb * G.winRewardMult - (1 - winProb);
+    if (evPerStake > 0.01) throw bad(`gamble-nodes expected value per stake ${evPerStake.toFixed(4)} exceeds the +0.01 anti-farming line (win prob ${(winProb * 100).toFixed(1)}% × mult ${G.winRewardMult}) — lower winRewardMult or raise winDcBase`);
+    if (G.nodes.length < 2) throw bad("gamble-nodes must define at least 2 node skins");
+    const seenNode = new Set<string>();
+    for (const n of G.nodes) {
+      if (seenNode.has(n.id)) throw bad(`gamble-nodes duplicate node id ${n.id}`);
+      seenNode.add(n.id);
+      if (!n.title || !n.art || !n.desc) throw bad(`gamble-nodes node ${n.id} must carry title/art/desc`);
+    }
+  }
+  // U-422：遗藏随机埋点表自检——察觉基础概率为 [30, 90] 的整
+  // 数（到对地点探索要有实在的察觉机会、又不许变成必察觉）；
+  // 线索档加成为 [0, 40] 的整数；挖掘基准难度为 [40, 160] 的
+  // 整数、境界斜率为 [0, 20] 的整数（与既有检定基准同量级）；
+  // 线索素材必须恰好覆盖全部地点、地点不重复、三段文案齐备，
+  // 且任何一段都不得包含该地点的名字（防泄底红线：玩家界面只
+  // 给方位/类别/地标，配置里混进地点名等于直接报点，加载期拦
+  // 下）。埋点随机范围 = 全部地点（LOCATIONS），本表不另设名单。
+  {
+    const CS = CACHE_SITES;
+    if (!Number.isInteger(CS.noticeChancePct) || CS.noticeChancePct < 30 || CS.noticeChancePct > 90) throw bad(`cache-sites noticeChancePct must be an integer in [30, 90] (got ${CS.noticeChancePct})`);
+    if (!Number.isInteger(CS.noticeBonusPerClueTier) || CS.noticeBonusPerClueTier < 0 || CS.noticeBonusPerClueTier > 40) throw bad(`cache-sites noticeBonusPerClueTier must be an integer in [0, 40] (got ${CS.noticeBonusPerClueTier})`);
+    if (!Number.isInteger(CS.digBaseDc) || CS.digBaseDc < 40 || CS.digBaseDc > 160) throw bad(`cache-sites digBaseDc must be an integer in [40, 160] (got ${CS.digBaseDc})`);
+    if (!Number.isInteger(CS.digDcPerRealm) || CS.digDcPerRealm < 0 || CS.digDcPerRealm > 20) throw bad(`cache-sites digDcPerRealm must be an integer in [0, 20] (got ${CS.digDcPerRealm})`);
+    if (CS.clues.length !== LOCATIONS.length) throw bad(`cache-sites clues must cover exactly the ${LOCATIONS.length} locations (got ${CS.clues.length})`);
+    const seenClue = new Set<string>();
+    for (const cl of CS.clues) {
+      const loc = LOCATIONS.find((l) => l.id === cl.locationId);
+      if (!loc) throw bad(`cache-sites references unknown location ${cl.locationId}`);
+      if (seenClue.has(cl.locationId)) throw bad(`cache-sites duplicate clue for location ${cl.locationId}`);
+      seenClue.add(cl.locationId);
+      if (!cl.region || !cl.terrain || !cl.feature) throw bad(`cache-sites clue ${cl.locationId} must carry region/terrain/feature`);
+      for (const [field, text] of [["region", cl.region], ["terrain", cl.terrain], ["feature", cl.feature]] as const) {
+        if (text.includes(loc.name)) throw bad(`cache-sites clue ${cl.locationId} ${field} must not contain the location name "${loc.name}" (clues never name the burial site)`);
+      }
+    }
+  }
+  // U-424：道蕴珠表自检——封印上限比例必须落在 (0, 0.5]（计
+  // 划原文定为本世修为的一成；上限过半会让「封印保全」压过正
+  // 常轮回留存、破坏 Q3 的折损结构，加载期拦下）；封印/寻回
+  // 双侧成本（行动点/月数）必须为非负整数且克制（行动点不超
+  // 年度上限、月数不超过一年——本项定稿双 0，此处只锁值域防
+  // 配置漂移成重税）；珠名与说明文案齐备。
+  {
+    const D = DAOYUN_BEAD;
+    if (typeof D.capPct !== "number" || !(D.capPct > 0) || !(D.capPct <= 0.5)) throw bad(`daoyun-bead capPct must be in (0, 0.5] (got ${D.capPct})`);
+    for (const [k, v] of [["sealActionPoints", D.sealActionPoints], ["retrieveActionPoints", D.retrieveActionPoints]] as const) {
+      if (!Number.isInteger(v) || v < 0 || v > ACTION_POINTS.annualCap) throw bad(`daoyun-bead ${k} must be an integer in [0, ${ACTION_POINTS.annualCap}] (got ${v})`);
+    }
+    for (const [k, v] of [["sealMonths", D.sealMonths], ["retrieveMonths", D.retrieveMonths]] as const) {
+      if (!Number.isInteger(v) || v < 0 || v > TIME_COSTS.monthsPerYear) throw bad(`daoyun-bead ${k} must be an integer in [0, ${TIME_COSTS.monthsPerYear}] (got ${v})`);
+    }
+    if (!D.beadName || !D.sealDesc) throw bad("daoyun-bead must carry beadName/sealDesc");
+  }
   // U-608：细时钟耗时表自检——1 年必须恰为 12 个月（Q37 定夺的
   // 换算基数，年龄推导与旧存档迁移都按它算，不许配置漂移）；八
   // 个动作耗时必须为 [1, 12] 的整数（至少 1 个月——行动不能不耗
@@ -2347,6 +4220,71 @@ function assertContentIntegrity(): void {
     if (!Number.isInteger(b.legacyPoints) || b.legacyPoints <= 0) throw bad(`secret-realms boss ${b.id} legacyPoints must be a positive integer`);
     if (!ARTIFACTS.some((a) => a.minRealm === b.artifactMinRealm)) throw bad(`secret-realms boss ${b.id} artifactMinRealm ${b.artifactMinRealm} has no artifacts in the pool`);
     checkFallback(`boss ${b.id}`, b.occupiedFallback);
+  }
+  // U-425：遗府探秘表自检——呈现概率为 [1, 50] 的整数（固定地点
+  // 的一次性际遇：太低等于没有、太高每步必撞）；难度境界斜率为
+  // [0, 20] 的整数；高档胜势门槛为 [1, 60] 的整数（归一化胜势
+  // 尺度上，成功者里要有实在比例够得着、又不能人人高档）；遗
+  // 府恰 3 处（计划定数）、地点必须存在且不重复、文案齐备、基
+  // 准难度为 [40, 160] 的整数（探索基准标尺）；传承品阶在该品
+  // 阶下必须真有功法（否则高档永远只能折点、等于空档）；珍宝
+  // 通道逐通道核：丹药数量为正整数、法宝档在法宝池里必须真有
+  // 法宝、折作至少一项且各项为正数。
+  {
+    const RS = RELIC_SITES;
+    if (!Number.isInteger(RS.chancePct) || RS.chancePct < 1 || RS.chancePct > 50) throw bad(`relic-sites chancePct must be an integer in [1, 50] (got ${RS.chancePct})`);
+    if (!Number.isInteger(RS.dcPerRealm) || RS.dcPerRealm < 0 || RS.dcPerRealm > 20) throw bad(`relic-sites dcPerRealm must be an integer in [0, 20] (got ${RS.dcPerRealm})`);
+    if (!Number.isInteger(RS.highMargin) || RS.highMargin < 1 || RS.highMargin > 60) throw bad(`relic-sites highMargin must be an integer in [1, 60] (got ${RS.highMargin})`);
+    if (RS.sites.length !== 3) throw bad(`relic-sites must define exactly 3 sites (got ${RS.sites.length})`);
+    unique("relic-sites.locations", RS.sites.map((s) => s.locationId));
+    for (const s of RS.sites) {
+      if (!locIds.has(s.locationId)) throw bad(`relic-sites references unknown location ${s.locationId}`);
+      if (!s.title || !s.predecessor || !s.art || !s.desc) throw bad(`relic-sites ${s.locationId} must carry title/predecessor/art/desc`);
+      if (!Number.isInteger(s.dcBase) || s.dcBase < 40 || s.dcBase > 160) throw bad(`relic-sites ${s.locationId} dcBase must be an integer in [40, 160] (got ${s.dcBase})`);
+      if (!TECHNIQUES.some((t) => t.grade === s.techGrade)) throw bad(`relic-sites ${s.locationId} techGrade ${s.techGrade} has no techniques in the pool`);
+      const t = s.treasure;
+      if (t.kind === "pill") {
+        if (!Number.isInteger(t.pillCount) || t.pillCount <= 0) throw bad(`relic-sites ${s.locationId} treasure pillCount must be a positive integer`);
+      } else {
+        if (!ARTIFACTS.some((a) => a.minRealm === t.artifactMinRealm)) throw bad(`relic-sites ${s.locationId} treasure artifactMinRealm ${t.artifactMinRealm} has no artifacts in the pool`);
+        checkFallback(`relic ${s.locationId}`, t.occupiedFallback);
+      }
+    }
+  }
+  // U-426：前人洞府奇遇配置表自检——触发概率为 [1, 10] 的整数
+  // （全图随机奇遇的低概率红线：太高会挤占普通事件层）；难度
+  // 境界斜率为 [0, 20] 的整数；每世因果上限为 [1, 10] 的整数
+  // （防刷闸门必须存在且克制）；洞府皮 2–3 种（计划口径）、id
+  // 不重复、文案齐备、基准难度为 [40, 160] 的整数（探索基准
+  // 标尺）；因果池至少 3 条且恩/债/仇三类齐备（缺一类则该性
+  // 质永世不现、等于空类）、缘由非空；三类因果的业力定值须
+  // 为 [-10, 10] 的整数且恩 > 债 > 仇（性质次序写反在加载时
+  // 即拦下）；奖励通道：丹药数量与材料数量为正整数、法宝槽
+  // 占折作至少一项且各项为正数。
+  {
+    const CE = CAVE_ENCOUNTERS;
+    if (!Number.isInteger(CE.chancePct) || CE.chancePct < 1 || CE.chancePct > 10) throw bad(`cave-encounters chancePct must be an integer in [1, 10] (got ${CE.chancePct})`);
+    if (!Number.isInteger(CE.dcPerRealm) || CE.dcPerRealm < 0 || CE.dcPerRealm > 20) throw bad(`cave-encounters dcPerRealm must be an integer in [0, 20] (got ${CE.dcPerRealm})`);
+    if (!Number.isInteger(CE.maxKarmaPerLife) || CE.maxKarmaPerLife < 1 || CE.maxKarmaPerLife > 10) throw bad(`cave-encounters maxKarmaPerLife must be an integer in [1, 10] (got ${CE.maxKarmaPerLife})`);
+    if (CE.skins.length < 2 || CE.skins.length > 3) throw bad(`cave-encounters must define 2-3 skins (got ${CE.skins.length})`);
+    unique("cave-encounters.skins", CE.skins.map((s) => s.id));
+    for (const s of CE.skins) {
+      if (!s.title || !s.predecessor || !s.art || !s.desc) throw bad(`cave-encounters skin ${s.id} must carry title/predecessor/art/desc`);
+      if (!Number.isInteger(s.dcBase) || s.dcBase < 40 || s.dcBase > 160) throw bad(`cave-encounters skin ${s.id} dcBase must be an integer in [40, 160] (got ${s.dcBase})`);
+    }
+    if (CE.karmaPool.length < 3) throw bad(`cave-encounters karmaPool must define at least 3 entries (got ${CE.karmaPool.length})`);
+    for (const kind of ["恩", "债", "仇"] as const) {
+      if (!CE.karmaPool.some((k) => k.kind === kind)) throw bad(`cave-encounters karmaPool is missing kind ${kind}`);
+      const kv = CE.karmaByKind[kind];
+      if (!Number.isInteger(kv) || kv < -10 || kv > 10) throw bad(`cave-encounters karmaByKind.${kind} must be an integer in [-10, 10] (got ${kv})`);
+    }
+    if (!(CE.karmaByKind["恩"] > CE.karmaByKind["债"] && CE.karmaByKind["债"] > CE.karmaByKind["仇"])) throw bad("cave-encounters karmaByKind must satisfy 恩 > 债 > 仇");
+    for (const k of CE.karmaPool) {
+      if (!k.reason) throw bad("cave-encounters karmaPool entries must carry a reason");
+    }
+    if (!Number.isInteger(CE.reward.pillCount) || CE.reward.pillCount <= 0) throw bad("cave-encounters reward pillCount must be a positive integer");
+    if (!Number.isInteger(CE.reward.oreCount) || CE.reward.oreCount <= 0) throw bad("cave-encounters reward oreCount must be a positive integer");
+    checkFallback("cave-encounters reward", CE.reward.occupiedFallback);
   }
   // U-402：随机探索配置表自检——三类齐备（远征/探秘/试炼塔）、每
   // 类恰 8 桩；事件 id 池内唯一且不与地点事件池（EVENTS）撞车
@@ -2582,6 +4520,544 @@ function assertContentIntegrity(): void {
     }
   }
   unique("resonance.events", rsIds);
+  // U-417 境界解锁表自检：id 唯一、minRealm 为落在经典九境范围
+  // 内的整数；已实装入口（秘境槽/Boss、试炼塔、翻格、传承争
+  // 夺、猎杀夺宝）必须在表里——服务端拦截按 id 查表，缺行会
+  // 让门槛静默失效。
+  unique("realm-unlocks", REALM_UNLOCKS.entries.map((e) => e.id));
+  for (const e of REALM_UNLOCKS.entries) {
+    if (!Number.isInteger(e.minRealm) || e.minRealm < 0 || e.minRealm >= CLASSIC_REALMS.length) throw bad(`realm-unlocks ${e.id} has invalid minRealm ${String(e.minRealm)}`);
+  }
+  for (const id of ["secret_realm_slots", "random_tower", "grid_events", "peril_heritage", "hunt_treasure"]) {
+    if (!REALM_UNLOCK_BY_ID.has(id)) throw bad(`realm-unlocks is missing required entry ${id}`);
+  }
+
+  // U-419 仙命池自检：全池恰 12 条、id 唯一；通道只许六条既有
+  // 修正通道，数值按通道钳在小幅加成的量级内（百分比 ≤ 15、
+  // 判定情境加成 ≤ 8、行动点 ≤ 3，且恒为正整数——仙命只做小
+  // 幅加成，不改阈值）；候选池按目标境界 1..8 各一档不缺不重，
+  // 每档恰 4 条、档内不重复、引用的仙命必须存在，且 12 条仙命
+  // 至少在一档里出现（不养池外死条目）；效果文案非空（角色页
+  // 与三选一面板直接展示）。
+  const imf = IMMORTAL_FATES;
+  if (imf.fates.length !== 12) throw bad(`immortal-fates must define exactly 12 fates (got ${imf.fates.length})`);
+  unique("immortal-fates.fates", imf.fates.map((f) => f.id));
+  const fateValueCap: Record<string, number> = { cultivatePct: 15, restHealPct: 15, exploreBonus: 8, combatBonus: 8, breakthroughBonus: 8, actionPoints: 3 };
+  for (const f of imf.fates) {
+    const cap = fateValueCap[f.channel] ?? 0;
+    if (!Number.isInteger(f.value) || f.value <= 0 || f.value > cap) throw bad(`immortal-fates ${f.id} value ${String(f.value)} out of small-bonus range for channel ${f.channel} (1..${cap})`);
+    if (!f.effectText) throw bad(`immortal-fates ${f.id} must carry effectText`);
+  }
+  if (imf.pools.length !== CLASSIC_REALMS.length - 1) throw bad(`immortal-fates pools must define exactly ${CLASSIC_REALMS.length - 1} realm pools (got ${imf.pools.length})`);
+  const pooledFateIds = new Set<string>();
+  for (let target = 1; target < CLASSIC_REALMS.length; target++) {
+    const pool = imf.pools.find((p) => p.targetRealm === target);
+    if (!pool) throw bad(`immortal-fates missing pool for targetRealm ${target}`);
+    if (pool.fateIds.length !== 4) throw bad(`immortal-fates pool for targetRealm ${target} must carry exactly 4 fates (got ${pool.fateIds.length})`);
+    unique(`immortal-fates.pool.${target}`, pool.fateIds);
+    for (const id of pool.fateIds) {
+      if (!IMMORTAL_FATE_BY_ID.has(id)) throw bad(`immortal-fates pool for targetRealm ${target} references unknown fate ${id}`);
+      pooledFateIds.add(id);
+    }
+  }
+  for (const f of imf.fates) {
+    if (!pooledFateIds.has(f.id)) throw bad(`immortal-fates fate ${f.id} appears in no realm pool`);
+  }
+  // U-427：非人转世形态表自检——触发概率为克制低概率量级
+  // （[1, 25] 的整数，不许调成常态）；形态事件呈现概率为
+  // [1, 50] 的整数、难度境界斜率为 [0, 20] 的整数（与既有检
+  // 定同量级）；形态池至少 1 形、id 不重复、文案齐备；四维倾
+  // 斜为 [−10, 10] 的整数，且每形必须真有倾斜（四维全 0 且寿
+  // 元倍率 = 1 的「假形态」拦下）；寿元倍率只许 [1, 2]（只加
+  // 不减、量级克制）；每形专属事件至少 4 个（计划硬口径）、
+  // 事件 id 全池唯一且不与地点事件池（EVENTS）撞车（choose-
+  // Option 按 id 前缀分发，撞车会串池）、检定属性与文案齐备、
+  // 基准难度 [40, 160]、成功奖励只许既有通道的非负整数（灵
+  // 石/修为/业力），不得带 shard 等主线量。
+  {
+    const FM = FORMS;
+    if (!Number.isInteger(FM.chancePct) || FM.chancePct < 1 || FM.chancePct > 25) throw bad(`forms chancePct must be an integer in [1, 25] (got ${FM.chancePct})`);
+    if (!Number.isInteger(FM.eventChancePct) || FM.eventChancePct < 1 || FM.eventChancePct > 50) throw bad(`forms eventChancePct must be an integer in [1, 50] (got ${FM.eventChancePct})`);
+    if (!Number.isInteger(FM.dcPerRealm) || FM.dcPerRealm < 0 || FM.dcPerRealm > 20) throw bad(`forms dcPerRealm must be an integer in [0, 20] (got ${FM.dcPerRealm})`);
+    if (FM.forms.length < 1) throw bad("forms must define at least 1 form");
+    unique("forms.forms", FM.forms.map((f) => f.id));
+    const deckIds = new Set(EVENTS.map((e) => e.id));
+    const allEventIds: string[] = [];
+    for (const f of FM.forms) {
+      if (f.id === "human") throw bad("forms form id \"human\" is reserved for the default human form");
+      if (!f.name || !f.desc || !f.tiltText) throw bad(`forms form ${f.id} must carry name/desc/tiltText`);
+      let tilted = f.lifespanMult !== 1;
+      for (const k of ["might", "sense", "fortune", "body"] as const) {
+        const v = f.attrDelta[k];
+        if (!Number.isInteger(v) || v < -10 || v > 10) throw bad(`forms form ${f.id} attrDelta.${k} must be an integer in [-10, 10] (got ${v})`);
+        if (v !== 0) tilted = true;
+      }
+      if (!tilted) throw bad(`forms form ${f.id} tilts nothing (all attrDelta 0 and lifespanMult 1) — a form must change this life's channels`);
+      if (typeof f.lifespanMult !== "number" || !(f.lifespanMult >= 1) || !(f.lifespanMult <= 2)) throw bad(`forms form ${f.id} lifespanMult must be in [1, 2] (got ${f.lifespanMult})`);
+      if (f.events.length < 4) throw bad(`forms form ${f.id} must define at least 4 exclusive events (got ${f.events.length})`);
+      for (const ev of f.events) {
+        allEventIds.push(ev.id);
+        if (deckIds.has(ev.id)) throw bad(`forms event ${ev.id} collides with a deck event id`);
+        if (!ev.title || !ev.art || !ev.desc || !ev.actLabel || !ev.winText || !ev.failText) throw bad(`forms event ${ev.id} must carry title/art/desc/actLabel/winText/failText`);
+        if (!Number.isInteger(ev.dcBase) || ev.dcBase < 40 || ev.dcBase > 160) throw bad(`forms event ${ev.id} dcBase must be an integer in [40, 160] (got ${ev.dcBase})`);
+        for (const [k, v] of Object.entries(ev.reward)) {
+          if (v !== undefined && (!Number.isInteger(v) || v < 0)) throw bad(`forms event ${ev.id} reward.${k} must be a non-negative integer (got ${v})`);
+        }
+        if (!ev.reward.cult && !ev.reward.stones && !ev.reward.karma) throw bad(`forms event ${ev.id} reward must grant at least one of cult/stones/karma`);
+      }
+    }
+    unique("forms.events", allEventIds);
+  }
+  // U-434：轮回心态表自检——呈现概率为 [1, 50] 的整数、难度境
+  // 界斜率为 [0, 20] 的整数（与形态事件同量级）；档位恰 3 档、
+  // 首档 minLife 恒为 1 且 minLife 严格递增（档位衔接无缝、无
+  // 重叠——任一世数恰落一档）；基础档（首档）专属池必须为空
+  // （基础池即既有全池，往里塞事件会让低世数角色也抽到「专属」
+  // 事件，与解锁口径相悖）；后两档每池至少 6 个事件（计划硬口
+  // 径）、档位名号/语气/叙事齐备；事件 id 全池唯一且不与地点事
+  // 件池（EVENTS）撞车（chooseOption 按 id 前缀分发，撞车会串
+  // 池）、检定属性与文案齐备、基准难度 [40, 160]、成功奖励只
+  // 许既有通道的非负整数（灵石/修为/业力），不得带 shard 等主
+  // 线量；心态只决定子池可见性与文案语气——本表没有任何判定
+  // 修正字段，schema 层即锁死。
+  {
+    const MS = MINDSETS;
+    if (!Number.isInteger(MS.chancePct) || MS.chancePct < 1 || MS.chancePct > 50) throw bad(`mindsets chancePct must be an integer in [1, 50] (got ${MS.chancePct})`);
+    if (!Number.isInteger(MS.dcPerRealm) || MS.dcPerRealm < 0 || MS.dcPerRealm > 20) throw bad(`mindsets dcPerRealm must be an integer in [0, 20] (got ${MS.dcPerRealm})`);
+    if (MS.tiers.length !== 3) throw bad(`mindsets must define exactly 3 tiers (got ${MS.tiers.length})`);
+    unique("mindsets.tiers", MS.tiers.map((t) => t.id));
+    const deckIds = new Set(EVENTS.map((e) => e.id));
+    const allEventIds: string[] = [];
+    MS.tiers.forEach((t, i) => {
+      if (!t.name || !t.tone || !t.desc) throw bad(`mindsets tier ${t.id} must carry name/tone/desc`);
+      if (!Number.isInteger(t.minLife) || t.minLife < 1) throw bad(`mindsets tier ${t.id} minLife must be a positive integer (got ${t.minLife})`);
+      if (i === 0 && t.minLife !== 1) throw bad(`mindsets first tier minLife must be 1 (got ${t.minLife})`);
+      const prev = MS.tiers[i - 1];
+      if (prev && t.minLife <= prev.minLife) throw bad(`mindsets tier minLife must strictly increase (${prev.id} ${prev.minLife} -> ${t.id} ${t.minLife})`);
+      if (i === 0 && t.events.length !== 0) throw bad("mindsets base tier must have an empty exclusive pool (the base pool is the existing full pool)");
+      if (i > 0 && t.events.length < 6) throw bad(`mindsets tier ${t.id} must define at least 6 exclusive events (got ${t.events.length})`);
+      for (const ev of t.events) {
+        allEventIds.push(ev.id);
+        if (deckIds.has(ev.id)) throw bad(`mindsets event ${ev.id} collides with a deck event id`);
+        if (!ev.title || !ev.art || !ev.desc || !ev.actLabel || !ev.winText || !ev.failText) throw bad(`mindsets event ${ev.id} must carry title/art/desc/actLabel/winText/failText`);
+        if (!Number.isInteger(ev.dcBase) || ev.dcBase < 40 || ev.dcBase > 160) throw bad(`mindsets event ${ev.id} dcBase must be an integer in [40, 160] (got ${ev.dcBase})`);
+        for (const [k, v] of Object.entries(ev.reward)) {
+          if (v !== undefined && (!Number.isInteger(v) || v < 0)) throw bad(`mindsets event ${ev.id} reward.${k} must be a non-negative integer (got ${v})`);
+        }
+        if (!ev.reward.cult && !ev.reward.stones && !ev.reward.karma) throw bad(`mindsets event ${ev.id} reward must grant at least one of cult/stones/karma`);
+      }
+    });
+    unique("mindsets.events", allEventIds);
+  }
+  // U-428：险地传承争夺表自检——呈现概率为 [1, 10] 的整数（低
+  // 概率红线，与 U-426 洞府奇遇同量级：太高会挤占普通事件层、
+  // 也配不上「每世一次」的分量）；争夺者强度标定：基准战力为
+  // [1, 60] 的整数、每境增量为 [0, 12] 的整数（与禁地 Boss 的
+  // 14 + 6/境同量级）；争夺区恰为 U-420 高危五区（与 peril-
+  // zones.json 名单逐一对齐——多一区则非险地也争、少一区则该
+  // 险地永世不争，皆属配置笔误）、地点不重复、名号/配图/叙事
+  // 齐备；两件传承的「顶格」口径锁死：功法必须存在且为天阶
+  // （五阶之顶）、法宝必须存在且其门槛为全法宝池最高档（帝兵
+  // 不得与寻常法宝同档）；无灵根折点为正整数、法宝槽占折作至
+  // 少一项且各项为正数（折作是给东西，不许倒扣）。
+  {
+    const HC = HERITAGE_CONTEST;
+    if (!Number.isInteger(HC.chancePct) || HC.chancePct < 1 || HC.chancePct > 10) throw bad(`heritage-contest chancePct must be an integer in [1, 10] (got ${HC.chancePct})`);
+    if (!Number.isInteger(HC.rivalMightBase) || HC.rivalMightBase < 1 || HC.rivalMightBase > 60) throw bad(`heritage-contest rivalMightBase must be an integer in [1, 60] (got ${HC.rivalMightBase})`);
+    if (!Number.isInteger(HC.rivalMightPerRealm) || HC.rivalMightPerRealm < 0 || HC.rivalMightPerRealm > 12) throw bad(`heritage-contest rivalMightPerRealm must be an integer in [0, 12] (got ${HC.rivalMightPerRealm})`);
+    const perilLocs = new Set(PERIL_ZONES.zones.map((zn) => zn.locationId));
+    if (HC.zones.length !== perilLocs.size) throw bad(`heritage-contest must define exactly one zone per peril zone (got ${HC.zones.length} vs ${perilLocs.size})`);
+    unique("heritage-contest.zones", HC.zones.map((zn) => zn.locationId));
+    for (const zn of HC.zones) {
+      if (!perilLocs.has(zn.locationId)) throw bad(`heritage-contest zone ${zn.locationId} is not a peril zone (peril-zones.json)`);
+      if (!zn.rivalName || !zn.art || !zn.intro) throw bad(`heritage-contest zone ${zn.locationId} must carry rivalName/art/intro`);
+    }
+    const hTech = TECHNIQUES.find((t) => t.id === HC.techniqueId);
+    if (!hTech) throw bad(`heritage-contest references unknown technique ${HC.techniqueId}`);
+    if (hTech.grade !== "天") throw bad(`heritage-contest technique ${HC.techniqueId} must be 天 grade (top tier, got ${hTech.grade})`);
+    const hArtifact = ARTIFACTS.find((a) => a.id === HC.artifactId);
+    if (!hArtifact) throw bad(`heritage-contest references unknown artifact ${HC.artifactId}`);
+    const maxArtifactRealm = Math.max(...ARTIFACTS.map((a) => a.minRealm));
+    if (hArtifact.minRealm !== maxArtifactRealm) throw bad(`heritage-contest artifact ${HC.artifactId} minRealm ${hArtifact.minRealm} must be the pool maximum ${maxArtifactRealm} (emperor-tier gate)`);
+    if (!Number.isInteger(HC.techFallbackLegacyPoints) || HC.techFallbackLegacyPoints <= 0) throw bad(`heritage-contest techFallbackLegacyPoints must be a positive integer (got ${HC.techFallbackLegacyPoints})`);
+    checkFallback("heritage-contest", HC.occupiedFallback);
+  }
+  // U-429：奇物改命表自检——呈现概率为 [1, 10] 的整数（低概
+  // 率红线，与 U-426/U-428 同量级：奇物是改命之物，太高就配
+  // 不上「万年难遇」）；修炼加成锁死 [5, 15] 的整数——这是
+  // 计划风险注记「防修炼速度膨胀」的落点：奇物只是修炼结算
+  // 链上众多有界乘数之一（验算见 WondersDef 注释，全乘数理
+  // 论上限约 ×3.34），绝不许配成翻倍利器，「一档」口径由此
+  // 锁死；奇物池恰 3 件、id 不重复、每件名号/配图/体质名/
+  // 现世叙事/融入文案齐备（体质标示是角色页常驻行，缺一即
+  // 残）。
+  {
+    const W = WONDERS;
+    if (!Number.isInteger(W.chancePct) || W.chancePct < 1 || W.chancePct > 10) throw bad(`wonders chancePct must be an integer in [1, 10] (got ${W.chancePct})`);
+    if (!Number.isInteger(W.cultivateBonusPct) || W.cultivateBonusPct < 5 || W.cultivateBonusPct > 15) throw bad(`wonders cultivateBonusPct must be an integer in [5, 15] (one tier only, got ${W.cultivateBonusPct})`);
+    if (W.items.length !== 3) throw bad(`wonders must define exactly 3 items (got ${W.items.length})`);
+    unique("wonders.items", W.items.map((w) => w.id));
+    for (const w of W.items) {
+      if (!w.name || !w.art || !w.constitution || !w.desc || !w.fuseText) throw bad(`wonders item ${w.id} must carry name/art/constitution/desc/fuseText`);
+    }
+  }
+  // U-442：观摩灵宝表自检——呈现概率为 [1, 10] 的整数（低概
+  // 率红线，与 U-429 奇物同量级：先天灵宝万年难遇，太高配
+  // 不上「现世」二字）；灵宝池恰 4 件（用户定案：诛仙剑阵
+  // ——四剑合并算一件 / 太极图 / 盘古幡 / 混沌钟）、id 不重
+  // 复；档位与九境同标尺（整数 [0, 8]，决定相对差距难度）；
+  // 难度标定克制（基准 [40, 120]、每档差距 [0, 15]——与既
+  // 有探索事件 dcBase 家族量级 70–90 同档，结算侧另有钳制
+  // 兜底必败）；全满层折修为为正整数 [10, 100]（一次修炼
+  // 量的量级，绝不配成刷修为通道）；每件名号/配图/现世叙
+  // 事/顿悟文案齐备（呈现与结算文案直接展示，缺一即残）。
+  {
+    const ST = SPIRIT_TREASURES;
+    if (!Number.isInteger(ST.chancePct) || ST.chancePct < 1 || ST.chancePct > 10) throw bad(`spirit-treasures chancePct must be an integer in [1, 10] (got ${ST.chancePct})`);
+    if (ST.items.length !== 4) throw bad(`spirit-treasures must define exactly 4 items (got ${ST.items.length})`);
+    unique("spirit-treasures.items", ST.items.map((t) => t.id));
+    if (!Number.isInteger(ST.dcBase) || ST.dcBase < 40 || ST.dcBase > 120) throw bad(`spirit-treasures dcBase must be an integer in [40, 120] (got ${ST.dcBase})`);
+    if (!Number.isInteger(ST.dcPerGap) || ST.dcPerGap < 0 || ST.dcPerGap > 15) throw bad(`spirit-treasures dcPerGap must be an integer in [0, 15] (got ${ST.dcPerGap})`);
+    if (!Number.isInteger(ST.fallbackCultivation) || ST.fallbackCultivation < 10 || ST.fallbackCultivation > 100) throw bad(`spirit-treasures fallbackCultivation must be an integer in [10, 100] (got ${ST.fallbackCultivation})`);
+    for (const t of ST.items) {
+      if (!Number.isInteger(t.tier) || t.tier < 0 || t.tier > 8) throw bad(`spirit-treasures item ${t.id} tier must be an integer in [0, 8] (got ${t.tier})`);
+      if (!t.name || !t.art || !t.desc || !t.insightText) throw bad(`spirit-treasures item ${t.id} must carry name/art/desc/insightText`);
+    }
+  }
+  // U-431：跨世旁观大事件表自检——呈现概率为 [1, 10] 的整数
+  //（低概率红线，与 U-426/U-428/U-429 同量级：传说是隔世才
+  // 遇一回的见闻，太高就配不上「传说」二字）；传说池至少 5
+  // 则（计划硬口径）、id 不重复；每则名号/配图/旁观之身/旁
+  // 观叙事/回响句齐备（见闻录与降生页背景引用直接展示，缺
+  // 一即残），见证抉择恰两个（旁观只做见证与抉择记录，两
+  // 个站位）、标签与抉择文案齐备；收益克制红线：一则至多
+  // 一个抉择带收益（一则一得），收益只许 cult/stones/karma
+  // 三条既有感悟通道且钳在小额（cult ≤ 20、stones ≤ 40、
+  // |karma| ≤ 2、恒非负于 cult/stones）——旁观是见证，不是
+  // 刷取通道；不产出记忆碎片、不带任何判定字段（schema 已
+  // strictObject 把关，此处只核数值与文案）。
+  {
+    const L = LEGENDS;
+    if (!Number.isInteger(L.chancePct) || L.chancePct < 1 || L.chancePct > 10) throw bad(`legends chancePct must be an integer in [1, 10] (got ${L.chancePct})`);
+    if (L.legends.length < 5) throw bad(`legends must define at least 5 legends (got ${L.legends.length})`);
+    unique("legends.legends", L.legends.map((l) => l.id));
+    for (const l of L.legends) {
+      if (!l.name || !l.art || !l.witnessForm || !l.desc || !l.echoText) throw bad(`legends legend ${l.id} must carry name/art/witnessForm/desc/echoText`);
+      if (l.choices.length !== 2) throw bad(`legends legend ${l.id} must carry exactly 2 witness choices (got ${l.choices.length})`);
+      let rewarded = 0;
+      for (const ch of l.choices) {
+        if (!ch.label || !ch.resultText) throw bad(`legends legend ${l.id} choice must carry label/resultText`);
+        if (ch.reward) {
+          rewarded += 1;
+          const r = ch.reward;
+          if (r.cult !== undefined && (!Number.isInteger(r.cult) || r.cult < 0 || r.cult > 20)) throw bad(`legends legend ${l.id} reward cult must be an integer in [0, 20] (got ${r.cult})`);
+          if (r.stones !== undefined && (!Number.isInteger(r.stones) || r.stones < 0 || r.stones > 40)) throw bad(`legends legend ${l.id} reward stones must be an integer in [0, 40] (got ${r.stones})`);
+          if (r.karma !== undefined && (!Number.isInteger(r.karma) || r.karma < -2 || r.karma > 2)) throw bad(`legends legend ${l.id} reward karma must be an integer in [-2, 2] (got ${r.karma})`);
+        }
+      }
+      if (rewarded > 1) throw bad(`legends legend ${l.id} must carry at most one rewarded choice (one witness, one insight)`);
+    }
+  }
+  // U-430：猎杀夺宝表自检——呈现概率为 [1, 10] 的整数（低概
+  // 率红线，与 U-426/U-428/U-429 同量级）；已学宝术遗种的再
+  // 现权重为 [1, 99] 的整数（必须真降权——等于 100 等于没
+  // 降、为 0 等于学后绝迹，都与「权重下降」口径不符）；遗
+  // 种池至少 4 种（计划硬口径）、id 与宝骨 id 皆不重复、宝
+  // 骨 id 不与锻造矿石 id 撞车（同走 c.ores 材料通道，撞车
+  // 会串账）；每种名号/配图/出场叙事/宝骨名号齐备，出没倾
+  // 向至少一处且只能是 U-420 高危五区（非险地不许出没），
+  // 且高危五区每区至少有一种出没（漏一区则该险地永世无猎
+  // 杀）；强度标定与 U-428 争夺者同量级（基准战力 [1, 60]
+  // 的整数、每境增量 [0, 12] 的整数）；宝术只许三条既有修
+  // 正通道（combatBonus / cultivatePct / restHealPct），数
+  // 值钳在 U-419 仙命同量级红线内（判定加成 ≤ 8、百分比 ≤
+  // 15，恒为正整数——宝术只做小幅被动加成，不改阈值），名
+  // 号/说明/效果文案齐备（角色页与猎杀弹窗直接展示）。
+  {
+    const HB = HUNT_BEASTS;
+    if (!Number.isInteger(HB.chancePct) || HB.chancePct < 1 || HB.chancePct > 10) throw bad(`hunt-beasts chancePct must be an integer in [1, 10] (got ${HB.chancePct})`);
+    if (!Number.isInteger(HB.learnedWeightPct) || HB.learnedWeightPct < 1 || HB.learnedWeightPct > 99) throw bad(`hunt-beasts learnedWeightPct must be an integer in [1, 99] (learned species must be rarer but not extinct, got ${HB.learnedWeightPct})`);
+    if (HB.species.length < 4) throw bad(`hunt-beasts must define at least 4 species (got ${HB.species.length})`);
+    unique("hunt-beasts.species", HB.species.map((s) => s.id));
+    unique("hunt-beasts.bones", HB.species.map((s) => s.boneId));
+    const perilLocs = new Set(PERIL_ZONES.zones.map((zn) => zn.locationId));
+    const covered = new Set<string>();
+    const baoshuValueCap: Record<string, number> = { combatBonus: 8, cultivatePct: 15, restHealPct: 15 };
+    for (const s of HB.species) {
+      if (!s.name || !s.art || !s.intro || !s.boneName) throw bad(`hunt-beasts species ${s.id} must carry name/art/intro/boneName`);
+      if (FORGE.tiers.some((t) => t.id === s.boneId)) throw bad(`hunt-beasts species ${s.id} boneId ${s.boneId} collides with a forge ore id (same ores channel)`);
+      if (s.locationIds.length < 1) throw bad(`hunt-beasts species ${s.id} must haunt at least one location`);
+      unique(`hunt-beasts.${s.id}.locations`, s.locationIds);
+      for (const locId of s.locationIds) {
+        if (!perilLocs.has(locId)) throw bad(`hunt-beasts species ${s.id} haunts ${locId}, which is not a peril zone (peril-zones.json)`);
+        covered.add(locId);
+      }
+      if (!Number.isInteger(s.mightBase) || s.mightBase < 1 || s.mightBase > 60) throw bad(`hunt-beasts species ${s.id} mightBase must be an integer in [1, 60] (got ${s.mightBase})`);
+      if (!Number.isInteger(s.mightPerRealm) || s.mightPerRealm < 0 || s.mightPerRealm > 12) throw bad(`hunt-beasts species ${s.id} mightPerRealm must be an integer in [0, 12] (got ${s.mightPerRealm})`);
+      const cap = baoshuValueCap[s.baoshu.channel] ?? 0;
+      if (!Number.isInteger(s.baoshu.value) || s.baoshu.value <= 0 || s.baoshu.value > cap) throw bad(`hunt-beasts species ${s.id} baoshu value ${String(s.baoshu.value)} out of small-bonus range for channel ${s.baoshu.channel} (1..${cap})`);
+      if (!s.baoshu.name || !s.baoshu.desc || !s.baoshu.effectText) throw bad(`hunt-beasts species ${s.id} baoshu must carry name/desc/effectText`);
+    }
+    for (const locId of perilLocs) {
+      if (!covered.has(locId)) throw bad(`hunt-beasts no species haunts peril zone ${locId} (every peril zone must offer hunts)`);
+    }
+  }
+  // U-437：借势/虚张声势表自检——呈现概率为 [1, 10] 的整数
+  //（低概率红线，与 U-421 赌博节点/U-428 传承争夺同量级）；
+  // 声望换算：每点基数 sectBonusPer 为 [1, 100] 的整数（换
+  // 算式的分母，必须为正整数）、封顶 sectBonusCap 为 [1,
+  // 10] 的整数（情境加成的量级红线：不得盖过属性天赋 +6
+  // 的量级太多）；成功声望增量与失败声望扣减皆为 [1, 10]
+  // 的正整数（声望只经既有 sectContrib 字段小幅进出、不
+  // 成刷取通道）；借势难度标定：基准 bluffDcBase 为 [40,
+  // 140] 的整数、每境增量 bluffDcPerRealm 为 [0, 12] 的整
+  // 数（与 FATE_TIER 境界斜率同量级）；皮恰 3 个（计划硬
+  // 口径：山匪拦路/别派弟子挑衅/妖修压境）、id 不重复，
+  // 每皮皮名/配图/出场叙事/对头名号齐备（弹窗直接展示，
+  // 缺一即残），对头配档与 U-428 争夺者同量级（基准战力
+  // [1, 60] 的整数、每境增量 [0, 12] 的整数）。
+  {
+    const B = BLUFF_ENCOUNTERS;
+    if (!Number.isInteger(B.chancePct) || B.chancePct < 1 || B.chancePct > 10) throw bad(`bluff-encounters chancePct must be an integer in [1, 10] (got ${B.chancePct})`);
+    if (!Number.isInteger(B.sectBonusPer) || B.sectBonusPer < 1 || B.sectBonusPer > 100) throw bad(`bluff-encounters sectBonusPer must be an integer in [1, 100] (got ${B.sectBonusPer})`);
+    if (!Number.isInteger(B.sectBonusCap) || B.sectBonusCap < 1 || B.sectBonusCap > 10) throw bad(`bluff-encounters sectBonusCap must be an integer in [1, 10] (got ${B.sectBonusCap})`);
+    if (!Number.isInteger(B.successSectGain) || B.successSectGain < 1 || B.successSectGain > 10) throw bad(`bluff-encounters successSectGain must be an integer in [1, 10] (got ${B.successSectGain})`);
+    if (!Number.isInteger(B.failSectLoss) || B.failSectLoss < 1 || B.failSectLoss > 10) throw bad(`bluff-encounters failSectLoss must be an integer in [1, 10] (got ${B.failSectLoss})`);
+    if (!Number.isInteger(B.bluffDcBase) || B.bluffDcBase < 40 || B.bluffDcBase > 140) throw bad(`bluff-encounters bluffDcBase must be an integer in [40, 140] (got ${B.bluffDcBase})`);
+    if (!Number.isInteger(B.bluffDcPerRealm) || B.bluffDcPerRealm < 0 || B.bluffDcPerRealm > 12) throw bad(`bluff-encounters bluffDcPerRealm must be an integer in [0, 12] (got ${B.bluffDcPerRealm})`);
+    if (B.skins.length !== 3) throw bad(`bluff-encounters must define exactly 3 skins (got ${B.skins.length})`);
+    unique("bluff-encounters.skins", B.skins.map((s) => s.id));
+    for (const s of B.skins) {
+      if (!s.name || !s.art || !s.intro || !s.foeName) throw bad(`bluff-encounters skin ${s.id} must carry name/art/intro/foeName`);
+      if (!Number.isInteger(s.mightBase) || s.mightBase < 1 || s.mightBase > 60) throw bad(`bluff-encounters skin ${s.id} mightBase must be an integer in [1, 60] (got ${s.mightBase})`);
+      if (!Number.isInteger(s.mightPerRealm) || s.mightPerRealm < 0 || s.mightPerRealm > 12) throw bad(`bluff-encounters skin ${s.id} mightPerRealm must be an integer in [0, 12] (got ${s.mightPerRealm})`);
+    }
+  }
+  // U-438：百年妖兽之乱表自检——周期恒为 100 年（用户定
+  // 夺口径「百年一次」，改周期须改计划）；预警年为周期内
+  // 第 97 年（大灾前 3 年，备战窗口长度由此定死）；备战
+  // 至多 3 次、每次修正 −2、封顶 −6（用户定夺口径：备战
+  // 有意义又不刷成白给，三数互相咬合、任一改动都会破坏
+  // 「3 次恰封顶」的对账）；备战代价：捐灵石 [1, 1000]
+  // 的整数、加固灵石 [1, 1000] 的整数、加练/加固月数皆
+  // [0, 12] 的整数（一动作至多耗一年，与细时钟单步同量
+  // 级），加练的行动点成本键必须是行动点表的真实键（结
+  // 算走 spendActionPoints 同一通道，键错 = 扣错池）；
+  // 固守难度标定与借势同量级（基准 [40, 140]、每境增量
+  // [0, 12]）；敌手名号齐备、配档与借势对头同量级（基
+  // 准战力 [1, 60]、每境增量 [0, 12]）；结算数值：声望
+  // 增减皆 [1, 10] 的正整数（声望只经 sectContrib 小幅
+  // 进出、不成刷取通道）、灵石增减 [1, 1000] 的正整数
+  // （一次性大灾结算的量级，不是日常经济通道）、失败气
+  // 血扣减 [1, 100] 的正整数（结算内钳到留 1、绝不致
+  // 死，数值再大也只是钳制口径的账面数）。
+  {
+    const T = BEAST_TIDE;
+    if (T.periodYears !== 100) throw bad(`beast-tide periodYears must be exactly 100 (got ${T.periodYears})`);
+    if (T.warnYearInCycle !== 97) throw bad(`beast-tide warnYearInCycle must be exactly 97 (got ${T.warnYearInCycle})`);
+    if (T.prepMax !== 3) throw bad(`beast-tide prepMax must be exactly 3 (got ${T.prepMax})`);
+    if (T.prepModifierPer !== -2) throw bad(`beast-tide prepModifierPer must be exactly -2 (got ${T.prepModifierPer})`);
+    if (T.prepModifierCap !== -6) throw bad(`beast-tide prepModifierCap must be exactly -6 (got ${T.prepModifierCap})`);
+    if (T.prepModifierPer * T.prepMax !== T.prepModifierCap) throw bad(`beast-tide prep modifier arithmetic broken (${T.prepModifierPer} * ${T.prepMax} != ${T.prepModifierCap})`);
+    if (!Number.isInteger(T.prepDonateStones) || T.prepDonateStones < 1 || T.prepDonateStones > 1000) throw bad(`beast-tide prepDonateStones must be an integer in [1, 1000] (got ${T.prepDonateStones})`);
+    if (!Number.isInteger(T.prepFortifyStones) || T.prepFortifyStones < 1 || T.prepFortifyStones > 1000) throw bad(`beast-tide prepFortifyStones must be an integer in [1, 1000] (got ${T.prepFortifyStones})`);
+    if (!Number.isInteger(T.prepDrillMonths) || T.prepDrillMonths < 0 || T.prepDrillMonths > 12) throw bad(`beast-tide prepDrillMonths must be an integer in [0, 12] (got ${T.prepDrillMonths})`);
+    if (!Number.isInteger(T.prepFortifyMonths) || T.prepFortifyMonths < 0 || T.prepFortifyMonths > 12) throw bad(`beast-tide prepFortifyMonths must be an integer in [0, 12] (got ${T.prepFortifyMonths})`);
+    if (!(ACTION_POINT_KEYS as readonly string[]).includes(T.prepDrillActionPointKey)) throw bad(`beast-tide prepDrillActionPointKey must be an action-point key (got ${T.prepDrillActionPointKey})`);
+    if (!Number.isInteger(T.holdDcBase) || T.holdDcBase < 40 || T.holdDcBase > 140) throw bad(`beast-tide holdDcBase must be an integer in [40, 140] (got ${T.holdDcBase})`);
+    if (!Number.isInteger(T.holdDcPerRealm) || T.holdDcPerRealm < 0 || T.holdDcPerRealm > 12) throw bad(`beast-tide holdDcPerRealm must be an integer in [0, 12] (got ${T.holdDcPerRealm})`);
+    if (!T.foeName) throw bad(`beast-tide foeName must be non-empty`);
+    if (!Number.isInteger(T.foeMightBase) || T.foeMightBase < 1 || T.foeMightBase > 60) throw bad(`beast-tide foeMightBase must be an integer in [1, 60] (got ${T.foeMightBase})`);
+    if (!Number.isInteger(T.foeMightPerRealm) || T.foeMightPerRealm < 0 || T.foeMightPerRealm > 12) throw bad(`beast-tide foeMightPerRealm must be an integer in [0, 12] (got ${T.foeMightPerRealm})`);
+    if (!Number.isInteger(T.successSectGain) || T.successSectGain < 1 || T.successSectGain > 10) throw bad(`beast-tide successSectGain must be an integer in [1, 10] (got ${T.successSectGain})`);
+    if (!Number.isInteger(T.failSectLoss) || T.failSectLoss < 1 || T.failSectLoss > 10) throw bad(`beast-tide failSectLoss must be an integer in [1, 10] (got ${T.failSectLoss})`);
+    if (!Number.isInteger(T.successStones) || T.successStones < 1 || T.successStones > 1000) throw bad(`beast-tide successStones must be an integer in [1, 1000] (got ${T.successStones})`);
+    if (!Number.isInteger(T.failStonesLoss) || T.failStonesLoss < 1 || T.failStonesLoss > 1000) throw bad(`beast-tide failStonesLoss must be an integer in [1, 1000] (got ${T.failStonesLoss})`);
+    if (!Number.isInteger(T.evacuateStonesLoss) || T.evacuateStonesLoss < 1 || T.evacuateStonesLoss > 1000) throw bad(`beast-tide evacuateStonesLoss must be an integer in [1, 1000] (got ${T.evacuateStonesLoss})`);
+    if (!Number.isInteger(T.failHpLoss) || T.failHpLoss < 1 || T.failHpLoss > 100) throw bad(`beast-tide failHpLoss must be an integer in [1, 100] (got ${T.failHpLoss})`);
+  }
+  // U-439：时代事件表自检——定夺口径锁死：全局倍率必须恰
+  // 为 1.5（单档，收益与危险同乘这一档，不许第二种倍率）、
+  // 潮汐走火倍率与掉落概率倍率必须与全局倍率同值、遗迹敌
+  // 手档步恰为 1 档；触发概率为 [1, 100] 的整数、两皮权重
+  // 为非负整数且不同时为 0（定夺值 30% 与 1:1 写在配置本
+  // 体，沙箱验证可临时调概率/固定抽皮、验完恢复——区间校
+  // 验只拦非法值，不拦验证性临时值）；潮汐走火封顶落在
+  // (基础走火概率, 0.5] 内（危险同乘但不失控）；两皮的难
+  // 度档步为 [1, 30] 的正整数（基准标尺重标档位、严禁以
+  // 倍率直乘难度的口子）；两皮恰两行、id 恰为 tide/ruins、
+  // 名号/叙事/效果说明齐备。
+  {
+    const E = ERA_EVENTS;
+    if (!Number.isInteger(E.chancePct) || E.chancePct < 1 || E.chancePct > 100) throw bad(`era-events chancePct must be an integer in [1, 100] (got ${E.chancePct})`);
+    if (E.multiplier !== 1.5) throw bad(`era-events multiplier must be exactly 1.5 (got ${E.multiplier})`);
+    if (!Number.isInteger(E.tideWeight) || E.tideWeight < 0 || !Number.isInteger(E.ruinsWeight) || E.ruinsWeight < 0 || E.tideWeight + E.ruinsWeight < 1) throw bad(`era-events tideWeight/ruinsWeight must be non-negative integers, not both 0 (got ${E.tideWeight}/${E.ruinsWeight})`);
+    if (!Number.isInteger(E.tideBreakthroughDcStep) || E.tideBreakthroughDcStep < 1 || E.tideBreakthroughDcStep > 30) throw bad(`era-events tideBreakthroughDcStep must be an integer in [1, 30] (got ${E.tideBreakthroughDcStep})`);
+    if (E.tideBackfireMult !== E.multiplier) throw bad(`era-events tideBackfireMult must equal multiplier (got ${E.tideBackfireMult})`);
+    if (!(E.tideBackfireCap > 0.15 && E.tideBackfireCap <= 0.5)) throw bad(`era-events tideBackfireCap must be in (0.15, 0.5] (got ${E.tideBackfireCap})`);
+    if (!Number.isInteger(E.ruinsExploreDcStep) || E.ruinsExploreDcStep < 1 || E.ruinsExploreDcStep > 30) throw bad(`era-events ruinsExploreDcStep must be an integer in [1, 30] (got ${E.ruinsExploreDcStep})`);
+    if (E.ruinsEnemyTierStep !== 1) throw bad(`era-events ruinsEnemyTierStep must be exactly 1 (got ${E.ruinsEnemyTierStep})`);
+    if (E.dropChanceMult !== E.multiplier) throw bad(`era-events dropChanceMult must equal multiplier (got ${E.dropChanceMult})`);
+    if (E.eras.length !== 2) throw bad(`era-events must define exactly 2 eras (got ${E.eras.length})`);
+    unique("era-events.eras", E.eras.map((e) => e.id));
+    for (const e of E.eras) {
+      if (e.id !== "tide" && e.id !== "ruins") throw bad(`era-events era id must be tide or ruins (got ${e.id})`);
+      if (!e.name || !e.desc || !e.effectText) throw bad(`era-events era ${e.id} must carry name/desc/effectText`);
+    }
+  }
+  // U-440：跨轮回量劫链表自检——四环固定顺序锁死（id 恰
+  // 为 longhan/wuyao/fengshen/xiyou 依次排列：环序即数组
+  // 序，错位 = 链推进错乱）、档位为 [0, 8] 的整数且严格
+  // 递增（环越靠后档位越高，定夺口径）；呈现概率为 [1,
+  // 100] 的整数（定夺值 6 写在配置本体，沙箱验证可临时
+  // 调高、验完恢复——区间校验只拦非法值，与 U-439 时代
+  // 同口径）；参与成功传承点恰为 2、周期奖励恰为 5、旁
+  // 观修为比例恰为 50（皆用户定夺值，改口径先改定夺再改
+  // 表，自检不许放行第二种数值）；难度标定与 U-442 同家
+  // 族（基准 [40, 120]、每档差距 [0, 15]，结算侧另有钳
+  // 制兜底必败）；修为量级克制（基准 [1, 100]、每境增量
+  // [0, 30]——与既有事件修为同档，不配成刷修为通道）；
+  // 失败气血折损为 [1, 100] 的整数（结算内钳到留 1、绝
+  // 不致死，数值再大也只是钳制口径的账面数）；每环名号/
+  // 配图/现世叙事/参与成功/参与失败/旁观四段文案齐备
+  //（呈现与结算文案直接展示，缺一即残）。
+  {
+    const CC = CALAMITY_CHAIN;
+    if (!Number.isInteger(CC.chancePct) || CC.chancePct < 1 || CC.chancePct > 100) throw bad(`calamity-chain chancePct must be an integer in [1, 100] (got ${CC.chancePct})`);
+    if (CC.joinLegacyPoints !== 2) throw bad(`calamity-chain joinLegacyPoints must be exactly 2 (got ${CC.joinLegacyPoints})`);
+    if (CC.cycleLegacyPoints !== 5) throw bad(`calamity-chain cycleLegacyPoints must be exactly 5 (got ${CC.cycleLegacyPoints})`);
+    if (CC.watchCultivationPct !== 50) throw bad(`calamity-chain watchCultivationPct must be exactly 50 (got ${CC.watchCultivationPct})`);
+    if (!Number.isInteger(CC.dcBase) || CC.dcBase < 40 || CC.dcBase > 120) throw bad(`calamity-chain dcBase must be an integer in [40, 120] (got ${CC.dcBase})`);
+    if (!Number.isInteger(CC.dcPerGap) || CC.dcPerGap < 0 || CC.dcPerGap > 15) throw bad(`calamity-chain dcPerGap must be an integer in [0, 15] (got ${CC.dcPerGap})`);
+    if (!Number.isInteger(CC.cultivationBase) || CC.cultivationBase < 1 || CC.cultivationBase > 100) throw bad(`calamity-chain cultivationBase must be an integer in [1, 100] (got ${CC.cultivationBase})`);
+    if (!Number.isInteger(CC.cultivationPerRealm) || CC.cultivationPerRealm < 0 || CC.cultivationPerRealm > 30) throw bad(`calamity-chain cultivationPerRealm must be an integer in [0, 30] (got ${CC.cultivationPerRealm})`);
+    if (!Number.isInteger(CC.failHpLoss) || CC.failHpLoss < 1 || CC.failHpLoss > 100) throw bad(`calamity-chain failHpLoss must be an integer in [1, 100] (got ${CC.failHpLoss})`);
+    if (CC.rings.length !== 4) throw bad(`calamity-chain must define exactly 4 rings (got ${CC.rings.length})`);
+    const wantIds = ["longhan", "wuyao", "fengshen", "xiyou"];
+    let prevTier = -1;
+    CC.rings.forEach((r, i) => {
+      if (r.id !== wantIds[i]) throw bad(`calamity-chain ring ${i} id must be ${wantIds[i]} (fixed order, got ${r.id})`);
+      if (!Number.isInteger(r.tier) || r.tier < 0 || r.tier > 8) throw bad(`calamity-chain ring ${r.id} tier must be an integer in [0, 8] (got ${r.tier})`);
+      if (r.tier <= prevTier) throw bad(`calamity-chain ring tiers must strictly increase (ring ${r.id} tier ${r.tier} <= previous ${prevTier})`);
+      prevTier = r.tier;
+      if (!r.name || !r.art || !r.desc || !r.joinText || !r.failText || !r.watchText) throw bad(`calamity-chain ring ${r.id} must carry name/art/desc/joinText/failText/watchText`);
+    });
+  }
+  // U-432：借尸转生表自检——基础呈现概率为 [1, 10] 的整数
+  //（低概率红线，与 U-426/U-429/U-431 同量级：凭据是改出
+  // 身的门路，太高就配不上「稀有」二字）；二档概率为 [1,
+  // 99] 的整数（两档都必须真能出：一档是常态、二档是彩
+  // 头）；高权重地点名单不重复、地点皆实存、逐处概率为
+  // [2, 20] 的整数且严格高于基础概率（权重高必须是真的
+  // 高）；中档出身池至少 4 个、不重复、逐个都是出身池
+  //（origins.json）的真实出身（借尸落定的出身必须与随机
+  // 出身同源同池，不得凭空造出身）；具名身份池至少 3
+  // 条、id 不重复，每条名号/来历叙事齐备、固定出身同为出
+  // 身池真实出身、起始灵石附带钳在小额 [1, 100]（开局附
+  // 带只垫底、不改经济量级）；两档的事件标题/配图/叙事文
+  // 案齐备，二档叙事须带 {name}/{origin}/{bonusStones}/
+  // {desc} 四个占位（呈现时按身份替换，缺占位即残文）。
+  {
+    const CR = CORPSE_REBIRTH;
+    if (!Number.isInteger(CR.baseChancePct) || CR.baseChancePct < 1 || CR.baseChancePct > 10) throw bad(`corpse-rebirth baseChancePct must be an integer in [1, 10] (got ${CR.baseChancePct})`);
+    if (!Number.isInteger(CR.identityChancePct) || CR.identityChancePct < 1 || CR.identityChancePct > 99) throw bad(`corpse-rebirth identityChancePct must be an integer in [1, 99] (got ${CR.identityChancePct})`);
+    unique("corpse-rebirth.zones", CR.zones.map((zn) => zn.locationId));
+    for (const zn of CR.zones) {
+      if (!LOCATIONS.some((l) => l.id === zn.locationId)) throw bad(`corpse-rebirth zone ${zn.locationId} is not a real location`);
+      if (!Number.isInteger(zn.chancePct) || zn.chancePct < 2 || zn.chancePct > 20 || zn.chancePct <= CR.baseChancePct) throw bad(`corpse-rebirth zone ${zn.locationId} chancePct must be an integer in [2, 20] above baseChancePct (got ${zn.chancePct})`);
+    }
+    if (CR.midOrigins.length < 4) throw bad(`corpse-rebirth midOrigins must define at least 4 mid-tier origins (got ${CR.midOrigins.length})`);
+    unique("corpse-rebirth.midOrigins", CR.midOrigins);
+    for (const o of CR.midOrigins) {
+      if (!ORIGIN_POOL.includes(o)) throw bad(`corpse-rebirth midOrigin ${o} is not in the origin pool (origins.json)`);
+    }
+    if (CR.identities.length < 3) throw bad(`corpse-rebirth must define at least 3 named identities (got ${CR.identities.length})`);
+    unique("corpse-rebirth.identities", CR.identities.map((i) => i.id));
+    for (const i of CR.identities) {
+      if (!i.name || !i.desc) throw bad(`corpse-rebirth identity ${i.id} must carry name/desc`);
+      if (!ORIGIN_POOL.includes(i.origin)) throw bad(`corpse-rebirth identity ${i.id} origin ${i.origin} is not in the origin pool (origins.json)`);
+      if (!Number.isInteger(i.bonusStones) || i.bonusStones < 1 || i.bonusStones > 100) throw bad(`corpse-rebirth identity ${i.id} bonusStones must be an integer in [1, 100] (got ${i.bonusStones})`);
+    }
+    if (!CR.corpseArt || !CR.corpseTitle || !CR.corpseDesc || !CR.identityArt || !CR.identityTitle || !CR.identityDesc) throw bad(`corpse-rebirth must carry corpse/identity art/title/desc`);
+    for (const ph of ["{name}", "{origin}", "{bonusStones}", "{desc}"]) {
+      if (!CR.identityDesc.includes(ph)) throw bad(`corpse-rebirth identityDesc must carry placeholder ${ph}`);
+    }
+  }
+  // U-433：寿元回溯表自检——能力键锁死 "retrocognition"
+  //（U-435 门闩按此键挂靠，本项不得改名）；U-435 解锁年龄
+  // 为 [1, 30] 的整数、觉醒日志文案齐备；呈现概率为
+  //[1, 10] 的整数（稀有红线，与 U-432 同量级）；机会上
+  // 限为 [1, 5] 的整数（可攒但克制）；寿元定额锁死 5 年 =
+  // 60 个月（costYears × 12 必须等于 costMonths——双写只为
+  // 客户端年口径与服务端月口径同源，漂移即拦）；无遗藏兜
+  // 底灵石钳在小额 [1, 60]（私藏线索只垫底、不改经济量
+  // 级）；回溯档案恰好覆盖全部 NPC（每位 NPC 恰一条——回
+  // 溯只对已结识者发动，缺谁谁就回溯不了）、npcId 不重
+  // 复、所擅功法皆为功法池真实功法、隐藏标记与一生片段文
+  // 案齐备；呈现文案齐备且带 {max}/{years}/{months} 三占
+  // 位（呈现时按配置替换，缺占位即残文）。
+  {
+    const RT = RETROCOGNITION;
+    if (RT.abilityKey !== "retrocognition") throw bad(`retrocognition abilityKey must be "retrocognition" (reserved for U-435; got ${RT.abilityKey})`);
+    if (!Number.isInteger(RT.unlockAgeYears) || RT.unlockAgeYears < 1 || RT.unlockAgeYears > 30) throw bad(`retrocognition unlockAgeYears must be an integer in [1, 30] (got ${RT.unlockAgeYears})`);
+    if (!RT.awakenLog) throw bad(`retrocognition must carry awakenLog (U-435 one-time awakening narrative)`);
+    if (!RT.awakenLogRebirth) throw bad(`retrocognition must carry awakenLogRebirth (U-435 later-life awakening narrative, no age claim)`);
+    if (!Number.isInteger(RT.chancePct) || RT.chancePct < 1 || RT.chancePct > 10) throw bad(`retrocognition chancePct must be an integer in [1, 10] (got ${RT.chancePct})`);
+    if (!Number.isInteger(RT.maxChances) || RT.maxChances < 1 || RT.maxChances > 5) throw bad(`retrocognition maxChances must be an integer in [1, 5] (got ${RT.maxChances})`);
+    if (RT.costYears !== 5 || RT.costMonths !== 60 || RT.costYears * 12 !== RT.costMonths) throw bad(`retrocognition cost must be locked at 5 years = 60 months (got ${RT.costYears}y/${RT.costMonths}m)`);
+    if (!Number.isInteger(RT.fallbackStones) || RT.fallbackStones < 1 || RT.fallbackStones > 60) throw bad(`retrocognition fallbackStones must be an integer in [1, 60] (got ${RT.fallbackStones})`);
+    if (RT.profiles.length !== NPCS.length) throw bad(`retrocognition profiles must cover exactly all ${NPCS.length} NPCs (got ${RT.profiles.length})`);
+    unique("retrocognition.profiles", RT.profiles.map((p) => p.npcId));
+    for (const p of RT.profiles) {
+      if (!NPCS.some((n) => n.id === p.npcId)) throw bad(`retrocognition profile ${p.npcId} is not a real NPC`);
+      if (!TECHNIQUES.some((t) => t.id === p.techniqueId)) throw bad(`retrocognition profile ${p.npcId} technique ${p.techniqueId} is not a real technique`);
+      if (!p.hiddenMark || !p.life) throw bad(`retrocognition profile ${p.npcId} must carry hiddenMark/life`);
+    }
+    if (!RT.art || !RT.title || !RT.presentDesc) throw bad(`retrocognition must carry art/title/presentDesc`);
+    for (const ph of ["{max}", "{years}", "{months}"]) {
+      if (!RT.presentDesc.includes(ph)) throw bad(`retrocognition presentDesc must carry placeholder ${ph}`);
+    }
+  }
+  // U-436：开辟据点表自检——呈现概率为 [1, 50] 的整数（边荒地
+  // 的稳定盼头，不做稀有事件量级、也不满地乱刷）；据点上限锁
+  // 死 3 处（计划原文「据点数量上限三处」）；年度产出克制：灵
+  // 石定额 [1, 60]（15/处/年，三处满额 45/年——与既有经济量级
+  // 相称，不改格局）、矿石 [1, 3] 件（走 forge.json 既有材料
+  // 通道，矿种自检时核引用）；境界斜率 [0, 20]；适用地点恰为
+  // 沉沙古城/北境雪原/万兽山脉三处边荒地（计划口径的荒漠/边
+  // 荒类，地点必须真实存在、不得重复）；逐地文案齐备、desc
+  // 带 {vein}/{oasis} 两占位（呈现时按抽中的名对替换，缺占位
+  // 即残文）；名对池每地至少 2 对（同地二开不重名）、灵脉名
+  // 全表唯一（据点清单里一眼分得清）。
+  {
+    const SH = STRONGHOLDS;
+    if (!Number.isInteger(SH.chancePct) || SH.chancePct < 1 || SH.chancePct > 50) throw bad(`strongholds chancePct must be an integer in [1, 50] (got ${SH.chancePct})`);
+    if (SH.maxStrongholds !== 3) throw bad(`strongholds maxStrongholds must be locked at 3 (plan text; got ${SH.maxStrongholds})`);
+    if (!Number.isInteger(SH.stonesPerYear) || SH.stonesPerYear < 1 || SH.stonesPerYear > 60) throw bad(`strongholds stonesPerYear must be an integer in [1, 60] (got ${SH.stonesPerYear})`);
+    if (!Number.isInteger(SH.orePerYear) || SH.orePerYear < 1 || SH.orePerYear > 3) throw bad(`strongholds orePerYear must be an integer in [1, 3] (got ${SH.orePerYear})`);
+    if (!Number.isInteger(SH.dcPerRealm) || SH.dcPerRealm < 0 || SH.dcPerRealm > 20) throw bad(`strongholds dcPerRealm must be an integer in [0, 20] (got ${SH.dcPerRealm})`);
+    if (!SH.title) throw bad(`strongholds must carry title`);
+    const expectedSites = ["border", "sunken", "wilds"];
+    if (SH.sites.length !== expectedSites.length) throw bad(`strongholds must define exactly ${expectedSites.length} sites (got ${SH.sites.length})`);
+    unique("strongholds.sites", SH.sites.map((s) => s.locationId));
+    const veinNames: string[] = [];
+    for (const s of SH.sites) {
+      if (!expectedSites.includes(s.locationId)) throw bad(`strongholds site ${s.locationId} is not one of the frontier locations (${expectedSites.join("/")})`);
+      if (!LOCATIONS.some((l) => l.id === s.locationId)) throw bad(`strongholds site ${s.locationId} is not a real location`);
+      if (!s.art || !s.desc || !s.winText || !s.failText) throw bad(`strongholds site ${s.locationId} must carry art/desc/winText/failText`);
+      if (!Number.isInteger(s.dcBase) || s.dcBase < 40 || s.dcBase > 160) throw bad(`strongholds site ${s.locationId} dcBase must be an integer in [40, 160] (got ${s.dcBase})`);
+      for (const ph of ["{vein}", "{oasis}"]) {
+        if (!s.desc.includes(ph)) throw bad(`strongholds site ${s.locationId} desc must carry placeholder ${ph}`);
+      }
+      if (s.names.length < 2) throw bad(`strongholds site ${s.locationId} must define at least 2 name pairs (got ${s.names.length})`);
+      for (const n of s.names) {
+        if (!n.veinName || !n.oasisName) throw bad(`strongholds site ${s.locationId} name pair must carry veinName/oasisName`);
+        veinNames.push(n.veinName);
+      }
+    }
+    unique("strongholds.veinNames", veinNames);
+    if (FORGE.tiers.length === 0) throw bad(`strongholds ore yield needs forge.json tiers (the existing ore channel)`);
+  }
 }
 
 assertContentIntegrity();

@@ -18,7 +18,138 @@ import sunkenImg from "./assets/sunken.webp";
 import penglaiImg from "./assets/penglai.webp";
 import underworldImg from "./assets/underworld.webp";
 
+// 美术接入三期：水墨立绘（assets/portraits/，文件名即 id）
+import npcLiuImg from "./assets/portraits/npc_liu.webp";
+import npcAtangImg from "./assets/portraits/npc_atang.webp";
+import npcXiaomanImg from "./assets/portraits/npc_xiaoman.webp";
+import npcSweeperImg from "./assets/portraits/npc_sweeper.webp";
+import npcHuimingImg from "./assets/portraits/npc_huiming.webp";
+import npcTiesanImg from "./assets/portraits/npc_tiesan.webp";
+import npcJinImg from "./assets/portraits/npc_jin.webp";
+import npcWenImg from "./assets/portraits/npc_wen.webp";
+import npcSunImg from "./assets/portraits/npc_sun.webp";
+import npcZhaoImg from "./assets/portraits/npc_zhao.webp";
+import npcLujzImg from "./assets/portraits/npc_lujz.webp";
+import npcYewuhenImg from "./assets/portraits/npc_yewuhen.webp";
+import ePythonImg from "./assets/portraits/e_python.webp";
+import eGolemImg from "./assets/portraits/e_golem.webp";
+import eApeImg from "./assets/portraits/e_ape.webp";
+import eRobberImg from "./assets/portraits/e_robber.webp";
+import eWolfImg from "./assets/portraits/e_wolf.webp";
+import eBearImg from "./assets/portraits/e_bear.webp";
+import eHeartdemonImg from "./assets/portraits/e_heartdemon.webp";
+import eGuardImg from "./assets/portraits/e_guard.webp";
+import eDemonlordImg from "./assets/portraits/e_demonlord.webp";
+import heroYoungImg from "./assets/portraits/hero_young.webp";
+import heroOldImg from "./assets/portraits/hero_old.webp";
+
 export { arenaImg, caveImg, demonpassImg, fallsImg, fieldImg, heroImg, iceImg, marketImg, penglaiImg, portraitImg, realmImg, sunkenImg, templeImg, tribulationImg, underworldImg, villageImg, wildsImg };
+
+// 美术接入四期：特殊事件配图（assets/events/，文件名 ev_<类型>）
+import evRelicImg from "./assets/events/ev-relic.webp";
+import evHeritageImg from "./assets/events/ev-heritage.webp";
+import evSpiritImg from "./assets/events/ev-spirit.webp";
+import evCalamityImg from "./assets/events/ev-calamity.webp";
+import evBeasttideImg from "./assets/events/ev-beasttide.webp";
+import evBeastwarningImg from "./assets/events/ev-beastwarning.webp";
+import evPerilImg from "./assets/events/ev-peril.webp";
+import evHuntImg from "./assets/events/ev-hunt.webp";
+import evWonderImg from "./assets/events/ev-wonder.webp";
+import evCaveImg from "./assets/events/ev-cave.webp";
+import evCorpseImg from "./assets/events/ev-corpse.webp";
+import evRetroImg from "./assets/events/ev-retro.webp";
+import evStrongholdImg from "./assets/events/ev-stronghold.webp";
+import evLegendImg from "./assets/events/ev-legend.webp";
+import evGambleImg from "./assets/events/ev-gamble.webp";
+
+// 特殊/唯一型事件 → 专属配图（键与 EventModal 特殊说明段的事件标记
+// 对应）。未配图的类型（形态际遇 form、心态际遇 mindset、借势虚张
+// bluff）不在此表，自动回退既有 art 字段图。
+export const EVENT_SPECIAL_ART: Record<string, string> = {
+  relic: evRelicImg,
+  heritage: evHeritageImg,
+  spirit: evSpiritImg,
+  calamity: evCalamityImg,
+  beasttide: evBeasttideImg,
+  beastwarning: evBeastwarningImg,
+  peril: evPerilImg,
+  hunt: evHuntImg,
+  wonder: evWonderImg,
+  cave: evCaveImg,
+  corpse: evCorpseImg,
+  retro: evRetroImg,
+  stronghold: evStrongholdImg,
+  legend: evLegendImg,
+  gamble: evGambleImg,
+};
+
+// 待决事件头图解析：带特殊标记的事件优先用专属配图，其余走既有
+// art 字段（ART_BY_KEY），再缺回退青冥秘境图。与三期立绘同口径：
+// 只在呈现层解析，事件数据本身一字不改。
+export function eventArtSrc(e: {
+  art: string;
+  calamity?: unknown; spirit?: unknown; heritage?: unknown; relic?: unknown;
+  beast?: { kind?: string } | null; hunt?: unknown; wonder?: unknown;
+  corpse?: unknown; retro?: unknown; legend?: unknown; stronghold?: unknown;
+  peril?: unknown; gamble?: unknown; cave?: unknown;
+}): string {
+  const special = e.calamity ? EVENT_SPECIAL_ART.calamity
+    : e.spirit ? EVENT_SPECIAL_ART.spirit
+    : e.heritage ? EVENT_SPECIAL_ART.heritage
+    : e.relic ? EVENT_SPECIAL_ART.relic
+    : e.beast ? (e.beast.kind === "warning" ? EVENT_SPECIAL_ART.beastwarning : EVENT_SPECIAL_ART.beasttide)
+    : e.hunt ? EVENT_SPECIAL_ART.hunt
+    : e.wonder ? EVENT_SPECIAL_ART.wonder
+    : e.corpse ? EVENT_SPECIAL_ART.corpse
+    : e.retro ? EVENT_SPECIAL_ART.retro
+    : e.legend ? EVENT_SPECIAL_ART.legend
+    : e.stronghold ? EVENT_SPECIAL_ART.stronghold
+    : e.peril ? EVENT_SPECIAL_ART.peril
+    : e.gamble ? EVENT_SPECIAL_ART.gamble
+    : e.cave ? EVENT_SPECIAL_ART.cave
+    : null;
+  return special ?? ART_BY_KEY[e.art] ?? realmImg;
+}
+
+// NPC 立绘：npc id → 图。缺图（未来新增 NPC 未配图时）调用方整块不渲染。
+export const NPC_PORTRAITS: Record<string, string> = {
+  npc_liu: npcLiuImg,
+  npc_atang: npcAtangImg,
+  npc_xiaoman: npcXiaomanImg,
+  npc_sweeper: npcSweeperImg,
+  npc_huiming: npcHuimingImg,
+  npc_tiesan: npcTiesanImg,
+  npc_jin: npcJinImg,
+  npc_wen: npcWenImg,
+  npc_sun: npcSunImg,
+  npc_zhao: npcZhaoImg,
+  npc_lujz: npcLujzImg,
+  npc_yewuhen: npcYewuhenImg,
+};
+
+// 敌手立绘：enemy id → 图。e_tianjiao（天骄·陆九章）与 NPC 陆九章
+// 是同一人，直接复用 npc_lujz 立绘。
+export const ENEMY_PORTRAITS: Record<string, string> = {
+  e_python: ePythonImg,
+  e_golem: eGolemImg,
+  e_ape: eApeImg,
+  e_robber: eRobberImg,
+  e_wolf: eWolfImg,
+  e_bear: eBearImg,
+  e_heartdemon: eHeartdemonImg,
+  e_guard: eGuardImg,
+  e_tianjiao: npcLujzImg,
+  e_demonlord: eDemonlordImg,
+};
+
+// 主角像按本世年数三档：少年（<30 年）/ 青年（30–60 年，复用既有
+// portrait.webp）/ 老者（≥60 年）。
+export function heroPortraitFor(totalMonths: number): string {
+  const years = Math.floor(totalMonths / 12);
+  if (years < 30) return heroYoungImg;
+  if (years < 60) return portraitImg;
+  return heroOldImg;
+}
 
 // ---------- static display data (mirrors server game data) ----------
 

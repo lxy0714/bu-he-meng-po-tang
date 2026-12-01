@@ -20,3 +20,9 @@ export type RoundGoalKind = "choose" | "abandon";
 export type RandomExploreMode = "expedition" | "delve" | "tower";
 export type TimedEventKind = "accept" | "claim" | "abandon";
 export type TribulationStep = "face" | "fight" | "conclude";
+// U-423 亲手埋宝的可埋物品类别：ore = 矿石材料、pill = 丹药
+//（本命法宝不在此列——服务端 buryItem 对 artifact 类别显式拦截）。
+export type SelfBuryKind = "ore" | "pill";
+// U-438 百年妖兽之乱备战动作类别：donate 捐灵石 / drill 差事
+// 加练 / fortify 加固城防（代价全在服务端配置表）。
+export type BeastPrepKind = "donate" | "drill" | "fortify";

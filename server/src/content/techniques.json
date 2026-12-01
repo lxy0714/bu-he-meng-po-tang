@@ -108,5 +108,15 @@
     "legacyCost": 1,
     "grade": "凡",
     "layers": 5
+  },
+  {
+    "id": "tech_jiumi",
+    "name": "九秘",
+    "desc": "传说中九秘合一的残篇——临、兵、斗、者、皆、阵、列、前、行八字流转，修炼收益 +30%。只现于险地传承争夺，胜者方得一窥。",
+    "kind": "法修",
+    "bonusPct": 30,
+    "legacyCost": 5,
+    "grade": "天",
+    "layers": 12
   }
 ]

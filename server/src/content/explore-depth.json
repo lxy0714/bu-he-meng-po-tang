@@ -1,0 +1,1 @@
+{"tiers":[{"combatDcBonus":0,"exploreDcBonus":0,"id":"shallow","minSteps":1,"name":"浅层","rewardMult":1},{"combatDcBonus":3,"exploreDcBonus":4,"id":"mid","minSteps":3,"name":"中层","rewardMult":1.25},{"combatDcBonus":6,"exploreDcBonus":8,"id":"deep","minSteps":6,"name":"深层","rewardMult":1.5}]}

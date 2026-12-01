@@ -237,7 +237,7 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                 </div>
                 <Switch label="AI 陪跑总开关" checked={ai.enabled} onToggle={() => setAi({ enabled: !ai.enabled })} />
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">陪跑只做解说、复盘与建议，不直接改动存档（陪跑面板是下一项 U-622，本页先把连接与参数定下来）。默认关闭；关闭时游戏由规则引擎 GM 独立运行，与现在完全一样。</p>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">陪跑只做解说、复盘与建议，不直接改动存档（陪跑面板尚未开放，本页先把连接与参数定下来）。默认关闭；关闭时游戏由规则引擎 GM 独立运行，与现在完全一样。</p>
             </section>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -343,7 +343,7 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                     <Select id="ai-max-tokens" label="单次回复上限（max tokens）" value={String(ai.maxTokens)}
                       options={[{ v: "512", label: "512" }, { v: "1024", label: "1024" }, { v: "2048", label: "2048" }, { v: "4096", label: "4096" }]}
                       onPick={(v) => setAi({ maxTokens: Number(v) })} />
-                    <SwitchRow title="流式输出" desc="陪跑面板里逐字吐字（U-622 使用）；测试连接不用流式。"
+                    <SwitchRow title="流式输出" desc="陪跑面板里逐字吐字；测试连接不用流式。"
                       checked={ai.stream} onToggle={() => setAi({ stream: !ai.stream })} />
                     <div>
                       <label htmlFor="ai-sys" className="mb-1.5 block text-xs font-bold text-[var(--dim)]">GM 人设（系统提示词）</label>
@@ -405,6 +405,20 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                 checked={settings.game.animations} onToggle={() => setGame({ animations: !settings.game.animations })} />
               <SwitchRow title="新一世自动回到顶部" desc="轮回开启新一世时自动滚到页面顶部，从新面板开始看。"
                 checked={settings.game.autoScrollTop} onToggle={() => setGame({ autoScrollTop: !settings.game.autoScrollTop })} />
+              <SwitchRow title="音效" desc="点击、掷骰、突破成败、交易拾取等操作反馈音；关闭后完全静音，也不再加载音频文件。"
+                checked={settings.game.sfxEnabled} onToggle={() => setGame({ sfxEnabled: !settings.game.sfxEnabled })} />
+              {settings.game.sfxEnabled && (
+                <SliderNumber id="game-sfx-volume" label="音效音量" value={settings.game.sfxVolume} min={0} max={100} step={1}
+                  onSet={(v) => setGame({ sfxVolume: v })} />
+              )}
+              <SwitchRow title="环境音" desc="按所在地点循环播放氛围声（蝉鸣、风声、水声、雨声、滴水）；默认关，坊市等少数地点暂无环境音。"
+                checked={settings.game.ambientEnabled} onToggle={() => setGame({ ambientEnabled: !settings.game.ambientEnabled })} />
+              <SwitchRow title="音乐" desc="按场景循环播放国风背景音乐：主菜单、探索、修炼、斗法、轮回结算各一首，切换时淡入淡出；关闭后停止播放，也不再加载音乐文件。"
+                checked={settings.game.musicEnabled} onToggle={() => setGame({ musicEnabled: !settings.game.musicEnabled })} />
+              {settings.game.musicEnabled && (
+                <SliderNumber id="game-music-volume" label="音乐音量" value={settings.game.musicVolume} min={0} max={100} step={1}
+                  onSet={(v) => setGame({ musicVolume: v })} />
+              )}
               <p className="text-xs leading-relaxed text-[var(--dim)]">玩法规则（境界体系、记忆保留、难度等）不在这里——那是「游戏规则」页的设计树，在这里改的是纯显示与操作偏好，同样只存本机。</p>
             </div>
           </section>
@@ -478,6 +492,9 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                 <p>《不喝孟婆汤》：单人轮回修仙跑团。废灵根凡人开局，死亡即轮回，记忆按规则保留，本命法宝与传承跨世延续。</p>
                 <p><b>GM 陪跑已经在跑了</b>：现在陪你掷骰、结算事件、记编年史的就是规则引擎 GM——所有判定（Q34 分系统骰面）与数值都由它按既定规则执行，不需要联网。本页的 AI 陪跑是可选的第二层：接上你自己的大模型后，它在规则引擎之上做解说、复盘与建议，不碰判定与存档。</p>
                 <p className="text-xs text-[var(--dim)]">设置配置版本 v1 · AI 预设共 {AI_PROVIDERS_UI.length} 项（本地模型 3 · 云端厂商 18 · 自定义云端入口 1）· 规则定稿 Q1–Q41。</p>
+                <p className="text-xs text-[var(--dim)]">图标来源：Game-icons.net，授权 CC BY 3.0。</p>
+                <p className="text-xs text-[var(--dim)]">音效来源：Kenney（CC0）、FilmCow Royalty Free SFX Library、OpenGameArt（CC0）。</p>
+                <p className="text-xs text-[var(--dim)]">音乐来源：《All The Tea In China》《Imperial China Cinematic》Shane Ivers（silvermansound.com，CC BY 4.0）；《Shenyang》Kevin MacLeod（incompetech.com，CC BY）；《竹林の茶楼》《雲海の古城と二胡》Otomusu（otomusu.com，免费授权、署名可选）。</p>
               </div>
             </section>
             <section aria-label="移植说明" className={CARD}>

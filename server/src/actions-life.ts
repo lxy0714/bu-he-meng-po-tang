@@ -2,10 +2,11 @@
 // 下一世。从 actions.ts 原样拆分，规则未动。
 
 import { defineAction, z } from "./platform";
-import { ACTION_POINTS, ARTIFACTS, CURRENT_EVENT_VERSION, EVENT_PACKS, EVENT_RELEASES, NAME_POOL, NO_ROOT_ID, REINCARNATION_POINTS, ROOTS, TALENTS, TIME_COSTS, birthBoonById, defaultHiddenSlots, destinyById, locById, talentById, techById, techLayerText, treasureById } from "./data";
+import { ACTION_POINTS, ARTIFACTS, CALAMITY_CHAIN, CORPSE_REBIRTH, CURRENT_EVENT_VERSION, EVENT_PACKS, EVENT_RELEASES, LOCATIONS, NAME_POOL, NO_ROOT_ID, REINCARNATION_POINTS, ROOTS, TALENTS, TIME_COSTS, birthBoonById, defaultHiddenSlots, destinyById, talentById, techById, techLayerText, treasureById } from "./data";
 import {
-applyBirthBoons, applyBirthBoost, applyCultivationLevels, applyTalentsOnCreate, artifactGate, defaultSecretRealmStates, grantArtifact, grantNoRootStarterTechnique, grantShards, imprintLabelFor, imprintTextFor, loadState, pushLog, realmText, recordTechniqueLearned, emptyCommissionState, emptyDailyState, emptyQuestState, emptyRoundGoalState, emptySignInState, emptyTimedEventState, ensureCommissionBoard, ensureDailyBoard, ensureTimedBoard, realmsFor, rngForNext, saveState, shuffledEventDeck, weekKeyOf, type BirthBoost, type Character
+advanceCalamityChainAtRebirth, applyBirthBoons, applyBirthBoost, applyBirthForm, applyCultivationLevels, applyTalentsOnCreate, artifactGate, cacheClueText, calamityChainOf, calamityRingOf, defaultRelicSiteStates, defaultSecretRealmStates, eraDefOf, grantArtifact, grantNoRootStarterTechnique, grantShards, imprintLabelFor, imprintTextFor, loadState, pushLog, realmText, recordTechniqueLearned, rollBirthForm, rollEraForLife, emptyCommissionState, emptyDailyState, emptyQuestState, emptyRoundGoalState, emptySignInState, emptyTimedEventState, ensureCommissionBoard, ensureDailyBoard, ensureTimedBoard, realmsFor, rngForNext, saveState, settleBeastTideYear, shuffledEventDeck, syncRetroGate, weekKeyOf, type BirthBoost, type BuriedTreasure, type Character
 } from "./state";
+import { ATTR_NAME } from "./events";
 import { applyDestiny, buildReincarnation, drawThree, makeBirthDraw, makeFragments, resolveChoice, rollRatedTalents } from "./reincarnation";
 import type { GameState } from "./state";
 import { randomSet, uniformTable, weighted } from "./rng";
@@ -25,6 +26,25 @@ function nextLifeRootId(state: GameState): string {
 // 走都不可选（候选下发已过滤，服务端在此同步拦截并明示）。
 function noRootBlocksTechnique(state: GameState, techniqueId: string): boolean {
   return nextLifeRootId(state) === NO_ROOT_ID && techById(techniqueId)?.kind === "法修";
+}
+// U-439：本世时代的降生明示——掷中时代时在降生当刻记一
+// 条编年史（时代名 + 来历 + 效果 + 整世有效、轮回即清；
+// 这条日志同时就是编年史里的时代记录），平世不写时代行
+//（不误示）。createCharacter 与 reincarnate 共用。
+function logEraBirth(state: GameState, c: Character): void {
+  const def = eraDefOf(c);
+  if (!def) return;
+  pushLog(state, c.lifeNo, "birth", `${def.id === "tide" ? "🌊" : "🗿"} 本世时代 · ${def.name}：${def.desc}${def.effectText}时代只罩这一世——这一世走到尽头，时代随之消散，下一世重新掷。`);
+}
+// U-440：本世量劫环的降生明示——每一世降生当刻必记一条
+// 编年史（第几周期第几环 + 环名 + 参与/旁观/未亲历的走
+// 法；这条日志同时就是编年史里的本环记录），与 U-439 时
+// 代明示并排同格：时代掷中才记、量劫每世必记（链不掷
+// 骰、每世恒有一环）。createCharacter 与 reincarnate 共用。
+function logCalamityBirth(state: GameState, c: Character): void {
+  const chain = calamityChainOf(state);
+  const ring = calamityRingOf(state);
+  pushLog(state, c.lifeNo, "birth", `本世量劫 · ${ring.name}：量劫链第 ${chain.cycle} 周期第 ${chain.ringIndex + 1} 环——四环（龙汉初劫 → 巫妖量劫 → 封神之战 → 西游量劫）轮转，这一世轮到「${ring.name}」。探索时可能撞上量劫临世：投身参与（成了有传承点与修为，败了也只伤气血、不取命），或站在岸边旁观（无风险、修为减半）；始终没撞上，这一环也会在这一世结束时照样走完，记作「未亲历」。链跨世长存、轮回不清零${chain.cyclesCompleted > 0 ? `；此前已走满 ${chain.cyclesCompleted} 个周期` : ""}。`);
 }
 
 export const lifeActions = {
@@ -106,7 +126,7 @@ export const lifeActions = {
   }),
 
   createCharacter: defineAction({
-    description: "创建新一世角色：出身/命格/灵根/天赋按降生抽选结算（Q11 直接随机、Q13 独立自选），姓名用传入值、未传则从姓名池全池随机；Q2 锁定时灵根按设计树强制；Q9 为「开局自带」时按传入 artifactId 赋予一件本命法宝（U-618：境界未达该宝门槛时封存、加成不生效，达门槛自动解封），为定稿规则时第一世无本命法宝。",
+    description: "创建新一世角色：出身/命格/灵根/天赋按降生抽选结算（Q11 直接随机、Q13 独立自选），姓名用传入值、未传则从姓名池全池随机；Q2 锁定时灵根按设计树强制；Q9 为「开局自带」时按传入 artifactId 赋予一件本命法宝（U-618：境界未达该宝门槛时封存、加成不生效，达门槛自动解封），为定稿规则时第一世无本命法宝；U-439：降生时整世掷一次时代事件（30% 赶上、掷中后 50/50 抽灵气潮汐/遗迹开启，第一世也掷），掷中在降生日志明示、整世有效；U-440：第一世即量劫链第 1 周期第 1 环（龙汉初劫），降生日志必记本世所处量劫环、编年史留本环记录。",
     request: z.object({
       name: z.string().max(12).optional(),
       artifactId: z.string().max(20).optional(),
@@ -135,6 +155,9 @@ export const lifeActions = {
         name: (args.name && args.name.trim()) ? args.name.trim().slice(0, 12) : drawnName,
         origin: drawnOrigin, rootId: root.id, rootName: root.name,
         artifactId: "", artifactName: "", artifactBonusApplied: false,
+        // U-427：第一世恒人形（非人世只自第二世起按配置概率掷，
+        // 见 reincarnate 的 rollBirthForm）。
+        formId: "human",
         lifeNo: 1, realmIdx: 0, stageIdx: 0,
         cultivation: 0, totalCultivation: 0,
         hp: def.hp, maxHp: def.hp, mp: def.mp, maxMp: def.mp,
@@ -157,6 +180,8 @@ export const lifeActions = {
         gridBoard: null,
         // U-415：渡劫仪式本世起算（无进行中渡劫）。
         tribulation: null,
+        // U-419：仙命本世起算（炼气无仙命，直至首次大境界突破）。
+        immortalFate: null, pendingImmortalFate: null,
         talentIds: [...draw.chosenTalents], techniqueId: null, legacyPoints: 0, jadeLayers: 0,
         weekKey: weekKeyOf(new Date()), groupCounts: {}, caveClaimedLife: 0,
         destinyId: "", sectRankId: "", sectContrib: 0,
@@ -179,6 +204,34 @@ export const lifeActions = {
         hiddenSlots: defaultHiddenSlots(),
         // U-401：秘境固定掉落槽本世起算（三界各一份，全未领）。
         secretRealms: defaultSecretRealmStates(),
+        // U-418：探索纵深本世起算（尚未在此地连探，步数 0、无计数地点）。
+        exploreDepth: 0,
+        exploreDepthLoc: "",
+        // U-421：高风险探索节点本世呈现计数起算（尚未遇过）。
+        gambleCount: 0,
+        // U-426：前人洞府奇遇本世得因果计数起算（尚未结过）。
+        caveKarmaCount: 0,
+        // U-428：险地传承争夺本世起算（尚未应战，争夺仍可呈现）。
+        heritageState: "",
+        // U-429：奇物改命本世起算（尚未融入，奇物现世仍可呈现）。
+        wonderId: "",
+        // U-442：观摩灵宝本世起算（尚未观摩任何灵宝，四件皆可现世）。
+        spiritViewed: [],
+        // U-439：本世时代降生掷定（第一世也掷：30% 赶上时代
+        // 事件、掷中后 50/50 抽灵气潮汐/遗迹开启；平世为空
+        // 串、无任何效果）。掷法见 state.ts 的 rollEraForLife。
+        eraId: rollEraForLife(state),
+        // U-430：猎杀夺宝本世起算（尚未学得任何宝术）。
+        huntArts: [],
+        // U-433：寿元回溯本世起算（机会 0 次、未揭示任何标记）。
+        retroChances: 0,
+        retroMarks: {},
+        // U-436：开辟据点本世起算（尚未开辟任何据点、产出记账
+        // 自第 1 年起算，下一个跨年起按据点结算）。
+        strongholds: [],
+        strongholdYear: 1,
+        // U-425：遗府探秘本世起算（三处遗府全未探）。
+        relicSites: defaultRelicSiteStates(),
         relations: [], pills: { heal: 0, cult: 0, brk: 0 }, caveLevel: 0, breakBonus: 0,
       };
       applyDestiny(c, drawnDestinyId);
@@ -212,6 +265,11 @@ export const lifeActions = {
       } else {
         pushLog(state, c.lifeNo, "birth", `${c.name} 出生于山下凡村，${c.origin}，${c.rootName}，${startArtifact ? artifactNote : "赤手空拳踏上仙途——本命法宝，要等第一世死后从所得中挑。"}${talentNote}${destinyNote}`);
       }
+      // U-439：本世时代降生明示（掷中才记，平世不写时代行）。
+      logEraBirth(state, c);
+      // U-440：本世量劫环降生明示（每世必记：链第 1 周期第
+      // 1 环自第一世起，环由跨世链进度决定、不掷骰）。
+      logCalamityBirth(state, c);
       // U-627：无灵根开局自带凡阶体修《凡骨锻体篇》（修习中 +
       // 图鉴同步收录，走统一收录口）；非无灵根角色恒不触发。
       if (grantNoRootStarterTechnique(state, c)) {
@@ -219,7 +277,15 @@ export const lifeActions = {
       }
       if (boostNote) pushLog(state, c.lifeNo, "birth", boostNote);
       if (boonNote) pushLog(state, c.lifeNo, "birth", boonNote);
+      // #60：本世中途分配记录随新角色清零（上一世的中途点数已随
+      // 上一世落定，不带入新世的可退额度）。
+      state.lifeAlloc = { might: 0, sense: 0, fortune: 0, body: 0 };
       state.character = c;
+      // U-435：金手指门闩降生对齐——降生年龄恰为解锁年龄
+      // （16 岁）时当场觉醒落定（永久标记 + 一次性觉醒日志
+      // 随本次降生响应下发）；未达年龄的降生（构造存档）不
+      // 触发，待其在游戏中跨过十六岁时由时间推进口觉醒。
+      syncRetroGate(state);
       state.birthDraw = null;
       // U-576：本世开局洗一副事件牌堆，本世探索从牌堆抽牌不重复。
       c.eventDeck = shuffledEventDeck(state);
@@ -250,7 +316,7 @@ export const lifeActions = {
   }),
 
   selectKeepsake: defineAction({
-    description: "轮回结算：点选一件保留候选（法宝/功法/遗藏），用传承点赎回或取消；遗藏需再点地图选埋藏地点。",
+    description: "轮回结算：点选一件保留候选（法宝/功法/遗藏），用传承点赎回或取消；遗藏的埋点由天意在轮回落定时随机生成（U-422），不由玩家选地点。",
     request: z.object({ kind: z.enum(["artifact", "technique", "treasure"]), id: z.string().min(1), locationId: z.string().optional() }),
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
@@ -287,10 +353,12 @@ export const lifeActions = {
       if (args.kind === "technique" && c.techniqueId !== args.id) return toResponse(state);
       if (args.kind === "artifact") re.keepsakes = re.keepsakes.filter((k) => k.kind !== "artifact");
       if (args.kind === "technique") re.keepsakes = re.keepsakes.filter((k) => k.kind !== "technique");
-      if (args.kind === "treasure" && !args.locationId) return toResponse(state);
+      // U-422：遗藏不再要求（也不接受）玩家选埋藏地点——埋点在
+      // 轮回落定时随机生成（见 reincarnate），此处即便传了
+      // locationId 也忽略，keepsake 不落地点。
       const keptCost = re.keepsakes.reduce((sum, k) => sum + (re.keepsakeCandidates.find((x) => x.kind === k.kind && x.id === k.id)?.cost ?? 0), 0);
       if (keptCost + cand.cost > c.legacyPoints + re.legacyEarned) return toResponse(state);
-      re.keepsakes.push({ kind: args.kind, id: args.id, locationId: args.locationId });
+      re.keepsakes.push({ kind: args.kind, id: args.id, locationId: args.kind === "treasure" ? undefined : args.locationId });
       await saveState(ctx, state);
       return toResponse(state);
     },
@@ -333,8 +401,26 @@ export const lifeActions = {
     },
   }),
 
+  selectCorpseRebirth: defineAction({
+    description: "轮回结算（U-432）：选定或取消「借尸转生」——本次结算持有借尸凭据时多出的可选项（无凭据时本动作不生效、面板不显示该区）：选定后下一世姓名/出身按凭据落定（二档逝者身份：姓名与出身固定 + 起始灵石附带；一档无主尸身：出身落中档、姓名照常），其余降生字段（命格/灵根/天赋）仍走降生抽选；借尸那一世必为人形、不掷非人形态。再点一次取消、回到照常随机出身。与传承点赎回/免费带走并列独立，不花任何点数。",
+    request: z.object({}),
+    response: stateResponse,
+    async handler(ctx): Promise<StateResponse> {
+      const state = await loadState(ctx);
+      const c = state.character;
+      const re = state.reincarnation;
+      if (!c || !c.dead || !re) return toResponse(state);
+      // 无凭据的结算没有借尸选项（遵 U-613）——服务端同步拦截，
+      // 不置位、不结算。
+      if (!re.corpseOption) return toResponse(state);
+      re.corpseChosen = !re.corpseChosen;
+      await saveState(ctx, state);
+      return toResponse(state);
+    },
+  }),
+
   reincarnate: defineAction({
-    description: "确认轮回结算并开启下一世：写入前世记录与前尘残片，结算传承点、赎回保留与记忆判定（Q12）；下一世出身/命格/灵根/天赋按降生抽选结算（Q13），姓名用传入值、未传则从姓名池全池随机，宗门身份不跨世。",
+    description: "确认轮回结算并开启下一世：写入前世记录与前尘残片，结算传承点、赎回保留与记忆判定（Q12）；下一世出身/命格/灵根/天赋按降生抽选结算（Q13），姓名用传入值、未传则从姓名池全池随机，宗门身份不跨世；U-427：新世形态按配置概率掷定（第二世起 8%，命中自灵体/灵兽/灵植池抽一形，未命中为人形），非人形态的四维/寿元倾斜降生当刻落定、专属事件子池只在本世该形态下可触发，形态不跨世；U-432：结算时持有借尸凭据且已选定借尸转生的，下一世姓名/出身按凭据落定（二档固定姓名/出身 + 起始灵石附带，一档出身自中档池掷定、姓名照常），凭据消耗、该世必为人形不掷形态；持有凭据但未选借尸的，凭据作废、照常随机出身（不跨多世囤积）；U-439：新世时代重新掷定（上一世时代标记与倍率不跨世残留），掷中在降生日志明示；U-440：轮回结算新增量劫链推进一步——结束世当环未结算的补记「未亲历」、链推进一环（四环一周期、轮回不清零），第四环走完时周期奖励传承点 +5 一次性发到新世（每周期只发一次），新世降生日志明示其所处量劫环。",
     request: z.object({ name: z.string().max(12).optional() }),
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
@@ -345,6 +431,23 @@ export const lifeActions = {
       if (!state.reincarnation) state.reincarnation = buildReincarnation(state, c);
       const re = state.reincarnation;
       const draw = state.birthDraw ?? makeBirthDraw(rngForNext(state, "birth-draw"), c.talentIds);
+
+      // U-432：借尸转生落定准备——结算快照里有凭据且玩家已选
+      // 定借尸时，新世按凭据降生（corpseUse）；凭据本体无论选
+      // 不选都在本次轮回清槽（选则消耗、不选则作废，不跨多
+      // 世囤积）。一档无主尸身的出身在降生当刻自中档出身池掷
+      // 定（种子流 birth-corpse-origin）；二档姓名/出身按具名
+      // 身份固定。二者都只接管姓名/出身两项，命格/灵根/天赋
+      // 仍走下方降生抽选原流程。
+      const corpseUse = re.corpseChosen ? (re.corpseOption ?? null) : null;
+      const corpseHeld = re.corpseOption ?? null;
+      state.corpseCredential = null;
+      const corpseOrigin = corpseUse
+        ? corpseUse.tier === "identity"
+          ? corpseUse.origin
+          : weighted(rngForNext(state, "birth-corpse-origin"), uniformTable(CORPSE_REBIRTH.midOrigins))
+        : null;
+      const corpseName = corpseUse && corpseUse.tier === "identity" ? corpseUse.name : null;
 
       const keptCost = re.keepsakes.reduce((sum, k) => sum + (re.keepsakeCandidates.find((x) => x.kind === k.kind && x.id === k.id)?.cost ?? 0), 0);
       const artifactKeep = re.keepsakes.find((k) => k.kind === "artifact");
@@ -379,6 +482,12 @@ export const lifeActions = {
         keepsakes: keptNames,
         talents: [...c.talentIds],
       });
+      // U-438：跨世世界历落账——本世存活月数（totalMonths，
+      // 自降生起算的精确累计）在轮回落定的这一刻累加进
+      // worldMonths，此后只增不减、任何轮回都不清零；新世
+      // 的世界累计月数 = worldMonths + 新世 totalMonths
+      //（worldYearOf），百年妖兽之乱的周期由此跨世连续。
+      state.worldMonths = (typeof state.worldMonths === "number" && Number.isFinite(state.worldMonths) ? state.worldMonths : 0) + c.totalMonths;
       const frags = makeFragments(state, c, re.memoryKept);
       state.fragments = [...frags, ...state.fragments].slice(0, 30);
 
@@ -403,19 +512,38 @@ export const lifeActions = {
       for (const id of draw.chosenTalents) {
         if (!nextTalents.includes(id)) { nextTalents.push(id); while (nextTalents.length > 3) nextTalents.shift(); }
       }
-      // 遗藏类保留：结算时即埋入所选地点，后世探索取回。
+      // U-422：遗藏类保留——埋点不再由玩家选：轮回落定时在全部
+      // 15 处地点中随机生成并存档（veiled 埋点保密），后世凭模
+      // 糊线索到对地点探索、察觉埋点后过一次挖掘判定才取回；
+      // 遗藏的内容与价值（treasures.json）一律不动。玩家主动定
+      // 点埋宝是 U-423 的 buryTreasure 动作，与此严格区分、不
+      // 受影响。随机流独立（reincarnation:cache-site），逐件掷。
+      const newCaches: BuriedTreasure[] = [];
       for (const k of re.keepsakes.filter((x) => x.kind === "treasure")) {
         const tr = treasureById(k.id);
-        const loc = k.locationId ? locById(k.locationId) : undefined;
-        if (tr && loc) state.buried.push({ treasureId: tr.id, treasureName: tr.name, locationId: loc.id, locationName: loc.name, buriedLife: c.lifeNo });
+        if (!tr) continue;
+        const loc = rngForNext(state, "reincarnation:cache-site").item(LOCATIONS);
+        if (!loc) continue;
+        const entry: BuriedTreasure = { treasureId: tr.id, treasureName: tr.name, locationId: loc.id, locationName: loc.name, buriedLife: c.lifeNo, veiled: true, clueTier: 0 };
+        state.buried.push(entry);
+        newCaches.push(entry);
       }
 
       const drawnDestinyId = resolveChoice(draw.destiny, rngForNext(state, "birth-choice:destiny"));
       const destiny = destinyById(drawnDestinyId);
+      // U-427：本世形态掷定——第二世起按配置概率（forms.json
+      // 的 chancePct，克制低概率）掷一次，命中自形态池抽一形；
+      // 未命中即人形（默认）。形态只管本世，落定见下方构造与
+      // applyBirthForm；第一世不经此路（createCharacter 恒人形）。
+      // U-432：借尸转生与非人形态互斥——借的是人尸，借尸那一
+      // 世必为人形，本次不掷形态（corpseUse 非空时 nextForm
+      // 恒 null，连骰都不掷）。
+      const nextForm = corpseUse ? null : rollBirthForm(state, c.lifeNo + 1);
       const next: Character = {
-        name: (args.name && args.name.trim()) ? args.name.trim().slice(0, 12) : weighted(rngForNext(state, "birth-name"), uniformTable(NAME_POOL)),
-        origin: resolveChoice(draw.origin, rngForNext(state, "birth-choice:origin")), rootId: root.id, rootName: root.name,
+        name: corpseName ?? ((args.name && args.name.trim()) ? args.name.trim().slice(0, 12) : weighted(rngForNext(state, "birth-name"), uniformTable(NAME_POOL))),
+        origin: corpseOrigin ?? resolveChoice(draw.origin, rngForNext(state, "birth-choice:origin")), rootId: root.id, rootName: root.name,
         artifactId: artifact?.id ?? "", artifactName: artifact?.name ?? "", artifactBonusApplied: false,
+        formId: nextForm?.id ?? "human",
         lifeNo: c.lifeNo + 1, realmIdx: 0, stageIdx: 0,
         cultivation: inherited, totalCultivation: inherited,
         hp: def.hp, maxHp: def.hp, mp: def.mp, maxMp: def.mp,
@@ -442,6 +570,8 @@ export const lifeActions = {
         gridBoard: null,
         // U-415：渡劫仪式随轮回清空——上一世未了的雷劫不带进新世。
         tribulation: null,
+        // U-419：仙命随轮回清空——新一世炼气无仙命，直至首次大突破。
+        immortalFate: null, pendingImmortalFate: null,
         talentIds: nextTalents, techniqueId: effectiveCarryId,
         legacyPoints: c.legacyPoints + re.legacyEarned - keptCost + carryRefund,
         jadeLayers: c.jadeLayers,
@@ -474,6 +604,33 @@ export const lifeActions = {
         hiddenSlots: defaultHiddenSlots(),
         // U-401：秘境固定掉落槽随轮回重置回全未领（本世制，三界各一份重新可领、Boss 重新可战）。
         secretRealms: defaultSecretRealmStates(),
+        // U-418：探索纵深本世起算（尚未在此地连探，步数 0、无计数地点）。
+        exploreDepth: 0,
+        exploreDepthLoc: "",
+        // U-421：高风险探索节点本世呈现计数随轮回重置（新世尚未遇过）。
+        gambleCount: 0,
+        // U-426：前人洞府奇遇本世得因果计数随轮回重置（新世尚未结过；因果条目在跨世清单、不随轮回清零）。
+        caveKarmaCount: 0,
+        // U-428：险地传承争夺随轮回重置（新世尚未应战，争夺重新可现；败北记下的仇因果在跨世清单、不随轮回清零）。
+        heritageState: "",
+        // U-429：奇物改命随轮回重置（新世尚未融入，奇物重新可遇可融；体质不跨世）。
+        wonderId: "",
+        // U-442：观摩灵宝随轮回重置（新世尚未观摩，四件灵宝重新可现可观；观摩记录不跨世）。
+        spiritViewed: [],
+        // U-439：本世时代随轮回重新掷定——上一世的时代标记
+        // 与倍率不带进新世（整世有效、轮回即清）；新世照旧
+        // 30% 掷、掷中后 50/50 抽皮，平世为空串。
+        eraId: rollEraForLife(state),
+        // U-430：猎杀夺宝随轮回重置（新世尚未学得宝术，遗种重新可猎；宝骨在 ores 里、同为本世制不带走）。
+        huntArts: [],
+        // U-433：寿元回溯随轮回重置（新世机会归零、已揭示标记清空；回溯得来的功法进度/线索/灵石皆已在本世落袋，不在此列）。
+        retroChances: 0,
+        retroMarks: {},
+        // U-436：开辟据点随轮回清空（据点是本世家当——上一世开辟的灵脉绿洲不随魂走，新世重新勘定；产出记账自第 1 年重新起算）。
+        strongholds: [],
+        strongholdYear: 1,
+        // U-425：遗府探秘随轮回重置回全未探（本世制，三处遗府重新可探）。
+        relicSites: defaultRelicSiteStates(),
         relations: [], pills: { heal: 0, cult: 0, brk: 0 }, caveLevel: 0, breakBonus: 0,
       };
       // U-086/U-614：带走的功法（传承点赎回或图鉴免费带走）在新
@@ -492,17 +649,56 @@ export const lifeActions = {
       const artifactSealed = artifact ? grantArtifact(state, next, artifact) : false;
       applyDestiny(next, drawnDestinyId);
       applyTalentsOnCreate(next);
+      // U-427：形态修正落定——四维倾斜叠加到灵根四维上、寿元倍
+      // 率叠乘到（命格/天赋已落定的）寿元上限上，只走既有通道；
+      // 人形世 nextForm 为 null、逐字不变。
+      if (nextForm) applyBirthForm(next, nextForm);
       // Q16：主线达成后，每世降生携带前世道果。
       if (state.mainline.done) { next.sense += 4; next.fortune += 4; }
       // Q16：上一世记忆保留成功，清晰的记忆凝成 2 枚碎片汇入前世之谜。
+      // #54：若这 2 枚碎片恰好集满主线，grantShards 会在此刻给新世
+      // 余额 +5（主线全解奖励，有其自己的具名日志行）——降生日志
+      // 里同步注明，单看降生行也能逐项对齐。
+      const mainlineWasDone = state.mainline.done;
       if (memoryKept) { state.character = next; grantShards(state, 2); }
+      const mainlineBonusNote = !mainlineWasDone && state.mainline.done ? "，另有前世之谜全解奖励 +5（记忆保留的 2 枚碎片集满主线，见上方主线日志）" : "";
       if (!memoryKept) next.sense = Math.max(5, next.sense - 3);
       // U-002：开局分配的轮回点属性加成在降生时落定（在记忆封印的神识
       // 扣减之后叠加，分配买到的加成不被封印吃掉），随后清空待分配。
       const boostNote = applyBirthBoost(state, next);
       // U-021：已购的「再战天道」强化项也在降生时一次性落定并清空。
       const boonNote = applyBirthBoons(state, next);
+      // U-432：二档逝者身份的开局附带——起始灵石在新世 50 基
+      // 数与天道馈赠之后叠加（同一灵石通道、不新造货币），凭
+      // 据消耗在此落定；一档无主尸身无附带。
+      if (corpseUse && corpseUse.tier === "identity" && corpseUse.bonusStones > 0) next.stones += corpseUse.bonusStones;
+      // #60：本世中途分配记录随轮回清零（上一世的中途点数不带入
+      // 新世的可退额度；降生生效的 birthBoost 点数本就不在此列）。
+      state.lifeAlloc = { might: 0, sense: 0, fortune: 0, body: 0 };
       state.character = next;
+      // U-438 跨世补发修正：轮回结算完成统一做一次大灾状态
+      // 对账——worldMonths 已累加本世月数、新世角色已落定，
+      // 若本周期大灾年已到（含上一世恰殁于大灾年、轮回交替
+      // 期错过触发年的情形）而大灾未结算且未排队，在此立即
+      // 排队补发，随本次落盘在新世呈现，不再丢失。
+      settleBeastTideYear(state);
+      // U-440：量劫链推进——结束的那一世在此收尾：当环未
+      // 结算的补记「未亲历」（advance 内部记账），链推进
+      // 一环；第四环走完即一个周期完成，周期奖励（传承
+      // 点 +配置 cycleLegacyPoints）一次性发到新世角色
+      //（每个周期只发一次：发放与 cyclesCompleted 记账
+      // 在同一次推进里落定，重复调用推进的是下一环、不
+      // 会重发）。奖励日志紧随其后另记一条，与降生日志
+      // 里的传承点余额对账（余额已含本笔）。
+      const calamityAdvance = advanceCalamityChainAtRebirth(state, c.lifeNo);
+      if (calamityAdvance.cycleCompleted) {
+        next.legacyPoints += CALAMITY_CHAIN.cycleLegacyPoints;
+        pushLog(state, next.lifeNo, "treasure", `量劫链 · 周期走满：自龙汉初劫起的四环（龙汉初劫 → 巫妖量劫 → 封神之战 → 西游量劫）至此全部走完——第 ${calamityChainOf(state).cyclesCompleted} 个周期完成，周期奖励传承点 +${CALAMITY_CHAIN.cycleLegacyPoints}（余 ${next.legacyPoints}）。每一环无论参与、旁观还是未亲历都算走完；新的一轮，已经从龙汉初劫重新转起。`);
+      }
+      // U-435：金手指门闩轮回对齐——已觉醒者标记随魂长驻
+      // （sync 幂等无操作）；第一世未及十六岁便陨落的，第二
+      // 世降生当刻按「第二世起开局即有」补觉醒落定。
+      syncRetroGate(state);
       state.reincarnation = null;
       state.birthDraw = null;
       // U-576：新一世开局重新洗一副事件牌堆（上一世的牌堆不跨世）。
@@ -516,7 +712,51 @@ export const lifeActions = {
       ensureDailyBoard(state);
       applyCultivationLevels(state);
       pushLog(state, next.lifeNo, "birth",
-        `第${next.lifeNo}世开启：${next.name}（${next.origin}，${next.rootName}${destiny ? `，命格「${destiny.name}」` : ""}）。本世评级 ${re.grade}，得传承点 ${re.legacyEarned}（余 ${next.legacyPoints}）。${re.memoryNote}保留：${keptNames.join("、") || "无"}${re.artifactShattered && artifactKeep ? "（走火入魔魂飞魄散，赎回的法宝已碎裂）" : ""}；继承修为 ${inherited} 点${inheritRate > 0 ? `（前世总修为打折，只留${Math.round(inheritRate * 100)}%）` : ""}，今生起点 ${realmText(next, state.settings)}。`);
+        `第${next.lifeNo}世开启：${next.name}（${next.origin}，${next.rootName}${destiny ? `，命格「${destiny.name}」` : ""}）。本世评级 ${re.grade}，得传承点 ${re.legacyEarned}（#54 明细：境界点 ${re.legacyRealmPoints} + 阶段点 ${re.legacyStagePoints} + 评级加成 ${re.legacyGradePoints}${re.legacyArtifactBonus > 0 ? ` + 法宝加成 ${re.legacyArtifactBonus}（「${re.legacyArtifactName}」）` : ""}）${keptCost > 0 ? `，赎回保留支出 −${keptCost}` : ""}${carryRefund > 0 ? `，带走被无灵根拦截、赎回价退还 +${carryRefund}` : ""}${mainlineBonusNote}（余 ${next.legacyPoints}）。${re.memoryNote}保留：${keptNames.join("、") || "无"}${re.artifactShattered && artifactKeep ? "（走火入魔魂飞魄散，赎回的法宝已碎裂）" : ""}；继承修为 ${inherited} 点${inheritRate > 0 ? `（前世总修为打折，只留${Math.round(inheritRate * 100)}%）` : ""}，今生起点 ${realmText(next, state.settings)}。`);
+      // U-439：新世时代降生明示（掷中才记；上一世的时代不
+      // 跨世，新世掷到什么就是什么，平世不写时代行）。
+      logEraBirth(state, next);
+      // U-440：新世量劫环降生明示（每世必记：链已在上方推
+      // 进一环，本世所处环即推进后的环）。
+      logCalamityBirth(state, next);
+      // U-432：借尸转生的降生播报——借了谁的尸、姓名/出身如
+      // 何落定、附带几何，逐项可对账；持有凭据却没选借尸的，
+      // 凭据作废在此明示（不跨多世囤积）。
+      if (corpseUse) {
+        pushLog(state, next.lifeNo, "birth", corpseUse.tier === "identity"
+          ? `⚰️ 借尸转生：这一世，你借的是第${corpseUse.foundLife}世在「${corpseUse.foundLocationName}」收下的逝者身份——顶着「${corpseUse.name}」的名字、以「${corpseUse.origin}」的出身降生，还带着此人留下的一份家底（起始灵石 +${corpseUse.bonusStones}，已入账）。命格、灵根、天赋仍按降生抽选落定；借的是人尸，这一世必为人形，不掷非人形态。凭据已消耗。`
+          : `⚰️ 借尸转生：这一世，你借的是第${corpseUse.foundLife}世在「${corpseUse.foundLocationName}」收下的无主尸身——出身不再全凭天意乱掷，落定为中档出身「${next.origin}」；姓名照常（自填或随机），命格、灵根、天赋仍按降生抽选落定；借的是人尸，这一世必为人形，不掷非人形态。凭据已消耗。`);
+      } else if (corpseHeld) {
+        pushLog(state, next.lifeNo, "birth", `⚰️ 借尸凭据作废：第${corpseHeld.foundLife}世在「${corpseHeld.foundLocationName}」收下的${corpseHeld.tier === "identity" ? `逝者身份「${corpseHeld.name}」` : "无主尸身"}没有用上——凭据只等这一回轮回，不选即作废，不跨多世囤积。这一世照常随机出身。`);
+      }
+      // U-427：非人世的降生标示——形态、来历与本世倾斜在开局
+      // 即明示（角色页另有常驻标示）；形态只管本世，九境/突破/
+      // 轮回结算与人形世无异，死后下一世重新掷形态。
+      if (nextForm) {
+        pushLog(state, next.lifeNo, "birth",
+          `🐾 非人转世：这一世，你托生为「${nextForm.name}」。${nextForm.desc}本世倾斜：${nextForm.tiltText}。形态只管这一世——探索时还会遇上只属于${nextForm.name}的际遇；这一世终了，照常轮回，下一世重新掷形态（多半仍是人形）。`);
+      }
+      // U-422：本世新埋的随机埋点遗藏逐件记一条线索日志——新世
+      // 开局即可在编年史与「因果待办」里凭线索寻挖；日志只给模
+      // 糊线索、绝不报地点名（cacheClueText 口径，档位 0）。
+      for (const b of newCaches) {
+        pushLog(state, next.lifeNo, "treasure", `🧭 前世遗藏：第${b.buriedLife}世赎回的「${b.treasureName}」已由天意埋往他方，冥冥中只留一缕感应——${cacheClueText(state, b)}`);
+      }
+      // U-423：尚有未取回的亲手埋宝时，新世开局即明示埋点与取
+      // 回法（与 U-422 的保密随机埋点相反：亲手埋宝的地点是玩
+      // 家自己选的、明示无妨）——去该地迎战守宝傀儡，胜之取回。
+      if (state.selfBuried) {
+        const sb = state.selfBuried;
+        pushLog(state, next.lifeNo, "treasure", `🗡️ 亲手埋宝：第${sb.buriedLife}世的你亲手在「${sb.locationName}」埋下了「${sb.itemName}」，守宝傀儡还守在原地——去那里迎战它，胜之即可取回原物（地图页到该地会出现取回入口）。`);
+      }
+      // U-424：尚有未寻回的道蕴珠时，新世开局即明示封存地与
+      // 寻回法（与亲手埋宝同为玩家自选、明示无妨）——亲自到
+      // 封存地直接取回，无战斗无判定、封存修为全额入账；本
+      // 次继承修为已不含封存部分（封印当刻已扣出留存基数）。
+      if (state.daoyunBead) {
+        const bead = state.daoyunBead;
+        pushLog(state, next.lifeNo, "treasure", `🔮 道蕴珠：第${bead.sealedLife}世的你把 ${bead.amount} 点修为封入道蕴珠、封存在「${bead.locationName}」——它独立于轮回折损存续至今（本次继承修为不含它）。亲自去到「${bead.locationName}」，即可全额寻回（地图页到该地会出现寻回入口）。`);
+      }
       // 轮回点发放日志已前移到结算生成当刻（buildReincarnation）：
       // 那时余额未被开局分配消费，账目自洽（2026-11-18 自测修复）。
       if (boostNote) pushLog(state, next.lifeNo, "birth", boostNote);
@@ -562,14 +802,20 @@ export const lifeActions = {
     },
   }),
 
-  // ---------- U-002 轮回点开局分配 ----------
-  // 轮回点只在开局（无角色 / 角色已陨落待轮回）花：①逐点分给四维初始
-  // 属性（价格与单项上限出自配置表，减分原价退回）；②整段重置天赋与
-  // 灵根候选。点数池与传承点完全分开：本组动作只读写
-  // state.reincarnationPoints / state.birthBoost，绝不碰 legacyPoints。
+  // ---------- U-002 轮回点开局分配 + #60 在世中途分配 ----------
+  // 轮回点两条花费路径：①降生阶段（无角色 / 角色已陨落待轮回）逐点
+  // 分给四维初始属性（birthBoost 暂存、降生时落定，价格与单项上限
+  // 出自配置表，减分原价退回）；②在世期间（#60 修复）中途分配——
+  // 正数即刻落到当前角色四维并记入 state.lifeAlloc，负数只许退回
+  // 本世中途分配过的点数（lifeAlloc 为上限，降生生效的点数不可退）。
+  // 点数池与传承点完全分开：本组动作只读写 state.reincarnationPoints
+  // / state.birthBoost / state.lifeAlloc，绝不碰 legacyPoints。
+  // #60 口径：一切不受理情形一律记一条 hint 日志明示原因后原样返回
+  // （与待决事件/境界门槛拦截同一口径），校验全过之前不改任何字段
+  // ——绝不返回成功却无效果。
 
   allocatePoints: defineAction({
-    description: "轮回点开局分配：把轮回点逐点分给下一世的初始属性（战力/神识/机缘/体魄），正数扣点、负数退点，受配置表单项上限与余额约束；降生时生效。只花轮回点，不碰传承点。",
+    description: "轮回点分配：降生阶段把轮回点逐点分给下一世的初始属性（birthBoost 暂存、降生时生效）；角色在世时为中途分配——正数扣点后立即加到当前角色四维、负数只退回本世中途分配过的点数，均受配置表单项上限与余额约束并记日志；余额不足、超单项上限、退点超本世中途记录等不受理情形记 hint 明示原因、状态不动。只花轮回点，不碰传承点。",
     request: z.object({
       attr: z.enum(["might", "sense", "fortune", "body"]),
       delta: z.number().int().min(-10).max(10),
@@ -577,15 +823,64 @@ export const lifeActions = {
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
       const state = await loadState(ctx);
-      if (state.character && !state.character.dead) return toResponse(state);
-      if (args.delta === 0) return toResponse(state);
       const cfg = REINCARNATION_POINTS;
+      const attrName = ATTR_NAME[args.attr] ?? args.attr;
+      const c = state.character;
+      // #60：不受理统一出口——记 hint 明示原因（编年史可见）、除日志
+      // 外状态分毫不动，与全站拦截口径一致。
+      const reject = async (lifeNo: number, reason: string): Promise<StateResponse> => {
+        pushLog(state, lifeNo, "hint", reason);
+        await saveState(ctx, state);
+        return toResponse(state);
+      };
+      if (args.delta === 0) {
+        return reject(c?.lifeNo ?? state.lives.length + 1, `轮回点分配未受理：调整量为 0，没有可分配的点数——给${attrName}加点请用正数、退点请用负数。`);
+      }
+      if (c && !c.dead) {
+        // ---------- 在世中途分配（#60 修复） ----------
+        const alloc: BirthBoost = state.lifeAlloc ?? { might: 0, sense: 0, fortune: 0, body: 0 };
+        if (args.delta > 0) {
+          if (alloc[args.attr] + args.delta > cfg.attrCapPerAttr) {
+            return reject(c.lifeNo, `轮回点分配未受理：${attrName}本世中途分配已达 ${alloc[args.attr]} 点，再加 ${args.delta} 点会超过单项上限 ${cfg.attrCapPerAttr} 点——本次未扣点、属性未变。`);
+          }
+          const cost = args.delta * cfg.attrCostPerPoint;
+          if (cost > state.reincarnationPoints) {
+            return reject(c.lifeNo, `轮回点分配未受理：轮回点不足——给${attrName}加 ${args.delta} 点需 ${cost} 点，你只有 ${state.reincarnationPoints} 点。本次未扣点、属性未变。`);
+          }
+          const before = state.reincarnationPoints;
+          state.reincarnationPoints -= cost;
+          alloc[args.attr] += args.delta;
+          state.lifeAlloc = alloc;
+          c[args.attr] += args.delta;
+          pushLog(state, c.lifeNo, "growth", `🔄 轮回点中途淬体：${attrName} +${args.delta}（现 ${c[args.attr]}），花费轮回点 ${cost}（余 ${before} → ${state.reincarnationPoints}）。此点已即刻生效，本世内可退回。`);
+        } else {
+          const back = -args.delta;
+          if (back > alloc[args.attr]) {
+            return reject(c.lifeNo, `轮回点退点未受理：${attrName}本世中途分配只有 ${alloc[args.attr]} 点，退不了 ${back} 点——降生时生效的开局分配不在中途记录里，不可在世退回。本次未退点、属性未变。`);
+          }
+          const refund = back * cfg.attrCostPerPoint;
+          const before = state.reincarnationPoints;
+          alloc[args.attr] -= back;
+          state.lifeAlloc = alloc;
+          c[args.attr] -= back;
+          state.reincarnationPoints += refund;
+          pushLog(state, c.lifeNo, "growth", `🔄 轮回点中途退点：${attrName} −${back}（现 ${c[args.attr]}），退回轮回点 ${refund}（余 ${before} → ${state.reincarnationPoints}）。`);
+        }
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      // ---------- 降生阶段分配（原 U-002 路径，暂存与生效不变） ----------
       const boost: BirthBoost = state.birthBoost ?? { might: 0, sense: 0, fortune: 0, body: 0 };
       const nextVal = boost[args.attr] + args.delta;
-      // 越界（超单项上限 / 减到负数）或余额不足时整笔不结算、不改状态。
-      if (nextVal < 0 || nextVal > cfg.attrCapPerAttr) return toResponse(state);
+      // 越界（超单项上限 / 减到负数）或余额不足时整笔不结算：#60 起
+      // 不再静默——记 hint 明示原因，暂存与余额分毫不动。
+      if (nextVal < 0 || nextVal > cfg.attrCapPerAttr) {
+        return reject(c?.lifeNo ?? state.lives.length + 1, `轮回点分配未受理：${attrName}的开局分配现为 ${boost[args.attr]} 点，本次调整后会 ${nextVal < 0 ? "低于 0" : `超过单项上限 ${cfg.attrCapPerAttr} 点`}——未做任何改动。`);
+      }
       const cost = args.delta * cfg.attrCostPerPoint;
-      if (cost > state.reincarnationPoints) return toResponse(state);
+      if (cost > state.reincarnationPoints) {
+        return reject(c?.lifeNo ?? state.lives.length + 1, `轮回点分配未受理：轮回点不足——给${attrName}加 ${args.delta} 点需 ${cost} 点，你只有 ${state.reincarnationPoints} 点。未做任何改动。`);
+      }
       boost[args.attr] = nextVal;
       state.birthBoost = boost;
       state.reincarnationPoints -= cost;

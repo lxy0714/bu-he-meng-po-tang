@@ -219,7 +219,16 @@ export function buildReincarnation(state: GameState, dead: Character): Reincarna
   settleMasteryImprints(state, dead);
   const freeTechniqueCandidates = freeTechniqueCandidatesOf(state);
   const grade = lifeGrade(dead);
-  let legacyEarned = dead.realmIdx * 2 + dead.stageIdx + (grade === "S" ? 4 : grade === "A" ? 3 : grade === "B" ? 2 : 1);
+  // #54：传承点结算授予的具名分项——境界点（止步境界序号 ×2）+
+  // 阶段点（小阶序号）+ 评级加成（S/A/B/C = 4/3/2/1），法宝加成
+  // 在下方 U-617 分支单独累加进 legacyArtifactBonus。四项之和恒
+  // 等于 legacyEarned；数值口径与拆分前逐字不变，只是从此具名
+  // 入载荷、入日志，不再折成一个无出处的总数。
+  const legacyRealmPoints = dead.realmIdx * 2;
+  const legacyStagePoints = dead.stageIdx;
+  const legacyGradePoints = grade === "S" ? 4 : grade === "A" ? 3 : grade === "B" ? 2 : 1;
+  let legacyArtifactBonus = 0;
+  let legacyEarned = legacyRealmPoints + legacyStagePoints + legacyGradePoints;
   // U-002：轮回点在每次轮回结算时按本世评级档位发放（档位出自数值
   // 配置表），入跨世点数池；与传承点分池记账、互不换算。
   let pointsEarned = reincarnationPointsForGrade(grade);
@@ -257,7 +266,9 @@ export function buildReincarnation(state: GameState, dead: Character): Reincarna
   // 达门槛的，结算传承点/轮回点按配置额外加成；走火入魔魂飞魄散
   // 时法宝已碎裂，不加成。无此 fx 时发放逐字不变。
   if (heldArtifact?.fx && dead.realmIdx >= heldArtifact.minRealm && !(dead.deathCause ?? "").includes("走火入魔")) {
-    if (heldArtifact.fx.legacyBonus) legacyEarned += heldArtifact.fx.legacyBonus;
+    // #54：法宝加成单独记进 legacyArtifactBonus 分项（具名入账），
+    // 不再默默折进 legacyEarned 总数。
+    if (heldArtifact.fx.legacyBonus) { legacyEarned += heldArtifact.fx.legacyBonus; legacyArtifactBonus = heldArtifact.fx.legacyBonus; }
     if (heldArtifact.fx.pointsBonus) { pointsEarned += heldArtifact.fx.pointsBonus; state.reincarnationPoints += heldArtifact.fx.pointsBonus; }
   }
   // 2026-11-18 自测修复：功法候选与法宝同一口径——只列本世实际
@@ -287,12 +298,26 @@ export function buildReincarnation(state: GameState, dead: Character): Reincarna
   // ——余额是发放后、开局分配消费之前的数，账目自洽。此前这两条
   // 记在 reincarnate（降生）时打印，余额已被结算期内的开局分配
   // 扣掉，单看像点数凭空消失。数值与发放口径一字不变。
-  pushLog(state, dead.lifeNo, "birth", `🔄 轮回结算发放轮回点 +${pointsEarned}（按 ${grade} 级档位），轮回点余 ${state.reincarnationPoints}——只用于开局分配，与传承点不混用。`);
+  pushLog(state, dead.lifeNo, "birth", `🔄 轮回结算发放轮回点 +${pointsEarned}（按 ${grade} 级档位），轮回点余 ${state.reincarnationPoints}——用于开局分配与在世中途淬体，与传承点不混用。`);
   if (shardPointsEarned > 0) pushLog(state, dead.lifeNo, "birth", `🧩 主线轮回点：本世新集记忆碎片 ${shardsThisLife} 枚（前世之谜），按碎片档发放轮回点 +${shardPointsEarned}，已与评级发放同池入账（余 ${state.reincarnationPoints}）。`);
+  // #54：传承点结算明细与轮回点同口径在结算生成当刻记账——逐项
+  // 具名（境界点/阶段点/评级加成/法宝加成），四项之和即
+  // legacyEarned；降生时按「旧余额 + 此数 − 赎回支出」入账，
+  // 账目可逐项对齐，不再有未具名来源。
+  pushLog(state, dead.lifeNo, "birth", `💠 轮回结算传承点明细：境界点 +${legacyRealmPoints}（止步${realmText(dead, state.settings)}，境界序号 ${dead.realmIdx} × 2）+ 阶段点 +${legacyStagePoints}（小阶序号 ${dead.stageIdx}）+ 评级加成 +${legacyGradePoints}（${grade} 级）${legacyArtifactBonus > 0 ? ` + 法宝加成 +${legacyArtifactBonus}（本命法宝「${heldArtifact?.name ?? ""}」余泽）` : ""} = 传承点 +${legacyEarned}，降生时入账；赎回保留的传承点支出在降生时另扣，余额变动 = 明细之和 − 赎回支出。`);
   return {
-    grade, legacyEarned, pointsEarned, shardPointsEarned, shardsThisLife, keepsakeCandidates, keepsakes: [],
+    grade, legacyEarned, legacyRealmPoints, legacyStagePoints, legacyGradePoints, legacyArtifactBonus,
+    legacyArtifactName: legacyArtifactBonus > 0 ? (heldArtifact?.name ?? "") : "",
+    pointsEarned, shardPointsEarned, shardsThisLife, keepsakeCandidates, keepsakes: [],
     freeTechniqueCandidates, freeTechniqueId: null,
     chosenOrigin: null, memoryKept: outcome.kept, memoryNote: outcome.note,
     artifactShattered: shattered,
+    // U-432：借尸转生可选项——结算生成时把当时持有的凭据快照
+    // 进来（凭据本体在 GameState 单槽里跨死亡保留至此）；无凭
+    // 据时为 null，客户端整段不显示借尸区（遵 U-613），结算
+    // 流程与无此项时逐字一致、绝不因没凭据卡住轮回。corpse-
+    // Chosen 初始未选（照常随机出身），玩家点选后才走借尸。
+    corpseOption: state.corpseCredential ? { ...state.corpseCredential } : null,
+    corpseChosen: false,
   };
 }

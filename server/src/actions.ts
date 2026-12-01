@@ -61,11 +61,13 @@
 //
 // U-002 轮回点（2026-11-13，更新计划第二期，D-1 已定为主货币）：新增
 // 跨世货币「轮回点」，与传承点分工不混用——传承点只赎装备/功法，
-// 轮回点只用于开局分配。发放：每次轮回结算（buildReincarnation）按
+// 轮回点用于开局分配与在世中途淬体（#60 修复：在世 allocatePoints
+// 即刻落到当前角色四维并记 lifeAlloc，退点只退本世中途记录）。发放：每次轮回结算（buildReincarnation）按
 // 本世评级档位发放，档位与开局价格全部出自数值配置表
 // content/reincarnation-points.json（S 6 / A 4 / B 3 / C 2；属性
-// 1 点/点、单项上限 10；重置天赋与灵根候选 3 点）。消费只在开局：
-// allocatePoints 逐点分四维（birthBoost 暂存，降生时落定清空），
+// 1 点/点、单项上限 10；重置天赋与灵根候选 3 点）。消费：降生阶段
+// allocatePoints 逐点分四维（birthBoost 暂存，降生时落定清空）、在世
+// 期间中途分配即刻生效（#60），
 // resetDrawWithPoints 定向重抽天赋+灵根候选（出身/命格不动，结算中
 // 天赋仍走评级池；与免费「全部重抽」分工）。旧存档无此字段按 0 点
 // 兜底（savefields 注册表补值）。
@@ -388,6 +390,7 @@ import { boardActions } from "./actions-board";
 import { questActions } from "./actions-quests";
 import { goalActions } from "./actions-goals";
 import { timedActions } from "./actions-timed";
+import { beastActions } from "./actions-beast";
 import { aiActions } from "./actions-ai";
 
 // ---------- 报错记录（控制面板）：形状与整形 ----------
@@ -574,6 +577,7 @@ const rawActions = {
   ...questActions,
   ...goalActions,
   ...timedActions,
+  ...beastActions,
   ...aiActions,
 };
 

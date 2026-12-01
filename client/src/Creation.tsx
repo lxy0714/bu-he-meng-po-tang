@@ -68,6 +68,19 @@ export function Creation({ state, onCreate, creating, onDraw, drawing, onChoice,
         <span className="text-[var(--dim)]">{Q2_EFFECTS[q2] ?? ""} 在游戏规则里改 Q2，这页和降生结算立刻跟着变。</span>
       </div>
 
+      {/* U-431：世界背景回响——已见证的传说成为后世的世界背景，
+          降生页带最近一则的回响句（见证集为空时不渲染）。 */}
+      {state.witnessedLegends.length > 0 && (() => {
+        const latest = state.witnessedLegends[state.witnessedLegends.length - 1];
+        return latest ? (
+          <div className="rounded-[var(--radius)] bg-[var(--gold-soft)] px-4 py-3 text-xs leading-relaxed">
+            <span className="font-bold">世界背景 · 你曾见证：</span>
+            <span>{latest.echoText}</span>
+            <span className="text-[var(--dim)]">（已见证 {state.witnessedLegends.length} 则传说，余者载于轮回历史页「见闻录」）</span>
+          </div>
+        ) : null;
+      })()}
+
       {needsDraw ? (
         <div className="rounded-[var(--radius)] bg-[var(--surface)] p-4 text-center">
           <p className="text-sm text-[var(--dim)]">正在为这一世掷命盘…</p>

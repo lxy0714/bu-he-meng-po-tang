@@ -2,6 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Character } from "./types";
+import { GAME_ICONS, type GameIconDef, type GameIconName } from "./game-icons";
+
+// 美术接入一期（2026-12-01）：Game-icons 线条图标（CC BY 3.0，署名见
+// 设置页「关于」栏）。单色剪影：fill=currentColor，随所在文字色走——
+// 墨色底调里即墨色；仅「传承点」一处由调用方显式传朱砂色。纯装饰，
+// aria-hidden；与既有印章字/文字标签并排增补，不替换任何文案。
+export function GameIcon({ name, size = 14, color }: { name: GameIconName; size?: number; color?: string }) {
+  const def: GameIconDef = GAME_ICONS[name];
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={def.viewBox}
+      fill="currentColor"
+      aria-hidden
+      focusable={false}
+      className="inline-block shrink-0"
+      style={color ? { color } : undefined}
+    >
+      <path d={def.d} fillRule={def.evenodd ? "evenodd" : undefined} />
+    </svg>
+  );
+}
 
 // ---------- small components ----------
 
@@ -57,12 +80,12 @@ export function ageTextOf(c: { totalMonths: number }): string {
   return months > 0 ? `${years} 岁 ${months} 月` : `${years} 岁`;
 }
 
-export function Bar({ label, value, max, color, icon }: { label: string; value: number; max: number; color: string; icon: string }) {
+export function Bar({ label, value, max, color, icon, gicon }: { label: string; value: number; max: number; color: string; icon: string; gicon?: GameIconName }) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));
   return (
     <div>
       <div className="flex items-center justify-between text-xs text-[var(--dim)]">
-        <span className="flex items-center gap-1.5"><span aria-hidden className="font-brush text-sm leading-none" style={{ color }}>{icon}</span>{label}</span>
+        <span className="flex items-center gap-1.5">{gicon && <span style={{ color }}><GameIcon name={gicon} size={13} /></span>}{!gicon && <span aria-hidden className="font-brush text-sm leading-none" style={{ color }}>{icon}</span>}{label}</span>
         <span className="font-medium text-[var(--text)]">{value} / {max}</span>
       </div>
       <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--surface2)]" role="img" aria-label={`${label} ${value}/${max}`}>

@@ -1,11 +1,15 @@
 # 路线图 · Roadmap
 
-本页是《不喝孟婆汤》的公开路线图，条目均来自已定稿的 627 项开发计划（当前进度 69/627）。顺序为大致排期，具体以实际交付为准。
+本页是《不喝孟婆汤》的公开路线图，条目均来自已定稿的 627 项开发计划（当前进度 94/627）。顺序为大致排期，具体以实际交付为准。
 
-This is the public roadmap for *No Mengpo Soup*. Every item comes from the settled 627-item development plan (current progress: 69/627). Ordering is indicative; actual delivery prevails.
+This is the public roadmap for *No Mengpo Soup*. Every item comes from the settled 627-item development plan (current progress: 94/627). Ordering is indicative; actual delivery prevails.
 
 ## 已完成 · Done
 
+- **世界大事件五项（v1.3.0）**：借势 / 虚张声势事件（U-437）、百年妖兽之乱与跨世世界历（U-438）、灵气潮汐 / 遗迹开启的时代事件（U-439）、量劫链四环跨世推进（U-440）、观摩灵宝触发顿悟（U-442）。
+  **Five world-event items (v1.3.0)**: bluff encounters (U-437), the centennial beast tide on a cross-life world calendar (U-438), era events — Spirit Tide / Ruins Awakening (U-439), the four-ring Calamity Chain advancing across lives (U-440), and spirit-treasure viewings that grant insight (U-442).
+- **视听接入五期（v1.3.0）**：Game-icons 墨色图标对位、音效系统（28 个对位音效 + 按地点环境音）、水墨立绘（12 位 NPC / 10 名敌手 / 主角三档）、特殊事件专属配图、5 首国风 BGM 与场景音乐层。此五期为呈现层接入，不计入 627 项编号体系。
+  **Art & audio integration in five parts (v1.3.0)**: ink-tone Game-icons throughout the UI, a sound layer (28 mapped effects plus location ambience), ink-wash portraits (12 NPCs / 10 duel opponents / three hero age tiers), bespoke special-event illustrations, and 5 Chinese-style BGM tracks with a scene-based music layer. These five are presentation-layer work and are not counted in the 627-item plan.
 - **功法系统（Q38）与品阶层数**：功法熟练度 / 层数制（满层进精通档）、功法页面、知识图鉴、轮回结算自选一门图鉴曾精通功法免费带走、功法凡 / 黄 / 玄 / 地 / 天五阶品阶（U-086、U-612–U-614、U-626）。
   **Technique system (Q38) & tiers**: technique proficiency as layers (a full stack graduates to mastery), a technique page, a knowledge codex, one codex-mastered technique carried free at settlement, and five technique tiers （凡 / 黄 / 玄 / 地 / 天） (U-086, U-612–U-614, U-626).
 - **无灵根开局（U-627）**：灵根池新增无灵根——只能修体修功法、修炼改炼体，引气类功法全途径拦截。

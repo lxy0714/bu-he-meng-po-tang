@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "./platform-client";
 import { api } from "./api";
-import type { ActKind, CommissionKind, DrawField, EconomyKind, PointsAttr, QuestKind, RandomExploreMode, RoundGoalKind, SectKind, SettingKey, SocialKind, State, TimedEventKind, TribulationStep } from "./types";
+import type { ActKind, BeastPrepKind, CommissionKind, DrawField, EconomyKind, PointsAttr, QuestKind, RandomExploreMode, RoundGoalKind, SectKind, SelfBuryKind, SettingKey, SocialKind, State, TimedEventKind, TribulationStep } from "./types";
 import { TREE } from "./tree-data";
 import { GameRules } from "./GameRules";
 import { MainMenu } from "./MainMenu";
@@ -14,6 +14,7 @@ import { Encyclopedia } from "./Encyclopedia";
 import { SettingsPage } from "./SettingsPage";
 import { Seal, ThemeIcon } from "./widgets";
 import { FONT_ZOOM, loadAppSettings, resolveTheme, saveAppSettings, useSystemDark, type AppSettings } from "./settings";
+import { ambientForLocation, initSfx, playSfx, setAmbient, setMusicScene, setSfxSettings } from "./sfx";
 
 // ---------- 页面报错回传 ----------
 // 同一条报错 3 秒内只记一次，避免错误风暴把记录刷满。回传走裸 api 调用
@@ -64,6 +65,16 @@ export function App() {
   // 进入）同理。规则设定页（setup）也因此只许从主菜单「新游戏」
   // 进入：游戏内任何入口都到不了它，游戏内「游戏规则」恒为只读页。
   const [enteredGame, setEnteredGame] = useState(false);
+  // 动作失败的页面内明示（2026-11-21 卡死修复）：此前动作失败只回
+  // 传记进报错记录（独立控制面板才看得见），游戏里毫无提示，玩家
+  // 只觉得「点了没反应」；任一动作失败都在此留一条可见提示（可关
+  // 闭），与报错回传并行不悖。
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  // busy 悬挂提示：全局 busy 是全部动作 pending 的合取，任一请求
+  // 悬而不落（桥接抖动挂起、永不落定）就会把全盘按钮置灰到天荒
+  // 地老——超过阈值仍未落定时明示并给刷新入口（进度都在服务端
+  // 存档里，刷新不丢档），不再让玩家对着一盘灰按钮干等。
+  const [busyStuck, setBusyStuck] = useState(false);
   // U-621 玩家设置（本机 localStorage）：AI 陪跑连接、主题/字号/动画等
   // 显示偏好。只存本机、不进存档；修改即落盘并即时应用到外壳。
   const [appSettings, setAppSettings] = useState<AppSettings>(() => loadAppSettings());
@@ -101,6 +112,11 @@ export function App() {
       let vars = "";
       try { vars = JSON.stringify(event.mutation.state.variables)?.slice(0, 500) ?? ""; } catch { vars = ""; }
       reportPageError("页面动作调用失败", t.message, [vars ? `调用参数：${vars}` : "", t.detail].filter(Boolean).join("\n"), refreshLogs);
+      // 同步在页面内明示（桥接失败是临时抖动、已在回传层过滤，但对
+      // 玩家而言同样是「这一下没送出去」，一并明示并给出路）。
+      setActionNotice(isBridgeFailure(t.message)
+        ? "刚才那一下没能送达（连接抖动），这次操作没有生效——请再点一次。"
+        : `刚才那一下没有生效（${t.message}）——请再点一次；若反复出现，可刷新页面，进度已保存在存档里。`);
     });
     const unsubQueries = queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== "updated" || event.query.state.status !== "error" || !event.query.state.error) return;
@@ -119,7 +135,7 @@ export function App() {
 
   const apply = (data: State) => queryClient.setQueryData(["game-state"], data);
   const settingM = useMutation({ mutationFn: (a: { key: SettingKey; value: string }) => api.setSetting(a), onSuccess: apply });
-  const createM = useMutation({ mutationFn: (a: { name?: string; artifactId?: string }) => api.createCharacter(a), onSuccess: apply });
+  const createM = useMutation({ mutationFn: (a: { name?: string; artifactId?: string }) => api.createCharacter(a), onSuccess: (data) => { apply(data); playSfx("birth"); } });
   const drawM = useMutation({ mutationFn: () => api.drawStart({}), onSuccess: apply });
   // 降生抽选是纯选择状态（候选池已在本地 state 里）：乐观更新，点击瞬间就切换，
   // 不等服务端往返；服务端返回后以其结果为准，失败回滚到点击前。
@@ -166,8 +182,30 @@ export function App() {
   const planM = useMutation({ mutationFn: (steps: { kind: ActKind; count: number }[]) => api.setQuickPlan({ steps: steps as { kind: "cultivate" | "rest" | "alchemy" | "forge" | "farm" | "fish"; count: number }[] }), onSuccess: apply });
   const runPlanM = useMutation({ mutationFn: () => api.runQuickPlan({}), onSuccess: apply });
   const clearPlanM = useMutation({ mutationFn: () => api.clearQuickPlan({}), onSuccess: apply });
-  const actM = useMutation({ mutationFn: (kind: ActKind) => api.act({ kind }), onSuccess: apply });
+  const actM = useMutation({
+    mutationFn: (kind: ActKind) => api.act({ kind }),
+    onSuccess: (data, kind) => {
+      apply(data);
+      // 美术接入二期：按动作类别的完成音（突破/探索/休整/其余副职不另配：
+      // 突破走 lastRoll 监视的突破音、探索的移动感由 travel 覆盖）。
+      if (kind === "cultivate") playSfx("cultivate");
+      else if (kind === "alchemy") playSfx("pill-bottle");
+      else if (kind === "forge") playSfx("forge");
+    },
+  });
   const tribulationM = useMutation({ mutationFn: (step: TribulationStep) => api.tribulation({ step }), onSuccess: apply });
+  // U-419 仙命三选一选定（chooseImmortalFate）：与游戏动作同一条
+  // 失败明示链（全局 mutation 订阅），面板按钮自身只看 pendingKey
+  // 的 fate: 前缀（见 GameBoard），不被全局 busy 牵连。
+  const chooseFateM = useMutation({ mutationFn: (fateId: string) => api.chooseImmortalFate({ fateId }), onSuccess: apply });
+  // U-432 借尸转生选定/取消：与游戏动作同一条失败明示链（全局
+  // mutation 订阅），面板按钮自身只看全局 busy。
+  const corpseM = useMutation({ mutationFn: () => api.selectCorpseRebirth({}), onSuccess: apply });
+  // U-433 寿元回溯发动：与游戏动作同一条失败明示链（全局
+  // mutation 订阅），按钮自身只看 pendingKey 的 retro: 前缀。
+  // 回溯是状态定额结算（机会+寿元）——不做桥接失败自动重试，
+  // 与全盘游戏动作同一口径（重试可能重复扣寿元）。
+  const retroM = useMutation({ mutationFn: (npcId: string) => api.retrocognize({ npcId }), onSuccess: apply });
   const randomExploreM = useMutation({ mutationFn: (mode: RandomExploreMode) => api.randomExplore({ mode }), onSuccess: apply });
   const startGridM = useMutation({ mutationFn: () => api.startGrid({}), onSuccess: apply });
   const flipGridM = useMutation({ mutationFn: (idx: number) => api.flipGridCell({ cellIdx: idx }), onSuccess: apply });
@@ -177,6 +215,18 @@ export function App() {
   const abandonRouteM = useMutation({ mutationFn: () => api.abandonRoute({}), onSuccess: apply });
   const travelM = useMutation({ mutationFn: (id: string) => api.travel({ locationId: id }), onSuccess: apply });
   const buryM = useMutation({ mutationFn: (id: string) => api.buryTreasure({ treasureId: id }), onSuccess: apply });
+  // U-423 亲手埋宝 / 取回埋宝：与游戏动作同一条失败明示链（全局
+  // mutation 订阅），按钮自身只看 pendingKey 的 buryitem: /
+  // selfburied: 前缀。取回是斗法类动作——不做桥接失败自动重试
+  //（重试会重复结算，与全盘游戏动作同一口径）。
+  const buryItemM = useMutation({ mutationFn: (a: { itemKind: SelfBuryKind; itemId: string }) => api.buryItem({ itemKind: a.itemKind, itemId: a.itemId }), onSuccess: apply });
+  const retrieveBuriedM = useMutation({ mutationFn: () => api.retrieveSelfBuried({}), onSuccess: (data) => { apply(data); playSfx("pickup"); } });
+  // U-424 封印 / 寻回道蕴珠：与游戏动作同一条失败明示链（全局
+  // mutation 订阅），按钮自身只看 pendingKey 的 daoyun: 前缀。
+  // 寻回是纯登记动作（无战斗无判定）——同样不做桥接失败自动
+  // 重试，与全盘游戏动作同一口径。
+  const sealDaoyunM = useMutation({ mutationFn: (amount: number) => api.sealDaoyun({ amount }), onSuccess: apply });
+  const retrieveDaoyunM = useMutation({ mutationFn: () => api.retrieveDaoyun({}), onSuccess: (data) => { apply(data); playSfx("pickup"); } });
   const jadeM = useMutation({ mutationFn: () => api.sacrificeJade({}), onSuccess: apply });
   const prepareM = useMutation({ mutationFn: () => api.prepareReincarnation({}), onSuccess: apply });
   const allocateM = useMutation({ mutationFn: (a: { attr: PointsAttr; delta: number }) => api.allocatePoints(a), onSuccess: apply });
@@ -184,17 +234,34 @@ export function App() {
   const resetDrawM = useMutation({ mutationFn: () => api.resetDrawWithPoints({}), onSuccess: apply });
   const keepsakeM = useMutation({ mutationFn: (a: { kind: "artifact" | "technique" | "treasure"; id: string; locationId?: string }) => api.selectKeepsake(a), onSuccess: apply });
   const freeTechM = useMutation({ mutationFn: (techniqueId: string) => api.selectFreeTechnique({ techniqueId }), onSuccess: apply });
-  const reincM = useMutation({ mutationFn: (name: string) => api.reincarnate(name ? { name } : {}), onSuccess: apply });
-  const fightM = useMutation({ mutationFn: (id: string) => api.fight({ enemyId: id }), onSuccess: apply });
+  const reincM = useMutation({ mutationFn: (name: string) => api.reincarnate(name ? { name } : {}), onSuccess: (data) => { apply(data); playSfx("reincarnate"); } });
+  const fightM = useMutation({
+    mutationFn: (id: string) => api.fight({ enemyId: id }),
+    onSuccess: (data) => {
+      apply(data);
+      // 斗法结算音：按返回 state 的 lastRoll 成败（命中/受击）。
+      const lr = data.character?.lastRoll;
+      if (lr) playSfx(lr.success ? "fight-hit" : "fight-hurt");
+    },
+  });
   const bossM = useMutation({ mutationFn: () => api.challengeBreakthroughBoss({}), onSuccess: apply });
-  const economyM = useMutation({ mutationFn: (kind: EconomyKind) => api.economy({ kind }), onSuccess: apply });
+  const economyM = useMutation({
+    mutationFn: (kind: EconomyKind) => api.economy({ kind }),
+    onSuccess: (data, kind) => {
+      apply(data);
+      if (kind === "buyHeal" || kind === "buyCult" || kind === "buyBreak") playSfx("coin-buy");
+      else if (kind === "sellPills") playSfx("coin-sell");
+      else if (kind === "useHeal" || kind === "useCult" || kind === "useBreak") playSfx("pill");
+    },
+  });
   const socialM = useMutation({ mutationFn: (a: { kind: SocialKind; relationId?: string }) => api.social(a.relationId ? { kind: a.kind, relationId: a.relationId } : { kind: a.kind }), onSuccess: apply });
   const forgeM = useMutation({ mutationFn: (tier: number) => api.forgeArtifact({ tier }), onSuccess: apply });
   const buyOreM = useMutation({ mutationFn: (tier: number) => api.buyOre({ tier }), onSuccess: apply });
-  const commissionM = useMutation({ mutationFn: (a: { kind: CommissionKind; commissionId: string }) => api.commission(a), onSuccess: apply });
-  const questM = useMutation({ mutationFn: (a: { kind: QuestKind; questId: string; optionId?: string }) => api.quest(a.optionId ? { kind: a.kind, questId: a.questId, optionId: a.optionId } : { kind: a.kind, questId: a.questId }), onSuccess: apply });
+  const commissionM = useMutation({ mutationFn: (a: { kind: CommissionKind; commissionId: string }) => api.commission(a), onSuccess: (data, a) => { apply(data); if (a.kind === "claim") playSfx("success"); } });
+  const questM = useMutation({ mutationFn: (a: { kind: QuestKind; questId: string; optionId?: string }) => api.quest(a.optionId ? { kind: a.kind, questId: a.questId, optionId: a.optionId } : { kind: a.kind, questId: a.questId }), onSuccess: (data, a) => { apply(data); if (a.kind === "claim") playSfx("success"); } });
   const goalM = useMutation({ mutationFn: (a: { kind: RoundGoalKind; goalId?: string }) => api.roundGoal(a.goalId ? { kind: a.kind, goalId: a.goalId } : { kind: a.kind }), onSuccess: apply });
   const timedM = useMutation({ mutationFn: (a: { kind: TimedEventKind; timedId: string }) => api.timedEvent(a), onSuccess: apply });
+  const beastPrepM = useMutation({ mutationFn: (kind: BeastPrepKind) => api.beastPrep({ kind }), onSuccess: apply });
   // 散功重开是幂等动作（重复执行结果相同），桥接失败时自动重试
   // 3 次——2026-11-20 用户实测 bug：主菜单输完「不后悔」点确认，
   // 那次调用失败、确认弹窗又抢先关闭，失败提示被全屏菜单盖住，
@@ -242,8 +309,14 @@ export function App() {
     } catch { /* 失败走全局报错回传；已恢复的条目以服务端为准，下次读取对齐 */ }
     setRestoringAll(false);
   }, [queryClient, restoringAll]);
-  const busy = settingM.isPending || createM.isPending || actM.isPending || tribulationM.isPending || randomExploreM.isPending || startGridM.isPending || flipGridM.isPending || closeGridM.isPending || chooseM.isPending || routeM.isPending || abandonRouteM.isPending || travelM.isPending || reincM.isPending || prepareM.isPending || allocateM.isPending || buyBoonM.isPending || resetDrawM.isPending || keepsakeM.isPending || buryM.isPending || jadeM.isPending || choiceM.isPending || drawTalentsM.isPending || sectM.isPending || planM.isPending || runPlanM.isPending || clearPlanM.isPending || fightM.isPending || bossM.isPending || economyM.isPending || socialM.isPending || commissionM.isPending || questM.isPending || goalM.isPending || timedM.isPending || forgeM.isPending || buyOreM.isPending || freeTechM.isPending;
+  const busy = settingM.isPending || createM.isPending || actM.isPending || tribulationM.isPending || chooseFateM.isPending || corpseM.isPending || retroM.isPending || randomExploreM.isPending || startGridM.isPending || flipGridM.isPending || closeGridM.isPending || chooseM.isPending || routeM.isPending || abandonRouteM.isPending || travelM.isPending || reincM.isPending || prepareM.isPending || allocateM.isPending || buyBoonM.isPending || resetDrawM.isPending || keepsakeM.isPending || buryM.isPending || buryItemM.isPending || retrieveBuriedM.isPending || sealDaoyunM.isPending || retrieveDaoyunM.isPending || jadeM.isPending || choiceM.isPending || drawTalentsM.isPending || sectM.isPending || planM.isPending || runPlanM.isPending || clearPlanM.isPending || fightM.isPending || bossM.isPending || economyM.isPending || socialM.isPending || commissionM.isPending || questM.isPending || goalM.isPending || timedM.isPending || beastPrepM.isPending || forgeM.isPending || buyOreM.isPending || freeTechM.isPending;
   const pendingKey: string | null =
+    retroM.isPending ? `retro:${retroM.variables}` :
+    buryItemM.isPending ? `buryitem:${buryItemM.variables.itemKind}:${buryItemM.variables.itemId}` :
+    retrieveBuriedM.isPending ? "selfburied:retrieve" :
+    sealDaoyunM.isPending ? "daoyun:seal" :
+    retrieveDaoyunM.isPending ? "daoyun:retrieve" :
+    chooseFateM.isPending ? `fate:${chooseFateM.variables}` :
     tribulationM.isPending ? `tribulation:${tribulationM.variables}` :
     bossM.isPending ? "boss" :
     startGridM.isPending ? "grid:start" :
@@ -263,7 +336,16 @@ export function App() {
     forgeM.isPending ? `forge:${forgeM.variables}` :
     buyOreM.isPending ? `buyore:${buyOreM.variables}` :
     timedM.isPending ? `timed:${timedM.variables.kind}:${timedM.variables.timedId}` :
+    beastPrepM.isPending ? `beastprep:${beastPrepM.variables}` :
     planM.isPending || runPlanM.isPending ? "plan" : null;
+
+  // busy 悬挂看门狗：busy 持续 20 秒仍未落定，多半是某个请求悬而
+  // 不落（桥接挂起），置灰会一直持续——亮出恢复提示（见渲染处）。
+  useEffect(() => {
+    if (!busy) { setBusyStuck(false); return; }
+    const t = setTimeout(() => setBusyStuck(true), 20000);
+    return () => clearTimeout(t);
+  }, [busy]);
 
   const onChoice = (field: DrawField, random: boolean, value?: string) => choiceM.mutate({ field, random, value });
   const onTalents = (ids: string[]) => drawTalentsM.mutate(ids);
@@ -279,11 +361,20 @@ export function App() {
   const state = stateQ.data;
   const boardProps = state ? {
     state, busy, pendingKey,
-    onAct: (k: ActKind) => actM.mutate(k), onTribulation: (step: TribulationStep) => tribulationM.mutate(step), onRandomExplore: (mode: RandomExploreMode) => randomExploreM.mutate(mode),
+    // 待决事件弹窗（EventModal）的提交状态：pending 供弹窗侦测结
+    // 算落定，isError/error 供弹窗内错误呈现。onChoose 每次提交前
+    // 先 reset 清掉上一次的失败态，弹窗内手动重试不背旧错误。
+    choosePending: chooseM.isPending, chooseFailed: chooseM.isError,
+    chooseErrorText: chooseM.isError ? errText(chooseM.error).message : null,
+    onAct: (k: ActKind) => { playSfx("click"); actM.mutate(k); }, onTribulation: (step: TribulationStep) => tribulationM.mutate(step), onChooseImmortalFate: (fateId: string) => chooseFateM.mutate(fateId), onSelectCorpseRebirth: () => corpseM.mutate(), onRetrocognize: (npcId: string) => retroM.mutate(npcId), onRandomExplore: (mode: RandomExploreMode) => randomExploreM.mutate(mode),
     onStartGrid: () => startGridM.mutate(), onFlipGridCell: (idx: number) => flipGridM.mutate(idx), onCloseGrid: () => closeGridM.mutate(),
-    onChoose: (i: number) => chooseM.mutate(i),
+    onChoose: (i: number) => { chooseM.reset(); chooseM.mutate(i); },
     onChooseRouteNode: (i: number) => routeM.mutate(i), onAbandonRoute: () => abandonRouteM.mutate(),
-    onTravel: (id: string) => travelM.mutate(id), onBury: (id: string) => buryM.mutate(id), onJade: () => jadeM.mutate(),
+    onTravel: (id: string) => { playSfx("travel"); travelM.mutate(id); }, onBury: (id: string) => buryM.mutate(id), onJade: () => jadeM.mutate(),
+    onBuryItem: (itemKind: SelfBuryKind, itemId: string) => buryItemM.mutate({ itemKind, itemId }),
+    onRetrieveSelfBuried: () => retrieveBuriedM.mutate(),
+    onSealDaoyun: (amount: number) => sealDaoyunM.mutate(amount),
+    onRetrieveDaoyun: () => retrieveDaoyunM.mutate(),
     onPrepare: onPrepareStable, prepareFailed: prepareM.isError,
     onAllocatePoints: (attr: PointsAttr, delta: number) => allocateM.mutate({ attr, delta }),
     onBuyBoon: (boonId: string) => buyBoonM.mutate(boonId),
@@ -292,20 +383,21 @@ export function App() {
     onSelectFreeTechnique: (id: string) => freeTechM.mutate(id),
     onReincarnate: (name: string) => reincM.mutate(name),
     onDraw: onDrawStable, drawing: drawM.isPending, onChoice, onTalents,
-    onSect: (kind: SectKind) => sectM.mutate(kind),
+    onSect: (kind: SectKind) => { playSfx("click"); sectM.mutate(kind); },
     onSetPlan: (steps: { kind: ActKind; count: number }[]) => planM.mutate(steps),
     onRunPlan: () => runPlanM.mutate(),
     onClearPlan: () => clearPlanM.mutate(),
-    onFight: (id: string) => fightM.mutate(id),
+    onFight: (id: string) => { playSfx("fight-draw"); fightM.mutate(id); },
     onChallengeBoss: () => bossM.mutate(),
-    onEconomy: (kind: EconomyKind) => economyM.mutate(kind),
-    onSocial: (kind: SocialKind, relationId?: string) => socialM.mutate(relationId ? { kind, relationId } : { kind }),
+    onEconomy: (kind: EconomyKind) => { playSfx("click"); economyM.mutate(kind); },
+    onSocial: (kind: SocialKind, relationId?: string) => { playSfx("click"); socialM.mutate(relationId ? { kind, relationId } : { kind }); },
     onForgeArtifact: (tier: number) => forgeM.mutate(tier),
     onBuyOre: (tier: number) => buyOreM.mutate(tier),
-    onCommission: (kind: CommissionKind, commissionId: string) => commissionM.mutate({ kind, commissionId }),
-    onQuest: (kind: QuestKind, questId: string, optionId?: string) => questM.mutate(optionId ? { kind, questId, optionId } : { kind, questId }),
+    onCommission: (kind: CommissionKind, commissionId: string) => { playSfx("click"); commissionM.mutate({ kind, commissionId }); },
+    onQuest: (kind: QuestKind, questId: string, optionId?: string) => { playSfx("click"); questM.mutate(optionId ? { kind, questId, optionId } : { kind, questId }); },
     onRoundGoal: (kind: RoundGoalKind, goalId?: string) => goalM.mutate(goalId ? { kind, goalId } : { kind }),
     onTimedEvent: (kind: TimedEventKind, timedId: string) => timedM.mutate({ kind, timedId }),
+    onBeastPrep: (kind: BeastPrepKind) => beastPrepM.mutate(kind),
   } : null;
   const settledCount = state ? TREE.filter((n) => state.settings[n.key].confirmed).length : 0;
 
@@ -320,6 +412,57 @@ export function App() {
     }
     prevLife.current = lifeNo;
   }, [lifeNo, autoScrollTop]);
+
+  // 美术接入二期：音效层初始化（手势解锁监听只注册一次）与设置同步
+  // （开关/音量/环境音开关变更即时生效；音效层本身静默降级，见 sfx.ts）。
+  useEffect(() => { initSfx(); }, []);
+  const sfxEnabled = appSettings.game.sfxEnabled;
+  const sfxVolume = appSettings.game.sfxVolume;
+  const ambientEnabled = appSettings.game.ambientEnabled;
+  const musicEnabled = appSettings.game.musicEnabled;
+  const musicVolume = appSettings.game.musicVolume;
+  useEffect(() => {
+    setSfxSettings({ sfxEnabled, sfxVolume, ambientEnabled, musicEnabled, musicVolume });
+  }, [sfxEnabled, sfxVolume, ambientEnabled, musicEnabled, musicVolume]);
+
+  // 美术接入五期：音乐场景——主菜单固定菜单曲；游戏内由 GameBoard
+  // 按页签/状态驱动（见 GameBoard 的 setMusicScene 调用）；设置/规则/
+  // 图鉴/创建等中间页不主动切换，沿用当前曲目不打断。
+  useEffect(() => { if (view === "menu") setMusicScene("menu"); }, [view]);
+
+  // 美术接入二期：状态监视对位——对比前后 state 的关键信号发声。
+  // 服务端每次返回全新对象图，lastRoll 按内容签名比对（同一判定不
+  // 重播）；首次见到角色只记基线不发声（读档进来不补播历史音）。
+  const prevSfxRef = useRef<{ rollKey: string | null; pending: boolean; dead: boolean } | null>(null);
+  useEffect(() => {
+    const c = state?.character;
+    if (!c) { prevSfxRef.current = null; return; }
+    const lr = c.lastRoll;
+    const rollKey = lr ? JSON.stringify([lr.label, lr.dice, lr.bonus, lr.total, lr.dc, lr.success, lr.text]) : null;
+    const prev = prevSfxRef.current;
+    prevSfxRef.current = { rollKey, pending: !!c.pendingEvent, dead: c.dead };
+    if (!prev) return;
+    if (rollKey !== prev.rollKey && lr) {
+      playSfx("dice");
+      // 突破判定只叠突破成败音，不叠其他通用音。
+      if (lr.label === "突破") playSfx(lr.success ? "breakthrough-ok" : "breakthrough-fail");
+    }
+    const pending = !!c.pendingEvent;
+    if (pending !== prev.pending) playSfx(pending ? "event-open" : "event-close");
+    if (c.dead && !prev.dead) {
+      const cause = c.deathCause ?? "";
+      const latest = state.log[0]?.text ?? "";
+      playSfx(cause.includes("走火入魔") || latest.includes("走火入魔") ? "backfire" : "death");
+    }
+  }, [state]);
+
+  // 美术接入二期：环境音驱动——仅在游戏页且有角色时按当前地点对位；
+  // 离开游戏页/回主菜单/无角色一律停。地点随 state 变化自动切换。
+  useEffect(() => {
+    if (!ambientEnabled || view !== "game" || !state?.character) { setAmbient(null); return; }
+    const locName = state.locations.find((l) => l.id === state.character?.locationId)?.name ?? "";
+    setAmbient(ambientForLocation(locName));
+  }, [ambientEnabled, view, state]);
 
   // 主题三档（跟随系统/浅色/深色）：跟随系统时监听系统深浅色变化、
   // 实时解析，解析结果挂到 <html data-theme>，theme.css 里对应的变量
@@ -443,6 +586,32 @@ export function App() {
         )}
 
         {settingM.isError && <p className="mt-3 text-center text-sm text-[var(--red)]">设定保存失败，请重试。</p>}
+
+        {/* 动作失败 / busy 悬挂的页面内明示（2026-11-21 卡死修复）：
+            固定在底部导航上方，不被页面内容盖住；失败提示可关闭，
+            悬挂提示给刷新入口（进度在服务端存档里，刷新不丢档）。 */}
+        {(actionNotice || (busyStuck && busy)) && view !== "menu" && (
+          <div className="fixed inset-x-0 z-40 mx-auto w-full max-w-3xl px-4" style={{ bottom: "calc(84px + env(safe-area-inset-bottom))" }} role="alert">
+            <div className="flex items-start gap-3 rounded-[var(--radius)] border border-[var(--red)] bg-[var(--surface)] p-3 shadow-xl">
+              <p className="min-w-0 flex-1 text-sm font-bold leading-relaxed text-[var(--red)]">
+                {busyStuck && busy
+                  ? "这一下迟迟没有回音，按钮暂时都被按住了——多半是连接卡住了。进度都保存在存档里，刷新页面即可恢复，不会丢档。"
+                  : actionNotice}
+              </p>
+              {busyStuck && busy ? (
+                <button type="button" onClick={() => window.location.reload()}
+                  className="shrink-0 rounded-full bg-[var(--red)] px-3.5 py-2 text-xs font-bold text-[var(--on-bright)]">
+                  刷新页面
+                </button>
+              ) : (
+                <button type="button" onClick={() => setActionNotice(null)} aria-label="关闭失败提示"
+                  className="shrink-0 rounded-full bg-[var(--surface2)] px-3.5 py-2 text-xs font-bold">
+                  知道了
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </main>
 
       {/* 主题切换悬浮按钮：右下角、底部导航上方，只显示当前档的单枚

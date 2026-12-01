@@ -3,13 +3,13 @@
 
 import { z } from "./platform";
 import {
-ACTION_POINTS, ARTIFACTS, CLASSIC_REALMS, COMMISSIONS, CRAFT_KINDS, CRAFT_SKILLS, CURRENT_EVENT_VERSION, DAILY_COMMISSIONS, DESTINIES, ENEMIES, EVENT_PACKS, EVENT_RELEASES, FORGE, LOCATION_DROPS, LOCATIONS, MAINLINE_CHAPTERS, MAINLINE_TOTAL_SHARDS, NAME_POOL, NO_ROOT_ID, ORIGIN_POOL, QUESTS, REINCARNATION_POINTS, ROUND_GOALS, SEALED_EGGS, SECRET_REALMS, SECT_RANKS, SHOP, SIGN_INS, STAGES, TALENTS, TECHNIQUES, TECHNIQUE_MASTERY, TIME_COSTS, TREASURES, TIMED_EVENTS,
-GRID_CELL_LABELS, RESONANCE, artifactById, breakthroughBossFor, caveUpgradeCost, combatDc, commissionById, commissionGrantFor, craftLevelDefFor, craftNextLevelDef, craftProficiencyFor, craftYieldPctFor, dailyCommissionById, destinyById, dropTierDef, eventPackOf, eventReleaseVersion, exploreDensityWord, forgeCandidatesFor, gridChapterFor, imprintValuesFor, locById, npcById, questById, roundGoalById, sectGrantForRank, sectRankById, shopPrice, talentById, techById, techGradeRank, techLayerBreakdown, techTotalPoints, timeCostMonths, timedEventById, travelMonthsTo, treasureById, tribulationFor,
+ACTION_POINTS, ARTIFACTS, CLASSIC_REALMS, COMMISSIONS, CRAFT_KINDS, CRAFT_SKILLS, CURRENT_EVENT_VERSION, DAILY_COMMISSIONS, DESTINIES, ENEMIES, EVENT_PACKS, EVENT_RELEASES, EXPLORE_DEPTH, FORGE, LOCATION_DROPS, LOCATIONS, MAINLINE_CHAPTERS, MAINLINE_TOTAL_SHARDS, NAME_POOL, NO_ROOT_ID, ORIGIN_POOL, QUESTS, REINCARNATION_POINTS, ROUND_GOALS, SEALED_EGGS, SECRET_REALMS, SECT_RANKS, SHOP, SIGN_INS, STAGES, TALENTS, TECHNIQUES, TECHNIQUE_MASTERY, TIME_COSTS, TREASURES, TIMED_EVENTS,
+GRID_CELL_LABELS, REALM_UNLOCKS, RESONANCE, DAOYUN_BEAD, ERA_EVENTS, HERITAGE_CONTEST, HUNT_BEASTS, RELIC_SITES, RETROCOGNITION, STRONGHOLDS, WONDERS, BLUFF_ENCOUNTERS, bluffSectBonusFor, BEAST_TIDE, calamityRingAt, beastPrepModifierFor, beastTideYearOf, beastWarnYearOf, artifactById, breakthroughBossFor, caveUpgradeCost, combatDc, commissionById, commissionGrantFor, craftLevelDefFor, craftNextLevelDef, craftProficiencyFor, craftYieldPctFor, dailyCommissionById, daoyunSealCapFor, destinyById, dropTierDef, eventPackOf, eventReleaseVersion, exploreDensityWord, exploreDepthNextTier, exploreDepthTierFor, forgeCandidatesFor, formById, gridChapterFor, heritageZoneAt, huntBeastById, huntSpeciesAt, immortalFateById, imprintValuesFor, locById, npcById, perilZoneAt, questById, realmEntryUnlocked, relicSiteAt, relicTreasureLabel, roundGoalById, sectGrantForRank, sectRankById, shopPrice, strongholdSiteAt, talentById, techById, techGradeRank, techLayerBreakdown, techTotalPoints, timeCostMonths, timedEventById, travelMonthsTo, treasureById, tribulationFor,
 type TechDef,
 type TimeCostKey,
 } from "./data";
 import { EVENTS, formatEffectGains, type Effect } from "./events";
-import { breakthroughBossEnemy, breakthroughPillBlockReason, codexImprintOf, commissionObjectiveText, dailyBatchIsCurrent, dailyObjectiveText, decayMult, forgeGateFor, imprintLabelFor, isMajorBreakthroughNext, locUnlocked, oreCountFor, questAvailable, questObjectiveText, questRewardText, questStageDepth, questStageTotal, realmsFor, resonanceDisorderMonthsLeft, resonanceStateOf, roundGoalObjectiveText, signInRevisitText, signInRewardText, techEffectiveBonusPctOf, techProgressOf, threshold, timedDaysText, timedNowDay, timedObjectiveText, timedRepText, tribulationEnemy, weekKeyOf, type Character, type GameState, type Settings } from "./state";
+import { beastPrepWindowOpen, breakthroughBossEnemy, breakthroughPillBlockReason, breakthroughPreviewFor, cacheClueText, calamityChainOf, codexImprintOf, commissionObjectiveText, dailyBatchIsCurrent, dailyObjectiveText, decayMult, eraDefOf, exploreDepthStepsOf, forgeGateFor, immortalFateDefOf, imprintLabelFor, isMajorBreakthroughNext, lifespanMonthsLeft, locUnlocked, mindsetSummary, oreCountFor, questAvailable, questObjectiveText, questRewardText, questStageDepth, questStageTotal, realmsFor, resonanceDisorderMonthsLeft, resonanceStateOf, retroGateOpen, retroLifespanBlockReason, roundGoalObjectiveText, selfBuriedGuardianInfo, signInRevisitText, signInRewardText, techEffectiveBonusPctOf, techProgressOf, threshold, timedDaysText, timedNowDay, timedObjectiveText, timedRepText, tribulationEnemy, weekKeyOf, wonderDefOf, worldYearOf, type Character, type GameState, type Settings } from "./state";
 
 // ---------- zod shapes ----------
 
@@ -70,6 +70,70 @@ const pendingEventShape = z.object({
       stones: z.number().optional(), karma: z.number().optional(),
     }),
   }).optional(),
+  // U-420 高危致命际遇标记：仅高危地点致命际遇的待决事件带此
+  // 字段（locationId 为触发地点），客户端据此渲染致命风险警
+  // 告；普通待决事件与旧存档皆缺省。
+  peril: z.object({ locationId: z.string() }).optional(),
+  // U-421 高风险探索节点标记：仅高风险节点（血祭坛/赌石摊/残
+  // 破赌局）触发的待决事件带此字段（nodeId 节点皮、stakeKind
+  // 选注阶段的抵押类型、stakes 三档注额），客户端据此渲染高风
+  // 险注记；普通待决事件与旧存档皆缺省。
+  gamble: z.object({ nodeId: z.string(), stakeKind: z.string().optional(), stakes: z.array(z.number()).optional() }).optional(),
+  // U-425 遗府探秘标记：仅遗府探秘触发的待决事件带此字段
+  // （locationId 为遗府所在地点），客户端据此标注「遗府探秘」；
+  // 普通待决事件与旧存档皆缺省。
+  relic: z.object({ locationId: z.string() }).optional(),
+  // U-426：洞府奇遇标记（skinId 为洞府皮）——客户端据此标注
+  // 「洞府奇遇」；旧存档待决事件缺省。
+  cave: z.object({ skinId: z.string() }).optional(),
+  // U-427：非人形态专属事件标记（formId 形态 id、eventId 专
+  // 属事件 id）——客户端据此标注「形态际遇」（形态名读角色的
+  // formName）；普通待决事件与旧存档皆缺省。
+  form: z.object({ formId: z.string(), eventId: z.string() }).optional(),
+  // U-428：险地传承争夺标记（locationId 争夺地点、rivalName
+  // 争夺者名号）——争夺呈现与胜后抉择两段待决事件同带此字段，
+  // 客户端据此标注「传承争夺」；普通待决事件与旧存档皆缺省。
+  heritage: z.object({ locationId: z.string(), rivalName: z.string() }).optional(),
+  // U-429：奇物现世标记（wonderId 现世奇物 id）——客户端据此
+  // 标注「奇物现世」；普通待决事件与旧存档皆缺省。
+  wonder: z.object({ wonderId: z.string() }).optional(),
+  // U-442：观摩灵宝标记（treasureId 现世灵宝 id）——客户端据
+  // 此标注「观摩灵宝」；普通待决事件与旧存档皆缺省。
+  spirit: z.object({ treasureId: z.string() }).optional(),
+  // U-440：量劫临世标记（ringId 当环 id）——客户端据此标
+  // 注「量劫临世」；普通待决事件与旧存档皆缺省。
+  calamity: z.object({ ringId: z.string() }).optional(),
+  // U-430：猎杀夺宝标记（speciesId 现身遗种 id、locationId
+  // 现身地点 id）——客户端据此标注「猎杀夺宝」；普通待决事
+  // 件与旧存档皆缺省。
+  hunt: z.object({ speciesId: z.string(), locationId: z.string() }).optional(),
+  // U-437：借势/虚张声势标记（skinId 呈现的皮 id）——客户端
+  // 据此标注「借势虚张」；普通待决事件与旧存档皆缺省。
+  bluff: z.object({ skinId: z.string() }).optional(),
+  // U-431：跨世旁观大事件标记（legendId 被见证的传说 id）——
+  // 客户端据此标注「旁观大事件」；普通待决事件与旧存档皆缺省。
+  legend: z.object({ legendId: z.string() }).optional(),
+  // U-432：借尸转生凭据标记（tier 凭据档位 corpse 无主尸身 /
+  // identity 逝者身份、identityId 二档具名身份 id、一档为空
+  // 串）——客户端据此标注「借尸转生」；普通待决事件与旧存
+  // 档皆缺省。
+  corpse: z.object({ tier: z.string(), identityId: z.string() }).optional(),
+  // U-433：寿元回溯标记（kind 恒为 chance）——客户端据此标注
+  // 「回溯之机」；普通待决事件与旧存档皆缺省。
+  retro: z.object({ kind: z.string() }).optional(),
+  // U-434：轮回心态标记（tierId 事件所属心态档、eventId 专
+  // 属事件 id）——客户端据此标注「心态际遇」；普通待决事件
+  // 与旧存档皆缺省。
+  mindset: z.object({ tierId: z.string(), eventId: z.string() }).optional(),
+  // U-436：开辟据点标记（locationId 开辟地点、veinName/
+  // oasisName 呈现时抽定的据点名对快照）——客户端据此标注
+  // 「开辟据点」；普通待决事件与旧存档皆缺省。
+  stronghold: z.object({ locationId: z.string(), veinName: z.string(), oasisName: z.string() }).optional(),
+  // U-438：百年妖兽之乱标记（kind 为 warning 妖潮预警 /
+  // tide 妖兽之乱本体、cycle 为所属百年周期序号）——客户
+  // 端据此标注「妖潮预警 / 妖兽之乱」；普通待决事件与旧
+  // 存档皆缺省。
+  beast: z.object({ kind: z.string(), cycle: z.number() }).optional(),
 });
 // U-570：结构化判定明细（dice.ts 的 CheckDetail）；旧存档的 lastRoll
 // 没有这一段，整段可选，缺失时客户端回退到汇总数字展示。
@@ -112,12 +176,60 @@ const lastRollShape = z.object({
 });
 const characterShape = z.object({
   name: z.string(), origin: z.string(), rootId: z.string(), rootName: z.string(), artifactId: z.string(), artifactName: z.string(),
+  // U-427 本世形态：formId 为存档原始字段（人形恒 "human"）；
+  // formName/formDesc/formTiltText 为服务端按配置表 forms.json
+  // 现查整形（人形时 formName 为「人形」、其余为空串）——角色
+  // 页据此常驻标示本世形态与倾斜。只读展示：形态掷定与倾斜落
+  // 定在服务端按同一份配置执行。
+  formId: z.string(), formName: z.string(), formDesc: z.string(), formTiltText: z.string(),
+  // U-439 本世时代原始字段：eraId 为存档原始值（"" = 平世 /
+  // tide = 灵气潮汐 / ruins = 遗迹开启）；下方 era 为服务端
+  // 按配置表整形后的展示形状（平世为 null）。
+  eraId: z.string(),
   // U-618 本命法宝分级门槛：artifactSealed 为持有法宝但境界未达门槛
   // （封存不可用）；artifactMinRealm/Name 是该宝的门槛（无宝时 0/空串）。
   artifactSealed: z.boolean(), artifactMinRealm: z.number(), artifactMinRealmName: z.string(),
   // U-617：所持法宝的镇魂记忆加成（百分点，无此 fx 时 0）——供轮回
   // 结算面板的记忆预判与服务端 memoryOutcome 同口径相加。
   artifactMemoryPct: z.number(),
+  // U-419 仙命：当前生效的仙命（服务端按存档 id 现查配置表整
+  // 形——名称/说明/效果文案/通道/数值/获得境界名）；无仙命
+  // （炼气未突破、老存档未追溯补发、轮回新世）时为 null。角
+  // 色页据此展示「名称 + 效果」。只读展示：结算在服务端按同
+  // 一份配置执行。
+  immortalFate: z.object({
+    id: z.string(), name: z.string(), desc: z.string(), effectText: z.string(),
+    channel: z.string(), value: z.number(), realmName: z.string(),
+  }).nullable(),
+  // U-429 奇物改命：本世已融入的奇物与体质标示（服务端按存
+  // 档 wonderId 现查配置表整形——奇物名/体质名/体质变化文
+  // 案/修炼加成百分点）；未融入（本世尚未遇、已放弃、老存
+  // 档、轮回新世）时为 null。角色页据此常驻展示体质标示。
+  // 只读展示：结算在服务端按同一份配置执行。
+  wonder: z.object({
+    id: z.string(), name: z.string(), constitution: z.string(), fuseText: z.string(),
+    cultivateBonusPct: z.number(),
+  }).nullable(),
+  // U-439 本世时代：服务端按存档 eraId 现查配置表 era-
+  // events.json 整形——时代名/来历/效果说明/全局倍率；平
+  // 世（没掷中时代事件、老存档不追溯补掷）时为 null。角
+  // 色页据此整世常驻展示时代标记。只读展示：结算在服务
+  // 端按同一份配置执行。
+  era: z.object({
+    id: z.string(), name: z.string(), desc: z.string(), effectText: z.string(),
+    multiplier: z.number(),
+  }).nullable(),
+  // U-430 猎杀夺宝：本世已学宝术列表（服务端按存档 huntArts
+  // 的遗种 id 现查配置表整形——遗种名/宝术名/说明/效果文案/
+  // 通道/数值/宝骨名与行囊持有数）；未学任何宝术（老存档、
+  // 轮回新世、尚未猎杀成功）时为空表。角色页据此常驻展示
+  // 宝术与宝骨。只读展示：结算在服务端按同一份配置执行。
+  huntArts: z.array(z.object({
+    speciesId: z.string(), speciesName: z.string(),
+    name: z.string(), desc: z.string(), effectText: z.string(),
+    channel: z.string(), value: z.number(),
+    boneName: z.string(), boneCount: z.number(),
+  })),
   lifeNo: z.number(), realmIdx: z.number(), stageIdx: z.number(), cultivation: z.number(), totalCultivation: z.number(),
   hp: z.number(), maxHp: z.number(), mp: z.number(), maxMp: z.number(), stones: z.number(), karma: z.number(),
   age: z.number(), lifespan: z.number(), locationId: z.string(),
@@ -182,7 +294,28 @@ const characterShape = z.object({
   sectNext: z.object({ name: z.string(), contribNeed: z.number(), realmNeed: z.number(), grantName: z.string() }).nullable(),
   breakFails: z.number(), recentEvents: z.array(z.string()),
   quickPlan: z.array(z.object({ kind: z.string(), count: z.number() })),
-  relations: z.array(z.object({ npcId: z.string(), name: z.string(), kind: z.string(), bond: z.number(), note: z.string() })),
+  // U-433：relations 每条另带 retroMark（回溯已揭示的隐藏关
+  // 系/敌意标记，未揭示为空串）——标记另存 retroMarks、整形
+  // 时按 npcId 现查拼入，relations 本体（kind/bond/note）
+  // 一字不动；character 级另有 retro 汇总段（见下方）。
+  relations: z.array(z.object({ npcId: z.string(), name: z.string(), kind: z.string(), bond: z.number(), note: z.string(), retroMark: z.string() })),
+  // U-433 寿元回溯汇总（服务端按存档与配置表整形）：chances
+  // 本世已攒机会数、maxChances 上限、costYears/costMonths
+  // 寿元定额、monthsLeft 剩余寿元月数（既有账目）、block-
+  // Reason 付不起时的人话原因（付得起为 null，与服务端守
+  // 卫同一函数 retroLifespanBlockReason）。社交页据此展示
+  // 机会数、置灰并明示。只读展示：结算在服务端按同一份配
+  // 置与同一守卫执行。
+  retro: z.object({
+    // U-435：unlocked 为金手指门闩状态（服务端按存档现算，
+    // 与呈现/拦截同一谓词 retroGateOpen）——未解锁时社
+    // 交页回溯入口整段不渲染（不可见即不存在，不摆占位）；
+    // unlockAgeYears 为配置解锁年龄（第一世十六岁）。
+    unlocked: z.boolean(), unlockAgeYears: z.number(),
+    chances: z.number(), maxChances: z.number(),
+    costYears: z.number(), costMonths: z.number(),
+    monthsLeft: z.number(), blockReason: z.string().nullable(),
+  }),
   pills: z.object({ heal: z.number(), cult: z.number(), brk: z.number() }),
   caveLevel: z.number(), breakBonus: z.number(),
   // U-482 副职熟练度：craftUses 为四门副职的本世使用次数（存档原
@@ -245,6 +378,12 @@ const birthDrawShape = z.object({
 });
 const reincarnationShape = z.object({
   grade: z.string(), legacyEarned: z.number(),
+  // #54：传承点结算明细分项（境界点/阶段点/评级加成/法宝加成），
+  // 四项之和恒等于 legacyEarned；#54 前的旧结算四项为 0、客户端
+  // 据此不显示明细行。
+  legacyRealmPoints: z.number(), legacyStagePoints: z.number(),
+  legacyGradePoints: z.number(), legacyArtifactBonus: z.number(),
+  legacyArtifactName: z.string(),
   pointsEarned: z.number(),
   shardPointsEarned: z.number(), shardsThisLife: z.number(),
   // U-618：法宝候选额外带门槛字段（minRealm/minRealmName/locked/
@@ -282,6 +421,16 @@ const reincarnationShape = z.object({
   chosenOrigin: z.string().nullable(),
   memoryKept: z.boolean(), memoryNote: z.string(),
   artifactShattered: z.boolean(),
+  // U-432：借尸转生可选项——本次结算持有凭据的快照（tier 档
+  // 位；二档带具名身份的 name/origin/bonusStones，一档为空/
+  // 0；foundLife/foundLocationName 为凭据来历）与玩家是否已
+  // 选定借尸（corpseChosen）。无凭据时 corpseOption 为 null，
+  // 客户端整段不显示借尸区（遵 U-613）。
+  corpseOption: z.object({
+    tier: z.string(), identityId: z.string(), name: z.string(), origin: z.string(),
+    bonusStones: z.number(), foundLife: z.number(), foundLocationName: z.string(),
+  }).nullable(),
+  corpseChosen: z.boolean(),
 });
 // U-388 委托板：板上张贴的委托（全量下发，atBoard 标记是否身在张
 // 贴处——接取与结算都须身在张贴处）与已接委托（进度/是否达成/目
@@ -395,13 +544,73 @@ export const stateResponse = z.object({
   })),
   log: z.array(z.object({ id: z.number(), lifeNo: z.number(), kind: z.string(), text: z.string() })),
   fragments: z.array(z.object({ id: z.number(), lifeNo: z.number(), label: z.string(), detail: z.string() })),
-  buried: z.array(z.object({ treasureName: z.string(), locationId: z.string(), locationName: z.string(), buriedLife: z.number(), found: z.boolean() })),
+  // U-426：跨世因果清单（前人因果活条目）——对象/缘由/性质/
+  // 结下地点/世数照实下发，客户端在因果界面逐条可查；从未结
+  // 过时为空数组。
+  karmaLedger: z.array(z.object({ id: z.number(), lifeNo: z.number(), subject: z.string(), reason: z.string(), kind: z.string(), locationName: z.string() })),
+  // U-431：跨世见证集（旁观大事件的见证记录）——传说名号/
+  // 所选见证抉择/见证之世/后世回响句照实下发，客户端在轮回
+  // 历史页「见闻录」逐条可查、降生页取最近一条作世界背景
+  // 引用；从未见证过时为空数组。
+  witnessedLegends: z.array(z.object({ id: z.number(), legendId: z.string(), name: z.string(), choiceLabel: z.string(), witnessLife: z.number(), echoText: z.string() })),
+  // U-432：借尸转生凭据——当前持有的凭据照实下发（档位/二
+  // 档具名身份快照/取得世数与地点，皆为玩家亲历信息、无保
+  // 密项）；角色页据此常驻标示持有凭据，轮回结算的借尸选
+  // 项读结算快照（reincarnation.corpseOption）。无凭据时
+  // 为 null。
+  corpseCredential: z.object({
+    tier: z.string(), identityId: z.string(), name: z.string(), origin: z.string(),
+    bonusStones: z.number(), foundLife: z.number(), foundLocationName: z.string(),
+  }).nullable(),
+  // U-434：轮回心态汇总（服务端按当前世数查配置表 mindsets
+  // .json 现算——档位 id/名号/语气/档位叙事/已历世数/已解锁
+  // 子池规模/下一档名号与解锁世数，最高档时 next 两项为
+  // null）；心态不落存档，角色页与轮回历史页据此展示当前心
+  // 态与下一档解锁提示，所见即服务端抽取口径。
+  mindset: z.object({
+    tierId: z.string(), name: z.string(), tone: z.string(), desc: z.string(), lifeCount: z.number(),
+    poolSize: z.number(), nextTierName: z.string().nullable(), nextTierLife: z.number().nullable(),
+  }),
+  // U-422：veiled = 随机埋点遗藏——locationId/locationName 恒为空
+  // 串（埋点保密，防客户端从下发数据里读出埋点），玩家只见 clue
+  // 模糊线索；非 veiled 遗藏 clue 为空串、地点照旧下发。
+  buried: z.array(z.object({ treasureName: z.string(), locationId: z.string(), locationName: z.string(), buriedLife: z.number(), found: z.boolean(), veiled: z.boolean(), clue: z.string() })),
+  // U-423 亲手埋宝：未取回的一处亲手埋宝（物品/埋点/第几世所
+  // 埋照实下发——地点是玩家自选的、非保密项，与 U-422 的随机
+  // 埋点相反）；here = 当前就站在埋宝地，sameLife = 本世亲手
+  // 所埋（本世不可自挖），guardianName/guardianDc = 守宝傀儡
+  // 与按当前境界+地点档位标定的难度（与结算同值）。无未取回
+  // 埋宝时为 null。
+  selfBuried: z.object({
+    itemKind: z.string(), itemName: z.string(), locationId: z.string(), locationName: z.string(), buriedLife: z.number(),
+    here: z.boolean(), sameLife: z.boolean(), guardianName: z.string(), guardianDc: z.number(),
+  }).nullable(),
+  // U-424 道蕴珠：未寻回的一颗道蕴珠（封存修为量/封存地/第几
+  // 世所封照实下发——封存地是玩家自选的、非保密项，与 U-422
+  // 的随机埋点相反）；here = 当前就站在封存地，sameLife = 本
+  // 世亲手所封（本世不可自取）。无未寻回道蕴珠时为 null。
+  daoyunBead: z.object({
+    amount: z.number(), locationId: z.string(), locationName: z.string(), sealedLife: z.number(),
+    here: z.boolean(), sameLife: z.boolean(),
+  }).nullable(),
+  // U-424 道蕴珠配置整形（与服务端结算同一份配置）：珠名、上
+  // 限比例、按当前角色现算的封印上限（sealCap，无角色时 0）
+  // 与封印/寻回双侧成本（行动点/月数，定稿双 0）。
+  daoyunConfig: z.object({
+    beadName: z.string(), capPct: z.number(), sealCap: z.number(),
+    sealActionPoints: z.number(), sealMonths: z.number(),
+    retrieveActionPoints: z.number(), retrieveMonths: z.number(),
+  }),
   reincarnation: reincarnationShape.nullable(),
   birthDraw: birthDrawShape.nullable(),
   // U-002 轮回点：跨世点数池余额、待降生生效的开局属性分配、数值配置
   // 表（发放档位与价格，客户端展示用，与服务端结算同一份配置）。
   reincarnationPoints: z.number(),
   birthBoost: z.object({ might: z.number(), sense: z.number(), fortune: z.number(), body: z.number() }).nullable(),
+  // #60 修复：本世在世期间中途分配的轮回点记录（在世退点的可退
+  // 上限，降生生效的 birthBoost 点数不在此列）；旧存档经注册表
+  // 补全 0 后恒有值。
+  lifeAlloc: z.object({ might: z.number(), sense: z.number(), fortune: z.number(), body: z.number() }),
   // U-021：已购待降生生效的「再战天道」强化项 id 列表。
   birthBoons: z.array(z.string()),
   pointsConfig: z.object({
@@ -425,7 +634,7 @@ export const stateResponse = z.object({
   realmNames: z.array(z.string()),
   stageNames: z.array(z.string()),
   threshold: z.number(),
-  locations: z.array(z.object({ id: z.string(), name: z.string(), locked: z.boolean(), lockReason: z.string(), decayPct: z.number(), densityWord: z.string() })),
+  locations: z.array(z.object({ id: z.string(), name: z.string(), locked: z.boolean(), lockReason: z.string(), decayPct: z.number(), densityWord: z.string(), peril: z.boolean(), relic: z.boolean(), heritage: z.boolean(), hunt: z.boolean(), strongholdSite: z.boolean() })),
   mainline: z.object({
     shards: z.number(), total: z.number(), done: z.boolean(),
     chapters: z.array(z.object({ title: z.string(), text: z.string(), need: z.number(), unlocked: z.boolean() })),
@@ -601,6 +810,134 @@ export const stateResponse = z.object({
       bossName: z.string(), bossIntro: z.string(), bossReady: z.boolean(), bossDefeated: z.boolean(),
     })),
   }),
+  // U-425 遗府探秘：三处遗府的本世探秘状态——呈现概率、高档胜
+  // 势门槛与逐府整形（所在地点/遗府名/前辈名号/传承品阶/珍宝
+  // 名/是否身在此地/本世是否已探/探得结果 heritage 传承 /
+  // treasure 珍宝 / failed 失败，未探为空串）。只读展示：呈现
+  // 与结算在探索动作里由服务端按同一份配置执行。
+  relicSites: z.object({
+    chancePct: z.number(), highMargin: z.number(),
+    sites: z.array(z.object({
+      locationId: z.string(), locationName: z.string(), atLocation: z.boolean(),
+      title: z.string(), predecessor: z.string(),
+      techGrade: z.string(), treasureLabel: z.string(),
+      probed: z.boolean(), result: z.string(),
+    })),
+  }),
+  // U-428 险地传承争夺：只读展示段——呈现概率、解锁态（U-417
+  // 元婴）、本世争夺状态（"" 尚未应战 / contested 已应战待夺 /
+  // won 已夺得 / lost 已被夺走）、两份传承的名号与争夺区逐行
+  // 整形（争夺地点/地点名/争夺者名号/是否身在此地）。呈现与结
+  // 算在探索动作里由服务端按同一份配置执行。
+  heritageContest: z.object({
+    chancePct: z.number(), unlocked: z.boolean(), state: z.string(),
+    techniqueName: z.string(), artifactName: z.string(),
+    zones: z.array(z.object({
+      locationId: z.string(), locationName: z.string(), atLocation: z.boolean(),
+      rivalName: z.string(),
+    })),
+  }),
+  // U-430 猎杀夺宝：只读展示段——呈现概率、已学宝术遗种的再
+  // 现权重、解锁态（U-417 元婴）与遗种池逐种整形（遗种名/出
+  // 没地点名/宝骨名/宝术名与效果/本世是否已学/宝骨持有数）。
+  // 呈现与结算在探索动作里由服务端按同一份配置执行。
+  huntBeasts: z.object({
+    chancePct: z.number(), learnedWeightPct: z.number(), unlocked: z.boolean(),
+    species: z.array(z.object({
+      id: z.string(), name: z.string(),
+      locationIds: z.array(z.string()), locationNames: z.array(z.string()),
+      boneName: z.string(), artName: z.string(), effectText: z.string(),
+      learned: z.boolean(), boneCount: z.number(),
+    })),
+  }),
+  // U-437 借势/虚张声势：只读展示段——呈现概率、三个皮逐皮
+  // 整形（皮 id/皮名/对头名号）与当前宗门声望折成的判定情
+  // 境加成（sectBonus，按既有 sectContrib 现算，与呈现副文
+  // 案、结算修正链同一口径 bluffSectBonusFor；无角色时为
+  // 0）。呈现与结算在探索动作里由服务端按同一份配置执行。
+  bluffEncounters: z.object({
+    chancePct: z.number(),
+    skins: z.array(z.object({
+      id: z.string(), name: z.string(), foeName: z.string(),
+    })),
+    sectBonus: z.number(),
+  }),
+  // U-438 百年妖兽之乱：状态下发段——跨世世界年与本轮周
+  // 期、备战窗口是否开启（窗口外客户端完全不渲染备战
+  // 卡）、已备战次数与当前难度修正（beastPrepModifierFor
+  // 现算，与备战卡/大灾选项副文案/结算修正链同一数值）、
+  // 本轮预警年/大灾年（世界年），以及备战三动作的代价与
+  // 大灾结算数值（全出配置表 beast-tide.json，客户端据此
+  // 标注按钮代价与置灰原因，服务端按同一份配置执行）。
+  beastTide: z.object({
+    worldYear: z.number(), cycle: z.number(),
+    warnYear: z.number(), tideYear: z.number(),
+    inWindow: z.boolean(),
+    prepCount: z.number(), prepMax: z.number(), difficultyModifier: z.number(),
+    prepDonateStones: z.number(),
+    prepDrillMonths: z.number(), prepDrillActionPoints: z.number(),
+    prepFortifyStones: z.number(), prepFortifyMonths: z.number(),
+    foeName: z.string(),
+    successSectGain: z.number(), successStones: z.number(),
+    failSectLoss: z.number(), failStonesLoss: z.number(), failHpLoss: z.number(),
+    evacuateStonesLoss: z.number(),
+  }),
+  // U-440 跨轮回量劫链：摘要下发段——当前周期数、本世环
+  // 序与环名（服务端按跨世链进度现查配置表 calamity-
+  // chain.json 整形）、本世当环结算状态（settledThisLife：
+  // "" = 尚未结算 / joined = 已参与 / watched = 已旁
+  // 观）、已完成周期数。角色页据此整世常驻展示量劫标
+  // 记。只读展示：呈现、结算与推进在服务端按同一份配置
+  // 执行；摘要里不带任何内部编号。
+  calamityChain: z.object({
+    cycle: z.number(), ringIndex: z.number(), ringName: z.string(),
+    settledThisLife: z.string(), cyclesCompleted: z.number(),
+  }),
+  // U-436 开辟据点：只读展示段——呈现概率、据点上限与年度产
+  // 出定额、适用地点逐行整形（地点/地点名/是否身在此地），以
+  // 及本世已开辟据点清单（所在地点名/灵脉名/绿洲名/展示名/
+  // 开辟年份）。呈现、开辟结算与跨年产出在服务端按同一份配
+  // 置执行。
+  strongholds: z.object({
+    chancePct: z.number(), max: z.number(), count: z.number(),
+    stonesPerYear: z.number(), orePerYear: z.number(),
+    sites: z.array(z.object({
+      locationId: z.string(), locationName: z.string(), atLocation: z.boolean(),
+    })),
+    held: z.array(z.object({
+      locationId: z.string(), locationName: z.string(),
+      veinName: z.string(), oasisName: z.string(), name: z.string(),
+      foundedYear: z.number(),
+    })),
+  }),
+  // U-417 境界解锁：解锁表（content/realm-unlocks.json）逐行整
+  // 形——minRealmName 为门槛境界名、unlocked 按角色当前境界现算
+  // （无角色时按炼气推导：仅 minRealm 0 的行解锁；本表无 0 行，
+  // 故创建页全为未解锁展示）；kind=reserved 为预留档（无实际入
+  // 口）。只读展示：受理拦截在服务端按同一份表执行。
+  realmUnlocks: z.object({
+    entries: z.array(z.object({
+      id: z.string(), label: z.string(), desc: z.string(),
+      minRealm: z.number(), minRealmName: z.string(),
+      kind: z.string(), unlocked: z.boolean(),
+    })),
+  }),
+  // U-418 探索纵深：当前地点的连探步数与纵深档整形——steps 为在
+  // 当前地点连续探索的步数（换地点/轮回归零）、tierName 当前档、
+  // 两路难度上浮与回报倍率皆查配置表 explore-depth.json 现算；
+  // nextTierName/nextTierSteps 为下一档名与还差步数（已达最高档
+  // 时 nextTierName 为空串、nextTierSteps 为 0）；tiers 为全档挂
+  // 钩表（展示用）。无角色时 steps 0、浅层。只读展示：记账与结
+  // 算在服务端按同一份配置执行。
+  exploreDepth: z.object({
+    steps: z.number(), tierName: z.string(),
+    combatDcBonus: z.number(), exploreDcBonus: z.number(), rewardMult: z.number(),
+    nextTierName: z.string(), nextTierSteps: z.number(),
+    tiers: z.array(z.object({
+      name: z.string(), minSteps: z.number(),
+      combatDcBonus: z.number(), exploreDcBonus: z.number(), rewardMult: z.number(),
+    })),
+  }),
   // U-414 禁地夺丹：当前角色的夺丹面板整形——majorNext 为下一步
   // 是否大境界突破（决定入口可用与持丹门槛）；applicable 时给出
   // 对应禁地 Boss（目标境界名/禁地名/名号/出场文案/斗法难度）；
@@ -613,6 +950,22 @@ export const stateResponse = z.object({
     bossName: z.string(), bossIntro: z.string(), bossDc: z.number(),
     pillBlockReason: z.string(),
   }),
+  // UI-04/UI-15 突破风险预览：服务端按与突破结算同一条参数链
+  // （state.ts 的 breakthroughPreviewFor）算好的只读整形——成功率
+  // （百分比，一位小数）、生效难度/骰面范围/修正、连败保底进度
+  // （已连败次数/本次减免/封顶/再败一次的减免）与失败后果分级
+  // （lightPct/severePct 为「若失败」条件下的占比：经脉受损 vs
+  // 走火入魔陨落；shieldPct 为护持法宝挡下走火的概率，无护持
+  // 时 0；failHpLoss 为普通失败的气血折损，修为折半为文案口径）。
+  // 前端只渲染、不另算。无角色/已陨落时为缺省（available false）。
+  breakthroughPreview: z.object({
+    available: z.boolean(), majorNext: z.boolean(),
+    diceLo: z.number(), diceHi: z.number(), bonus: z.number(), dc: z.number(),
+    successPct: z.number(),
+    pityFails: z.number(), pityReduction: z.number(), pityCap: z.number(), pityNextReduction: z.number(),
+    lightPct: z.number(), severePct: z.number(), shieldPct: z.number(),
+    failHpLoss: z.number(),
+  }),
   // U-415 渡劫仪式：当前角色的渡劫整形——active 为是否正处渡劫
   // 三段之中；phase 为当前段（arrival 雷劫来临 / battle 渡劫战
   // / settle 劫后结算）；化身按存档里的目标境界现查配置表（名
@@ -623,6 +976,19 @@ export const stateResponse = z.object({
     active: z.boolean(), phase: z.string(), targetRealmName: z.string(),
     avatarName: z.string(), avatarIntro: z.string(), avatarDc: z.number(),
     won: z.boolean(),
+  }),
+  // U-419 仙命三选一待选：active 为渡劫胜后是否正待选仙命；
+  // options 为已抽定的 3 条候选（名称/说明/效果文案/通道/数
+  // 值，服务端按存档候选 id 现查配置表整形，与结算同一份配
+  // 置）；targetRealmName 为刚踏入的境界名。无待选时 active
+  // 为 false、options 为空。只读展示：选定走 chooseImmortal-
+  // Fate 动作。
+  fateSelection: z.object({
+    active: z.boolean(), targetRealmName: z.string(),
+    options: z.array(z.object({
+      id: z.string(), name: z.string(), desc: z.string(), effectText: z.string(),
+      channel: z.string(), value: z.number(),
+    })),
   }),
 });
 type StateResponse = z.infer<typeof stateResponse>;
@@ -652,15 +1018,21 @@ function techLayerShape(tech: TechDef, points: number) {
   };
 }
 
-function toCharacter(c: Character, settings: Settings): CharacterResponse {
+function toCharacter(c: Character, settings: Settings, retroUnlockedFlag: boolean): CharacterResponse {
   const destiny = destinyById(c.destinyId);
   const rankIdx = SECT_RANKS.findIndex((r) => r.id === c.sectRankId);
   const nextRank = rankIdx >= 0 ? SECT_RANKS[rankIdx + 1] : undefined;
   // U-618：法宝门槛展示字段——封存 = 持有法宝但加成未生效（境界未
   // 达门槛）；门槛名按当前境界体系取，越界时回退经典九境名。
   const artifactDef = artifactById(c.artifactId);
+  // U-427：本世形态整形——定义现查配置表（人形/未知 id 时回退
+  // 人形文案），角色页常驻标示用。
+  const formDef = formById(c.formId);
   return {
     ...c,
+    formName: formDef?.name ?? "人形",
+    formDesc: formDef?.desc ?? "",
+    formTiltText: formDef?.tiltText ?? "",
     // U-409：行动点整形（覆盖 ...c 里的原始 actionPoints 数字字
     // 段）——余量钳到 [0, cap] 展示（存档值由结算维护，此处只防
     // 御异常值），年份与耗点表全部现读存档/配置，与服务端扣点
@@ -686,13 +1058,80 @@ function toCharacter(c: Character, settings: Settings): CharacterResponse {
     artifactMinRealm: artifactDef?.minRealm ?? 0,
     artifactMinRealmName: artifactDef ? (realmsFor(settings)[artifactDef.minRealm]?.name ?? CLASSIC_REALMS[artifactDef.minRealm]?.name ?? "") : "",
     artifactMemoryPct: artifactDef?.fx?.memoryPct ?? 0,
+    // U-419：当前仙命整形——存档只存 id + 获得境界序号，名称/
+    // 说明/效果/通道/数值现查配置表（覆盖 ...c 里的原始存档
+    // 形状）；无仙命为 null。
+    immortalFate: (() => {
+      const def = immortalFateDefOf(c);
+      if (!def || !c.immortalFate) return null;
+      return {
+        id: def.id, name: def.name, desc: def.desc, effectText: def.effectText,
+        channel: def.channel, value: def.value,
+        realmName: realmsFor(settings)[c.immortalFate.realmIdx]?.name ?? CLASSIC_REALMS[c.immortalFate.realmIdx]?.name ?? "",
+      };
+    })(),
+    // U-429：奇物体质整形——存档只存 wonderId，名号/体质/
+    // 融入文案现查配置表、加成百分点直读配置（与服务端结算
+    // 同一份数据）；未融入为 null。
+    wonder: (() => {
+      const def = wonderDefOf(c);
+      if (!def) return null;
+      return {
+        id: def.id, name: def.name, constitution: def.constitution, fuseText: def.fuseText,
+        cultivateBonusPct: WONDERS.cultivateBonusPct,
+      };
+    })(),
+    // U-439：本世时代整形——存档只存 eraId，名号/来历/
+    // 效果说明/倍率现查配置表（覆盖 ...c 里的原始 eraId
+    // 字段形状）；平世为 null，角色页不显示时代行。
+    era: (() => {
+      const def = eraDefOf(c);
+      if (!def) return null;
+      return {
+        id: def.id, name: def.name, desc: def.desc, effectText: def.effectText,
+        multiplier: ERA_EVENTS.multiplier,
+      };
+    })(),
+    // U-430：已学宝术整形——存档只存遗种 id，宝术名号/效果/
+    // 宝骨名现查配置表、宝骨数读既有材料通道 ores（覆盖 ...c
+    // 里的原始 id 表）；id 已不在池中时跳过该条（不凭空展示）。
+    huntArts: (c.huntArts ?? []).flatMap((id) => {
+      const def = huntBeastById(id);
+      if (!def) return [];
+      return [{
+        speciesId: def.id, speciesName: def.name,
+        name: def.baoshu.name, desc: def.baoshu.desc, effectText: def.baoshu.effectText,
+        channel: def.baoshu.channel, value: def.baoshu.value,
+        boneName: def.boneName, boneCount: c.ores?.[def.boneId] ?? 0,
+      }];
+    }),
+    // U-433：关系整形——每条关系按 npcId 拼入已揭示的隐藏标
+    // 记（retroMarks 现查；未揭示为空串），关系本体（kind/
+    // bond/note）原样带出、回溯从不改动它们；retro 汇总段
+    // 按配置与既有寿元账目整形（blockReason 与服务端守卫
+    // 同一函数，所见即所拦）。
+    relations: c.relations.map((r) => ({ ...r, retroMark: c.retroMarks?.[r.npcId] ?? "" })),
+    retro: {
+      unlocked: retroGateOpen(retroUnlockedFlag, c),
+      unlockAgeYears: RETROCOGNITION.unlockAgeYears,
+      chances: Math.max(0, Math.floor(c.retroChances ?? 0)),
+      maxChances: RETROCOGNITION.maxChances,
+      costYears: RETROCOGNITION.costYears,
+      costMonths: RETROCOGNITION.costMonths,
+      monthsLeft: lifespanMonthsLeft(c),
+      blockReason: retroLifespanBlockReason(c),
+    },
     // U-381：路线节点整形——敌手 id 换成可展示的名字/境界/难度。
     route: c.route ? {
       layer: c.route.layer, totalLayers: c.route.totalLayers,
       nodes: c.route.nodes.map((n) => {
         const e = n.enemyId ? ENEMIES.find((x) => x.id === n.enemyId) : undefined;
+        // U-418：战斗/精英节点的展示难度含当前纵深档上浮（与
+        // chooseRouteNode 结算时传给 resolveFight 的口径一致——
+        // 纵深在路线进行中恒定，所见即所结算）。
+        const depthDc = e && (n.type === "combat" || n.type === "elite") ? exploreDepthTierFor(exploreDepthStepsOf(c)).combatDcBonus : 0;
         return e
-          ? { type: n.type, enemyId: e.id, enemyName: e.name, enemyTierName: realmsFor(settings)[e.tier]?.name ?? "", enemyDc: combatDc(e) }
+          ? { type: n.type, enemyId: e.id, enemyName: e.name, enemyTierName: realmsFor(settings)[e.tier]?.name ?? "", enemyDc: combatDc(e) + depthDc }
           : { type: n.type };
       }),
     } : null,
@@ -781,14 +1220,65 @@ export function toResponse(state: GameState): StateResponse {
   return {
     settings: state.settings,
     rulesLocked: state.rulesLocked,
-    character: c ? toCharacter(c, state.settings) : null,
+    character: c ? toCharacter(c, state.settings, state.retroUnlocked) : null,
     lives: state.lives,
     log: state.log.slice(0, 40),
     fragments: state.fragments,
-    buried: state.buried.map((b) => ({ treasureName: b.treasureName, locationId: b.locationId, locationName: b.locationName, buriedLife: b.buriedLife, found: false })),
+    // U-426：跨世因果清单照实下发（条目皆为玩家可见信息，无保
+    // 密项，与 U-422 遗藏埋点的防泄口径不相干）。
+    karmaLedger: (state.karmaLedger ?? []).map((k) => ({ id: k.id, lifeNo: k.lifeNo, subject: k.subject, reason: k.reason, kind: k.kind, locationName: k.locationName })),
+    // U-431：跨世见证集照实下发（条目皆为玩家可见信息——见证
+    // 是玩家亲历的世界背景，无保密项）。
+    witnessedLegends: (state.witnessedLegends ?? []).map((w) => ({ id: w.id, legendId: w.legendId, name: w.name, choiceLabel: w.choiceLabel, witnessLife: w.witnessLife, echoText: w.echoText })),
+    // U-432：借尸转生凭据照实下发（无凭据为 null）。
+    corpseCredential: state.corpseCredential ? { ...state.corpseCredential } : null,
+    // U-434：轮回心态汇总——全部现算（state.ts mindsetSummary），不读存档字段。
+    mindset: mindsetSummary(state),
+    // U-422：随机埋点（veiled）遗藏的埋点不下发——地点 id 与名
+    // 都置空，只给按当前线索档位拼装的模糊线索（cacheClueText，
+    // 含锁定地点的境界未至明示）；既有遗藏照旧下发地点。
+    buried: state.buried.map((b) => b.veiled
+      ? { treasureName: b.treasureName, locationId: "", locationName: "", buriedLife: b.buriedLife, found: false, veiled: true, clue: cacheClueText(state, b) }
+      : { treasureName: b.treasureName, locationId: b.locationId, locationName: b.locationName, buriedLife: b.buriedLife, found: false, veiled: false, clue: "" }),
+    // U-423：亲手埋宝整形——存档本体 + 三个派生呈现量（here /
+    // sameLife / 守宝傀儡名与难度，均按当前角色现算；无角色或
+    // 无未取回埋宝时为 null）。
+    selfBuried: (() => {
+      const sb = state.selfBuried;
+      if (!sb || !c) return null;
+      const g = selfBuriedGuardianInfo(state);
+      return {
+        itemKind: sb.itemKind, itemName: sb.itemName, locationId: sb.locationId, locationName: sb.locationName, buriedLife: sb.buriedLife,
+        here: sb.locationId === c.locationId, sameLife: sb.buriedLife === c.lifeNo,
+        guardianName: g?.name ?? "", guardianDc: g?.dc ?? 0,
+      };
+    })(),
+    // U-424：道蕴珠整形——存档本体 + 两个派生呈现量（here /
+    // sameLife，按当前角色现算；无角色或无未寻回道蕴珠时为
+    // null）。daoyunConfig 为配置表原样 + 按当前修为现算的封
+    // 印上限（与 sealDaoyun 的服务端校验同一函数）。
+    daoyunBead: (() => {
+      const bead = state.daoyunBead;
+      if (!bead || !c) return null;
+      return {
+        amount: bead.amount, locationId: bead.locationId, locationName: bead.locationName, sealedLife: bead.sealedLife,
+        here: bead.locationId === c.locationId, sameLife: bead.sealedLife === c.lifeNo,
+      };
+    })(),
+    daoyunConfig: {
+      beadName: DAOYUN_BEAD.beadName, capPct: DAOYUN_BEAD.capPct,
+      sealCap: c ? daoyunSealCapFor(c.cultivation) : 0,
+      sealActionPoints: DAOYUN_BEAD.sealActionPoints, sealMonths: DAOYUN_BEAD.sealMonths,
+      retrieveActionPoints: DAOYUN_BEAD.retrieveActionPoints, retrieveMonths: DAOYUN_BEAD.retrieveMonths,
+    },
     reincarnation: state.reincarnation ? {
       grade: state.reincarnation.grade,
       legacyEarned: state.reincarnation.legacyEarned,
+      legacyRealmPoints: state.reincarnation.legacyRealmPoints ?? 0,
+      legacyStagePoints: state.reincarnation.legacyStagePoints ?? 0,
+      legacyGradePoints: state.reincarnation.legacyGradePoints ?? 0,
+      legacyArtifactBonus: state.reincarnation.legacyArtifactBonus ?? 0,
+      legacyArtifactName: state.reincarnation.legacyArtifactName ?? "",
       pointsEarned: state.reincarnation.pointsEarned,
       shardPointsEarned: state.reincarnation.shardPointsEarned ?? 0,
       shardsThisLife: state.reincarnation.shardsThisLife ?? 0,
@@ -830,10 +1320,15 @@ export function toResponse(state: GameState): StateResponse {
       memoryKept: state.reincarnation.memoryKept,
       memoryNote: state.reincarnation.memoryNote,
       artifactShattered: state.reincarnation.artifactShattered,
+      // U-432：借尸选项快照与选定状态照实下发（旧结算经存档
+      // 注册表补 null/false，无凭据时面板整段不显示）。
+      corpseOption: state.reincarnation.corpseOption ? { ...state.reincarnation.corpseOption } : null,
+      corpseChosen: state.reincarnation.corpseChosen ?? false,
     } : null,
     birthDraw: state.birthDraw,
     reincarnationPoints: state.reincarnationPoints,
     birthBoost: state.birthBoost,
+    lifeAlloc: state.lifeAlloc ?? { might: 0, sense: 0, fortune: 0, body: 0 },
     birthBoons: state.birthBoons ?? [],
     pointsConfig: REINCARNATION_POINTS,
     pools: {
@@ -856,6 +1351,28 @@ export function toResponse(state: GameState): StateResponse {
         decayPct: Math.round(decayMult(counts[l.group] ?? 0) * 100),
         // U-399：事件密度定性词（由配置表 density 分档派生，地图卡小字展示）。
         densityWord: exploreDensityWord(l.id),
+        // U-420：高危标记（配置表 peril-zones.json 名单），地图卡
+        // 据此明示「高危·有致命际遇」——风险在踏入之前就可见。
+        peril: !!perilZoneAt(l.id),
+        // U-425：遗府标记（配置表 relic-sites.json 名单），地图
+        // 卡据此明示此处有前辈遗府（探没探过、探得如何看
+        // relicSites 整形）。
+        relic: !!relicSiteAt(l.id),
+        // U-428：传承争夺标记（配置表 heritage-contest.json
+        // 名单，与 U-420 高危五区对齐），地图卡据此明示此处
+        // 有传承争夺（解锁与本世状态看 heritageContest 整
+        // 形）。
+        heritage: !!heritageZoneAt(l.id),
+        // U-430：猎杀出没标记（配置表 hunt-beasts.json 的出
+        // 没倾向名单），地图卡据此明示此处有太古遗种出没
+        // （解锁与本世所学看 huntBeasts 整形；未解锁时地图
+        // 卡整行不渲染，遵 U-613）。
+        hunt: huntSpeciesAt(l.id).length > 0,
+        // U-436：据点开辟地标记（配置表 strongholds.json 名
+        // 单：沉沙古城/北境雪原/万兽山脉），地图卡据此明示此
+        // 处可开辟据点（已开辟的据点与产出看 strongholds 整
+        // 形）。
+        strongholdSite: !!strongholdSiteAt(l.id),
       };
     }),
     mainline: {
@@ -1299,6 +1816,165 @@ export function toResponse(state: GameState): StateResponse {
         };
       }),
     },
+    // U-425 遗府整形：配置表三府逐府下发，探秘状态取角色本世
+    // 记录（无角色时全为未探）；珍宝名由配置现算，与服务端发
+    // 放同一份配置。
+    relicSites: {
+      chancePct: RELIC_SITES.chancePct,
+      highMargin: RELIC_SITES.highMargin,
+      sites: RELIC_SITES.sites.map((s) => {
+        const st = c?.relicSites?.[s.locationId];
+        return {
+          locationId: s.locationId,
+          locationName: locById(s.locationId)?.name ?? s.locationId,
+          atLocation: !!c && c.locationId === s.locationId,
+          title: s.title, predecessor: s.predecessor,
+          techGrade: s.techGrade, treasureLabel: relicTreasureLabel(s),
+          probed: !!st?.probed, result: st?.result ?? "",
+        };
+      }),
+    },
+    // U-428 险地传承争夺整形：配置表逐区下发（争夺者名号随区
+    // 固定），解锁态按 U-417 表现算（realmEntryUnlocked 与服务
+    // 端拦截同一口径），本世状态读角色 heritageState（无角色
+    // 时按尚未应战下发）；两份传承名号由配置现查，与服务端发
+    // 放同一份配置。
+    heritageContest: {
+      chancePct: HERITAGE_CONTEST.chancePct,
+      unlocked: realmEntryUnlocked(c?.realmIdx ?? 0, "peril_heritage"),
+      state: c?.heritageState ?? "",
+      techniqueName: techById(HERITAGE_CONTEST.techniqueId)?.name ?? "",
+      artifactName: artifactById(HERITAGE_CONTEST.artifactId)?.name ?? "",
+      zones: HERITAGE_CONTEST.zones.map((zn) => ({
+        locationId: zn.locationId,
+        locationName: locById(zn.locationId)?.name ?? zn.locationId,
+        atLocation: !!c && c.locationId === zn.locationId,
+        rivalName: zn.rivalName,
+      })),
+    },
+    // U-430 猎杀夺宝整形：遗种池逐种下发（出没地点名随配置现
+    // 查），解锁态按 U-417 表现算（realmEntryUnlocked 与服务
+    // 端拦截同一口径），本世所学读角色 huntArts、宝骨数读既
+    // 有材料通道 ores（无角色时按未学/零骨下发）；宝术名号与
+    // 效果由配置现查，与服务端结算同一份配置。
+    huntBeasts: {
+      chancePct: HUNT_BEASTS.chancePct,
+      learnedWeightPct: HUNT_BEASTS.learnedWeightPct,
+      unlocked: realmEntryUnlocked(c?.realmIdx ?? 0, "hunt_treasure"),
+      species: HUNT_BEASTS.species.map((s) => ({
+        id: s.id, name: s.name,
+        locationIds: s.locationIds,
+        locationNames: s.locationIds.map((id) => locById(id)?.name ?? id),
+        boneName: s.boneName, artName: s.baoshu.name, effectText: s.baoshu.effectText,
+        learned: !!c && (c.huntArts ?? []).includes(s.id),
+        boneCount: c?.ores?.[s.boneId] ?? 0,
+      })),
+    },
+    // U-437 借势/虚张声势整形：配置表逐皮下发（皮名与对头名
+    // 号随配置固定），sectBonus 按角色当前宗门声望（既有
+    // sectContrib 字段）现算——与借势选项副文案、结算判定
+    // 修正链同一数值（bluffSectBonusFor）；无角色时为 0。
+    bluffEncounters: {
+      chancePct: BLUFF_ENCOUNTERS.chancePct,
+      skins: BLUFF_ENCOUNTERS.skins.map((s) => ({
+        id: s.id, name: s.name, foeName: s.foeName,
+      })),
+      sectBonus: c ? bluffSectBonusFor(c.sectContrib) : 0,
+    },
+    // U-438 百年妖兽之乱整形：世界年/周期/年表按跨世世界
+    // 历现算（worldYearOf），窗口与修正读跨世推演状态
+    //（beastPrepWindowOpen / beastPrepModifierFor），代价
+    // 与结算数值直读配置——与备战动作、大灾呈现/结算同
+    // 一份数据，玩家所见即结算所用。待处置周期 = 已处置
+    // 周期 + 1，预警年/大灾年按该周期换算（大灾已处置后
+    // 指向下一周期）。
+    beastTide: (() => {
+      const bt = state.beastTide;
+      const wy = worldYearOf(state);
+      const pendingCycle = (bt?.handledCycle ?? 0) + 1;
+      return {
+        worldYear: wy, cycle: pendingCycle,
+        warnYear: beastWarnYearOf(pendingCycle), tideYear: beastTideYearOf(pendingCycle),
+        inWindow: beastPrepWindowOpen(state),
+        prepCount: bt?.prepCount ?? 0, prepMax: BEAST_TIDE.prepMax,
+        difficultyModifier: beastPrepModifierFor(bt?.prepCount ?? 0),
+        prepDonateStones: BEAST_TIDE.prepDonateStones,
+        prepDrillMonths: BEAST_TIDE.prepDrillMonths,
+        prepDrillActionPoints: ACTION_POINTS.costs[BEAST_TIDE.prepDrillActionPointKey as keyof typeof ACTION_POINTS.costs] ?? 0,
+        prepFortifyStones: BEAST_TIDE.prepFortifyStones, prepFortifyMonths: BEAST_TIDE.prepFortifyMonths,
+        foeName: BEAST_TIDE.foeName,
+        successSectGain: BEAST_TIDE.successSectGain, successStones: BEAST_TIDE.successStones,
+        failSectLoss: BEAST_TIDE.failSectLoss, failStonesLoss: BEAST_TIDE.failStonesLoss, failHpLoss: BEAST_TIDE.failHpLoss,
+        evacuateStonesLoss: BEAST_TIDE.evacuateStonesLoss,
+      };
+    })(),
+    // U-440 量劫链摘要整形：链状态经 calamityChainOf 归一
+    // 读取（与服务端呈现/结算/推进同一口径），环名按环序
+    // 现查配置表；无角色（尚未降生）时同样下发当前链进度
+    //（新档为第 1 周期第 1 环）。
+    calamityChain: (() => {
+      const chain = calamityChainOf(state);
+      return {
+        cycle: chain.cycle, ringIndex: chain.ringIndex,
+        ringName: calamityRingAt(chain.ringIndex).name,
+        settledThisLife: chain.settled, cyclesCompleted: chain.cyclesCompleted,
+      };
+    })(),
+    // U-436 开辟据点整形：配置表适用地点逐地地下发，本世已开
+    // 辟据点读角色 strongholds（无角色/未开辟时为空表）；产出
+    // 定额直读配置，与服务端跨年结算同一份数据。
+    strongholds: {
+      chancePct: STRONGHOLDS.chancePct,
+      max: STRONGHOLDS.maxStrongholds,
+      count: c?.strongholds?.length ?? 0,
+      stonesPerYear: STRONGHOLDS.stonesPerYear,
+      orePerYear: STRONGHOLDS.orePerYear,
+      sites: STRONGHOLDS.sites.map((s) => ({
+        locationId: s.locationId,
+        locationName: locById(s.locationId)?.name ?? s.locationId,
+        atLocation: !!c && c.locationId === s.locationId,
+      })),
+      held: (c?.strongholds ?? []).map((s) => ({
+        locationId: s.locationId,
+        locationName: s.locationName,
+        veinName: s.veinName, oasisName: s.oasisName,
+        name: `${s.veinName} · ${s.oasisName}`,
+        foundedYear: s.foundedYear,
+      })),
+    },
+    // U-417 境界解锁整形：解锁状态按当前境界现算（realmEntry-
+    // Unlocked 与服务端拦截同一口径），不读存档字段；无角色时
+    // 按境界序号 0 推导。
+    realmUnlocks: {
+      entries: REALM_UNLOCKS.entries.map((e) => ({
+        id: e.id, label: e.label, desc: e.desc,
+        minRealm: e.minRealm,
+        minRealmName: realmsFor(state.settings)[e.minRealm]?.name ?? CLASSIC_REALMS[e.minRealm]?.name ?? "",
+        kind: e.kind,
+        unlocked: realmEntryUnlocked(c?.realmIdx ?? 0, e.id),
+      })),
+    },
+    // U-418 探索纵深整形：步数取角色在当前地点的连探计数（计数
+    // 地点与当前地点不一致时按 0，见 exploreDepthStepsOf），档位
+    // 与下一档皆由配置表派生，不读冗余存档字段。
+    exploreDepth: (() => {
+      const steps = c ? exploreDepthStepsOf(c) : 0;
+      const tier = exploreDepthTierFor(steps);
+      const next = exploreDepthNextTier(steps);
+      return {
+        steps,
+        tierName: tier.name,
+        combatDcBonus: tier.combatDcBonus,
+        exploreDcBonus: tier.exploreDcBonus,
+        rewardMult: tier.rewardMult,
+        nextTierName: next?.name ?? "",
+        nextTierSteps: next ? next.minSteps - steps : 0,
+        tiers: EXPLORE_DEPTH.tiers.map((t) => ({
+          name: t.name, minSteps: t.minSteps,
+          combatDcBonus: t.combatDcBonus, exploreDcBonus: t.exploreDcBonus, rewardMult: t.rewardMult,
+        })),
+      };
+    })(),
     // U-414 禁地夺丹整形：Boss 按角色当前境界现查配置表（目标境
     // 界 = 当前境界 +1），难度走 combatDc 与服务端结算同一口径；
     // 门槛文案与服务端 breakthroughPillBlockReason 同一函数。
@@ -1318,6 +1994,13 @@ export function toResponse(state: GameState): StateResponse {
         pillBlockReason: breakthroughPillBlockReason(state) ?? "",
       };
     })(),
+    // UI-04/UI-15 突破风险预览整形：与突破结算同一参数链现算
+    // （state.ts 的 breakthroughPreviewFor，只读不掷骰）。
+    breakthroughPreview: (() => {
+      const empty = { available: false, majorNext: false, diceLo: 0, diceHi: 0, bonus: 0, dc: 0, successPct: 0, pityFails: 0, pityReduction: 0, pityCap: 0, pityNextReduction: 0, lightPct: 0, severePct: 0, shieldPct: 0, failHpLoss: 0 };
+      if (!c || c.dead) return empty;
+      return { available: true, ...breakthroughPreviewFor(state, c) };
+    })(),
     // U-415 渡劫仪式整形：化身按存档目标境界现查配置表，难度走
     // combatDc 与服务端渡劫战结算同一口径。
     tribulation: (() => {
@@ -1333,6 +2016,21 @@ export function toResponse(state: GameState): StateResponse {
         avatarIntro: def?.intro ?? "",
         avatarDc: def ? combatDc(tribulationEnemy(def)) : 0,
         won: trib.won,
+      };
+    })(),
+    // U-419 仙命三选一待选整形：候选按存档里的候选 id 现查配置
+    // 表（顺序即抽定时顺序）；无待选时为缺省。
+    fateSelection: (() => {
+      const empty = { active: false, targetRealmName: "", options: [] as { id: string; name: string; desc: string; effectText: string; channel: string; value: number }[] };
+      if (!c || c.dead || !c.pendingImmortalFate) return empty;
+      const pending = c.pendingImmortalFate;
+      return {
+        active: true,
+        targetRealmName: realmsFor(state.settings)[pending.targetRealmIdx]?.name ?? "",
+        options: pending.options
+          .map((id) => immortalFateById(id))
+          .filter((f): f is NonNullable<typeof f> => !!f)
+          .map((f) => ({ id: f.id, name: f.name, desc: f.desc, effectText: f.effectText, channel: f.channel, value: f.value })),
       };
     })(),
   };

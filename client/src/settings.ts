@@ -34,6 +34,16 @@ export interface GameSettings {
   // 散功重开三级确认：默认开启（一级点按钮 → 二级确认框 → 三级弹窗输
   // 「不后悔」再确认）；关闭后只剩一次普通确认。
   resetTripleConfirm: boolean;
+  // 美术接入二期：音效层三项（只存本机、不进存档）。sfxEnabled 总
+  // 开关（默认开）、sfxVolume 音量 0–100（默认 50）、ambientEnabled
+  // 按地点环境音（默认关）。老设置靠 mergeSettings 的默认值展开补齐。
+  sfxEnabled: boolean;
+  sfxVolume: number;
+  ambientEnabled: boolean;
+  // 美术接入五期：背景音乐两项（只存本机、不进存档，与音效分开）。
+  // musicEnabled 总开关（默认开）、musicVolume 音量 0–100（默认 40）。
+  musicEnabled: boolean;
+  musicVolume: number;
 }
 export interface AppSettings { version: 1; ai: AiSettings; game: GameSettings }
 
@@ -47,7 +57,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     thinking: "medium", contextRounds: 10, sendSummary: true, summaryDetail: "standard",
     temperature: 0.7, maxTokens: 1024, stream: true, systemPrompt: DEFAULT_SYSTEM_PROMPT,
   },
-  game: { theme: "system", fontScale: "standard", animations: true, autoScrollTop: true, resetTripleConfirm: true },
+  game: { theme: "system", fontScale: "standard", animations: true, autoScrollTop: true, resetTripleConfirm: true, sfxEnabled: true, sfxVolume: 50, ambientEnabled: false, musicEnabled: true, musicVolume: 40 },
 };
 
 const STORAGE_KEY = "lunhui.settings.v1";

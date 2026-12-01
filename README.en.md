@@ -6,7 +6,7 @@ A single-player reincarnation-cultivation text game. You start as a mortal with 
 
 Ink-wash rice-paper UI · pure TypeScript logic core · all content in JSON config tables
 
-**Current version: v1.2.0** (2026-11-21) · development plan progress 69/627 — see the [Changelog](CHANGELOG.md)
+**Current version: v1.3.0** (2026-12-01) · development plan progress 94/627 — see the [Changelog](CHANGELOG.md)
 
 ## Highlights
 
@@ -23,6 +23,8 @@ Ink-wash rice-paper UI · pure TypeScript logic core · all content in JSON conf
 - **28 natal treasures**: tiered realm thresholds by functional strength; sealed below threshold, auto-unsealed on reaching it; forgeable, droppable, granted by sect promotions
 - **Management & social**: commission board, timed posts, daily commissions, sign-in codex, sealed-egg collection, past-life buried treasures and a karma to-do list, 12 NPCs with five relationship types
 - **Main storyline "The Past-Life Mystery"**: collect 9 memory shards to piece together who you were
+- **World events**: a cross-life world calendar — a beast tide every 100 years (warning at year 97, three preparations, three ways to meet it); an "era" rolled at each birth (Spirit Tide / Ruins Awakening — richer rewards, sharper risks); a four-ring Calamity Chain advancing across lives (Dragon–Han Calamity → Sorcerer–Demon War → Investiture of the Gods → Journey to the West) that you may join or merely witness; plus bluff encounters on the road and innate spirit treasures whose viewing grants insight
+- **Art & audio**: ink-tone Game-icons glyphs, ink-wash portraits (12 NPCs, 10 duel opponents, three age tiers for the hero), bespoke illustrations for special events, 28 mapped sound effects with location-based ambience, and 5 Chinese-style BGM tracks crossfading by scene (menu / exploration / cultivation / combat / settlement)
 - **Optional AI companion setup**: 18 cloud providers plus local models (Ollama / LM Studio); API keys never leave your machine
 
 ## Quick start
@@ -65,4 +67,4 @@ Layout: `client/` is the React front end; `server/` holds the backend actions an
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). The in-game ink-wash artwork is original AI-generated material from this project and is published with this repository.
+MIT — see [LICENSE](./LICENSE). The in-game ink-wash artwork is original AI-generated material from this project and is published with this repository. Icons, sound effects and background music include third-party licensed assets (Game-icons, Kenney, FilmCow, OpenGameArt, Shane Ivers, Kevin MacLeod, Otomusu) — see [Sources & Inspiration](docs/sources.en.md) for per-item credits and licenses.

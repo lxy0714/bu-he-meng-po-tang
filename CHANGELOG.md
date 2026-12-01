@@ -4,6 +4,50 @@
 >
 > This file records the real development milestones of *No Mengpo Soup*. v1.0.0 is the initial open-source release, collecting everything built before it in a hosted environment. All dates are actual completion dates; no fictional versions.
 
+## v1.3.0 — 世界大事件与视听接入 · World Events, Art & Audio（2026-12-01）
+
+### 2026-12-01 — 量劫链与视听接入收官 · The Calamity Chain & the Art/Audio Finale
+
+- 量劫链（U-440）：跨轮回的世界大事件链——龙汉初劫 → 巫妖量劫 → 封神之战 → 西游量劫四环固定顺序，每世降生推进一环、四世走满一周期再循环，进度跨世累计、轮回不清零。探索时小概率撞上当环事件，二选「参与 / 旁观」：参与掷探索判定，成得传承点与修为、败只折气血不致死；旁观无风险、修为减半。一周期走满额外发传承点；整世未亲历的环在轮回结算时补记「未亲历」照样推进。老存档按已有世数自动定位当前环，不追溯补发。
+  The Calamity Chain (U-440): a cross-reincarnation chain of world events in a fixed four-ring order — Dragon–Han Calamity → Sorcerer–Demon War → Investiture of the Gods → Journey to the West — advancing one ring per life and looping every four lives, its progress kept across reincarnations. Exploring may surface the current ring's event: join it (an exploration check — success pays heritage points and cultivation, failure only costs health, never death) or watch from afar (risk-free, half the cultivation, no heritage points). Completing a full cycle pays a bonus; a ring never witnessed is logged as "unwitnessed" at settlement and still advances. Legacy saves are placed on the ring their life count implies, with no retroactive rewards.
+- 视听接入五期（图标 / 音效 / 立绘 / 背景 / 音乐）：① 图标——接入 Game-icons 线条图标 45 个（分页签、属性与资源、15 张地点卡类型标记、物品大类、常用动作），统一墨色单色（传承点朱砂点缀），并清除玩家可见文案里残留的彩色 emoji、理顺印章字与图标的重叠。② 音效——新增 Web Audio 音效层与 28 个对位音效（点击、掷骰、突破成败、走火入魔、斗法、交易、拾取、降生、轮回结算等）与 5 种按地点切换的环境音；设置页新增音效开关 / 音量、环境音开关。③ 立绘——AI 水墨风立绘 23 张：12 位 NPC、10 名敌手（天骄与 NPC 为同一人、共用一图）、主角少年 / 老者两档新图（青年档沿用原图），角色页按年龄自动切换，社交卡与斗法卡展示对应人物。④ 背景——15 张特殊事件专属配图（遗府探秘、传承争夺、观摩灵宝、量劫临世、妖兽之乱等）接入事件弹窗；15 个地点场景图经逐张核对确认早已各有一张专属水墨图，本次未更换。⑤ 音乐——新增音乐播放层与 5 首国风 BGM（主菜单 / 探索 / 修炼 / 斗法（渡劫战）/ 轮回结算各一首），场景切换淡入淡出、无缝循环，设置页新增音乐开关 / 音量（与音效分开）。素材来源与授权见[来源与灵感](docs/sources.md)。
+  Art & audio integration in five parts (icons / sound / portraits / backgrounds / music): (1) Icons — 45 Game-icons glyphs wired into the UI (page tabs, attributes and resources, type badges on all 15 location cards, item categories, common actions), all in single ink tone with a single cinnabar accent, plus a sweep removing leftover color emoji from player-visible text and de-duplicating seal characters against icons. (2) Sound — a new Web Audio layer with 28 mapped effects (clicks, dice, breakthrough success/failure, qi deviation, duels, trading, pickups, birth, settlement, …) and 5 location-based ambient loops; settings gain effect toggle/volume and an ambience toggle. (3) Portraits — 23 new AI ink-wash portraits: all 12 NPCs, all 10 duel opponents (the Heaven's Pride shares one portrait with his NPC self), and new young/elder hero portraits (the young-adult one is the original), switched automatically by age on the character page and shown on social and duel cards. (4) Backgrounds — 15 bespoke illustrations for special events (relic sites, heritage contests, spirit-treasure viewings, the calamity, the beast tide, …) in the event dialog; the 15 location scenes were audited one by one and already had a dedicated ink-wash image each, so none were replaced. (5) Music — a new music layer with 5 Chinese-style BGM tracks (main menu / exploration / cultivation / combat (the tribulation duel) / reincarnation settlement), crossfading on scene changes and looping seamlessly; settings gain a separate music toggle and volume. See [Sources & Inspiration](docs/sources.en.md) for asset credits and licenses.
+
+### 2026-11-30 — 观摩灵宝 · Viewing the Spirit Treasures
+
+- 观摩灵宝触发顿悟（U-442）：探索时小概率遇见先天灵宝（诛仙剑阵、太极图、盘古幡、混沌钟），可凝神观摩——掷探索判定（难度按灵宝档位与自身境界的相对差距定线，并钳制保证绝不出现数学必败），成功则随机一门已学功法 +1 层（全部精通则折作修为），失败无奖无惩、只记一笔观摩经历；每件灵宝每世只现一次，轮回重置；观摩只得顿悟，不获得灵宝本体。
+  Spirit-treasure viewings (U-442): while exploring you may come upon an innate spirit treasure (the Immortal-Slaying Sword Array, the Taiji Diagram, the Pangu Banner, the Chaos Bell). Viewing it rolls an exploration check — difficulty set by the gap between the treasure's tier and your realm, clamped so a win is always mathematically possible. Success advances one learned technique by a layer (or pays cultivation if all are mastered); failure costs nothing and merely records the viewing. Each treasure appears once per life and resets on reincarnation; viewing grants insight, never the treasure itself.
+
+### 2026-11-29 — 时代事件 · Era Events
+
+- 灵气潮汐 / 遗迹开启（U-439）：每一世降生时掷定本世时代，约三成机会赶上时代事件（第一世也算）——「灵气潮汐」世修炼收益与突破环境俱佳，但走火入魔更凶；「遗迹开启」世际遇奖励与地点掉落更丰，但际遇更险、敌手更强。危险侧一律按档位步进重标、并有难度钳制兜底，绝不出现必败；降生即明示、角色页常驻时代标记、编年史留痕，轮回即清；老存档进行中的一世不追溯。
+  Era events (U-439): at each life's birth an era is rolled — roughly a 30% chance (first life included) of an era event. A Spirit Tide life cultivates faster and breaks through more easily, but qi deviation turns deadlier; a Ruins Awakening life pays richer encounter rewards and location drops, against harder encounters and stronger foes. All danger scaling moves in tier steps with a difficulty clamp, so nothing becomes mathematically unwinnable. The era is announced at birth, badged on the character page for the whole life, recorded in the chronicle, and cleared on reincarnation; a life already in progress in a legacy save is not retroactively assigned one.
+
+### 2026-11-27 — 借势与百年妖潮 · Bluffing & the Centennial Beast Tide
+
+- 借势 / 虚张声势事件（U-437）：探索时小概率遇上拦路者（山匪、别派弟子、妖修，三种情境），可把家长辈包装成「隐世老祖」借势唬人——掷探索判定，宗门声望按比例折成判定加成；成功无伤而退、声望 +2，失败声望 −3 并当场转入一场不致死的战斗；也可以硬扛开打，或转身退走（零代价）。无门槛、无次数上限。
+  Bluff encounters (U-437): while exploring you may be stopped (bandits, a rival sect's disciple, a demon cultivator — three scenarios) and try talking your way out by dressing an elder up as a "hidden patriarch" — an exploration check with a bonus converted from your sect reputation. Success walks away unharmed with reputation +2; failure costs 3 reputation and drops straight into a non-lethal fight. You can also fight head-on, or simply walk away at no cost. No gates, no per-life cap.
+- 百年妖兽之乱（U-438）：新增跨世累计的「世界历」——每满 100 年爆发一次妖兽之乱；第 97 年起预警并开备战窗口（捐灵石、宗门加练、加固城防，每次备战降低大灾难度，至多三次）；大灾当世三选：迎击（斗法）、固守（探索判定）、疏散（破财保平安）。成功得声望与灵石，失败折声望、灵石与气血但绝不致死。轮回交替期错过的大灾会在下一世补发呈现，备战窗口随之关闭（2026-11-27 跨世补发修正）。
+  The centennial beast tide (U-438): a new cross-life world calendar — every 100 world-years a beast tide erupts. From year 97 a warning opens a preparation window (donate spirit stones, drill with the sect, fortify the walls; each preparation lowers the disaster's difficulty, up to three). When the tide lands, choose: meet it in a duel, hold the line on an exploration check, or evacuate at a price. Victory pays reputation and stones; defeat costs reputation, stones and health but can never kill. A tide missed during a reincarnation gap is re-presented in the next life, and the preparation window closes once the tide is queued (cross-life re-issue fix, 2026-11-27).
+
+### 2026-11-24 ~ 26 — 通玩修复 · Playtest Fixes
+
+- 渡劫战难度钳制（UI-22）：修复高境界渡劫战实战难度可超过斗法骰面上限、掷满也赢不了的问题——渡劫链在重标定后、掷骰前把生效难度钳到骰面上限 −1，钳制过程记入判定明细；普通斗法与夺丹链不受影响。
+  Tribulation-duel difficulty clamp (UI-22): fixed high-realm tribulation duels whose effective difficulty could exceed the combat die's maximum, making them unwinnable on any roll — the tribulation chain now clamps effective difficulty to one below the die maximum after rescaling and before the roll, recorded in the check detail; ordinary duels and the pill-duel chain are unaffected.
+- 突破风险提示（UI-04 / UI-15）：突破按钮下方新增风险预览面板（小境界与大境界共用）——明示成功率、骰面范围、修正与生效难度，失败后果分级标示（经脉受损 / 走火入魔陨落各占多少，护持法宝的挡劫概率一并折算），并显示连败保底进度。预览数值与实际结算共用同一套参数，只展示、不改任何规则数值。
+  Breakthrough risk preview (UI-04 / UI-15): a risk panel under the breakthrough button (shared by minor and major breakthroughs) now shows the success rate, die range, modifiers and effective difficulty up front, grades the failure outcomes (meridian damage vs. fatal qi deviation, with any guardian treasure's block chance folded in), and tracks the failure-pity progress. The preview shares the settlement's exact parameter pipeline — display only, no rule or number changed.
+- 文案清理（UI-02）：全量清除了玩家可见文案里泄漏的内部开发编号（15 处），句意不变。
+  Text cleanup (UI-02): internal development codes that had leaked into player-visible text were removed throughout (15 spots), wording otherwise unchanged.
+
+### 2026-11-23 — 结算与夺丹修复 · Settlement & Pill-Duel Fixes
+
+- 轮回点在世分配生效（#60）：修复轮回点在角色存活期间分配「返回成功却毫无效果」的静默失效——在世分配现即时生效（扣余额、加四维、写日志），超上限与余额不足都会明示拒绝；退点只退本世中途分配的部分。
+  Mid-life point allocation fixed (#60): allocating reincarnation points while the character is alive used to report success yet silently do nothing — it now takes effect immediately (balance deducted, attribute raised, logged), with over-cap and insufficient-balance attempts explicitly refused; refunds only return points allocated mid-life.
+- 禁地夺丹难度钳制（#59）：修复夺丹 Boss 实战难度超过骰面上限、数学上不可能取胜的问题——夺丹链加与渡劫链同口径的钳制（不超过骰面上限 −1、且不高于同档渡劫化身难度）。
+  Forbidden-ground pill-duel clamp (#59): the pill-guardian boss's effective difficulty could exceed the die maximum, making the duel mathematically unwinnable — the chain now clamps like the tribulation chain (at most die maximum −1, and no harder than the same tier's tribulation avatar).
+- 传承点结算明细（#54）：轮回结算的传承点实为「境界点 + 阶段点 + 评级加成 + 法宝加成」的复合公式，此前只报总数、对不上账——现改为四项具名下发、结算日志逐项列明，金额分毫未改。
+  Heritage-point breakdown (#54): settlement heritage points are a composite (realm points + stage points + grade bonus + treasure bonus) that used to be reported as a single unexplained total — the four parts are now itemized in the settlement payload and log; the amounts themselves are unchanged.
+
 ## v1.2.0 — 行动点、渡劫与翻格 · Action Points, Tribulation & the Grid（2026-11-21）
 
 ### 2026-11-21 — 事件系统十项 · Ten Event-System Items

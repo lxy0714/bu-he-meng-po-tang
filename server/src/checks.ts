@@ -232,6 +232,10 @@ export function cultivationThresholdFor(realmIdx: number, stageIdx: number): num
 // 难度调整）；修正额外加成 = 业力/5（向下取整）+ 破关如喝水 +10 + 破境
 // 助力（破境丹/请教累积，消耗品，上限在经济/社交侧维护）。连败保底
 // 不在此列——它走 U-569 modifier 链（dice.ts 的 breakthroughPityModifier）。
+// UI-04/UI-15 增补：失败结算的两个数值（走火入魔概率、普通失败的
+// 气血折损）原本硬编码在 actions-play.ts 突破分支，现收进本表——
+// 结算与突破风险预览（state.ts 的 breakthroughPreviewFor）共用同一
+// 常量，数值与改前逐字一致（0.15 / 20），预览展示的概率即结算概率。
 export const BREAKTHROUGH_CHECK = {
   attr: "sense",
   baseDc: 118,
@@ -240,6 +244,8 @@ export const BREAKTHROUGH_CHECK = {
   masterDcDelta: -8,
   karmaDivisor: 5,
   talentBonus: [{ talentId: "t_break", points: 10 }],
+  backfireChance: 0.15,
+  failHpLoss: 20,
 } as const;
 export function breakthroughDcFor(realmIdx: number, talentIds: readonly string[], hasMaster: boolean): number {
   let dc = BREAKTHROUGH_CHECK.baseDc + realmIdx * BREAKTHROUGH_CHECK.dcPerRealm;
@@ -445,6 +451,8 @@ export function assertCheckConfig(): void {
     ["sectChore.dc", SKILL_CHECKS.sectChore.dc], ["socialMeet.dc", SKILL_CHECKS.socialMeet.dc], ["reconcile.dc", SKILL_CHECKS.reconcile.dc],
   ];
   for (const [k, v] of dcEntries) if (!Number.isInteger(v) || v < 0) throw bad(`${k} must be a non-negative integer`);
+  if (!(BREAKTHROUGH_CHECK.backfireChance > 0 && BREAKTHROUGH_CHECK.backfireChance < 1)) throw bad("breakthrough.backfireChance must be in (0, 1)");
+  if (!Number.isInteger(BREAKTHROUGH_CHECK.failHpLoss) || BREAKTHROUGH_CHECK.failHpLoss <= 0) throw bad("breakthrough.failHpLoss must be a positive integer");
   const attrs: readonly string[] = ["might", "sense", "fortune", "body"];
   for (const [k, v] of [...Object.entries(SKILL_CHECKS.craft), ["sectChore", SKILL_CHECKS.sectChore], ["socialMeet", SKILL_CHECKS.socialMeet], ["reconcile", SKILL_CHECKS.reconcile]] as [string, { attr: string }][]) {
     if (!attrs.includes(v.attr)) throw bad(`check ${k} has invalid attr ${v.attr}`);

@@ -7,11 +7,11 @@
 
 import { defineAction, z } from "./platform";
 import {
-NPCS, SHOP, breakthroughBossFor, caveUpgradeCost, enemyById, shopPrice
+NPCS, RETROCOGNITION, SHOP, breakthroughBossFor, caveUpgradeCost, enemyById, retroProfileByNpc, shopPrice
 } from "./data";
 import {
 addRelation, advanceActionMonths, activeArtifactFx, applyEffects, bumpQuests, checkDeath, decayMult, isMajorBreakthroughNext, loadState,
-notePendingEventBlock, pushLog, realmsFor, resolveFight, rngForNext, rollCheck, saveState, settleBreakthroughBossFight, spendActionPoints, weekKeyOf, type GameState,
+notePendingEventBlock, pushLog, realmsFor, resolveFight, retroGateUnlocked, retroLifespanBlockReason, rngForNext, rollCheck, saveState, settleBreakthroughBossFight, settleRetrocognition, spendActionPoints, weekKeyOf, type GameState,
 } from "./state";
 import { formatEffectGains, type Effect } from "./events";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
@@ -443,6 +443,52 @@ export const worldActions = {
       }
 
       checkDeath(state, "社交往来中寿元耗尽");
+      await saveState(ctx, state);
+      return toResponse(state);
+    },
+  }),
+
+  retrocognize: defineAction({
+    description: "寿元回溯（U-433）：对一位已结识 NPC 发动回溯——消耗回溯机会 1 次（探索稀有事件「回溯之机」攒得，上限 3 次）+ 寿元定额 5 年（60 个月，自寿元上限扣减、走既有寿元账目；剩余寿元须严格大于定额才付得起，不足时拦下并明示，绝不因回溯直接致死；不耗行动点、不推进月份），换回其一生里的一条真信息（三类之一，种子掷定：功法线索——揭示其所擅功法并对当前修习功法走既有参悟通道小额入账 / 遗藏位置——本世 U-422 随机埋点遗藏线索升一档，无遗藏时折为该 NPC 私藏线索的小额灵石 / 仇敌关系——揭示其隐藏关系标记并在社交界面标示）。回溯呈现该 NPC 的一生片段（配置文案池）；不改变被回溯者的任何状态数值（好感/关系/存亡一字不动，标记另存）。未结识的 NPC 不可回溯。U-435 金手指门闩：第一世十六岁觉醒前服务端同口径拦截并明示（未解锁时回溯之机不呈现、社交页回溯入口整段不可见，三层一致）；觉醒后永久解锁、跨世保留，第二世起开局即有。",
+    request: z.object({ npcId: z.string().min(1) }),
+    response: stateResponse,
+    async handler(ctx, args): Promise<StateResponse> {
+      const state = await loadState(ctx);
+      const c = state.character;
+      if (!c || c.dead) return toResponse(state);
+      if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
+      // U-435 金手指门闩（服务端与呈现/入口同口径）：未觉醒
+      // 时构造请求也拦下并明示——推演前尘的本事要到第一世
+      // 十六岁那年才在识海里苏醒；觉醒后随魂长驻、世世即有。
+      if (!retroGateUnlocked(state)) {
+        hint(state, c.lifeNo, `回溯之能尚未觉醒：推演前尘、回溯他人一生的金手指，要到第一世满 ${RETROCOGNITION.unlockAgeYears} 岁那年才会在识海里苏醒——未觉醒前，回溯之机不会现世、回溯入口也不会出现，你无从溯起任何人的一生。待觉醒之后，此能随魂长驻，第二世起开局即在。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      const rel = c.relations.find((r) => r.npcId === args.npcId);
+      if (!rel) {
+        hint(state, c.lifeNo, "回溯无从溯起：此人尚未与你结识——未结识者的一生与你无关，先去结识（探索机缘或「广交道友」），再来回溯。");
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      const profile = retroProfileByNpc(args.npcId);
+      if (!profile) {
+        hint(state, c.lifeNo, `回溯无从溯起：${rel.name}的生平不在回溯所及之内。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      if (Math.floor(c.retroChances ?? 0) < 1) {
+        hint(state, c.lifeNo, `回溯之机不足：你手里没有可用的回溯机会（0/${RETROCOGNITION.maxChances} 次）——机会只从探索稀有事件「回溯之机」里得来，多去各处探索，遇上了记得收下。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      const block = retroLifespanBlockReason(c);
+      if (block) {
+        hint(state, c.lifeNo, block);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      settleRetrocognition(state, args.npcId, profile);
       await saveState(ctx, state);
       return toResponse(state);
     },
