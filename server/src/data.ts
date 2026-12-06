@@ -19,6 +19,48 @@ export {
 };
 export type { ActionPointsDef, ActionPointKey } from "./content";
 export { ACTION_POINT_LABELS, actionYearFor } from "./content";
+export type { CraftLinksDef } from "./content";
+export { CRAFT_LINKS } from "./content";
+export type { CombatArtsDef } from "./content";
+export { COMBAT_ARTS, chargeBonusFor, dungeonRewardTierFor, dungeonScoreFor, fortuneChancePct, satchelStackBonus } from "./content";
+export type { LifeSummaryDef, SteleMarkDef } from "./content";
+export { LIFE_SUMMARY } from "./content";
+export type { TalentLegacyDef } from "./content";
+export { TALENT_LEGACY, scorePoolTiersFor } from "./content";
+export type { BirthPackDef, BirthPacksDef, CausalitySettleDef, CausalityTierDef, MeritBonus, MeritDef, MeritFateDef, MeritVerdictDef } from "./content";
+export { BIRTH_PACKS, CAUSALITY_SETTLE, MERIT, birthPackById, causalityTierFor, dormantTreasureByArtifactId, meritFateById, meritForKarma, meritKarmaTierFor, meritVerdictFor } from "./content";
+export type { ExtrasBonus, GoldenFingerDef, LegacyPerkDef, ReincarnationExtrasDef, TowerFloorDef } from "./content";
+export { REINCARNATION_EXTRAS, goldenFingerById, legacyPerkById, towerFloorDef } from "./content";
+export type { DeathUnlockDef, JadePassiveDef, RebirthPathsDef, TianjiTierDef } from "./content";
+export { REBIRTH_PATHS, deathUnlockById, jadeBudgetFor, jadeLoadoutCost, jadePassiveById, originTierIdxOf, rareDestinyMinTier, tianjiNextTier, tianjiTierFor, transitRouteById } from "./content";
+export type { LegacyPathsDef, LifeTaskDef, OriginPoolDef } from "./content";
+export { LEGACY_PATHS, devourNextTierPoints, devourTierForPoints, lifeCultCapFor, lifeTaskDefById, lifeTaskRewardFor, originPoolFor } from "./content";
+export type { BirthBuildDef, BirthSectDef, DiscipleAptitudeDef, DiscipleDirectionDef, SectEstateDef, TreasureSiteDef } from "./content";
+export { SECT_ESTATE, SECT_SCHOOLS, BIRTH_SECTS, birthSectById, birthBuildFor, discipleAptitudeById, discipleDirectionById, discipleRealmIdxFor, realmSlotsFor, treasureSiteById, groundBuildingById, rankMonthlyStonesFor, rankChallengeDcFor, schoolById, schoolOfTechnique, teachContribFor, teachMinRealmFor, branchById, facilityById, sectPostById, rebuildBuildById } from "./content";
+export { SECT_WORLD, sectFactionById, sectBranchById, sectPowerById, homesteadFacilityById, factionTierOf, powerTierOf } from "./content";
+export { SECT_EXPANSION, sectIslandById, sectRelicById, sectCreedById } from "./content";
+export { CROSS_LIFE, companionSpeciesById, estateById, tradePathById, tradePathMultPct } from "./content";
+export { EXPEDITION, grandWarModeById, raceById, resourcePointById, worldRuleById } from "./content";
+export { DEEP_PATHS, storyBranchById, craftRouteById, flipShopItemById, frontierRegionById, growthPathByChannel, growthPathById } from "./content";
+export { FINALE, challengeGoalById, tradePackById, tiandaoModifierById, immortalFacilityById, immortalLocationById, campLevelDef } from "./content";
+export { TURN_COMBAT, turnTacticById, turnElementByName, turnRelationOf, turnRelationModifier, type TurnTacticDef, type TurnElementDef, type TurnCombatDef } from "./content";
+export type { StoryBranchDef, CraftRouteDef, DeepPathsDef, FlipShopItemDef, FrontierRegionDef, GrowthPathDef, TimeGateStageDef } from "./content";
+export type { GrandWarModeDef, RaceDef, ResourcePointDef, WorldRuleDef } from "./content";
+export type { GroundBuildingDef } from "./content";
+export type { RecoveryStageDef, RevivalPathsDef } from "./content";
+export { REVIVAL_PATHS, daoInsightDcDown, daoInsightNextTierAt, memoryRecoveryStageFor } from "./content";
+export type { MemoryAnchorsDef, BookTierDef, LostItemDef, JadeSlipLevelDef, StatBoost } from "./content";
+export { MEMORY_ANCHORS, bookTierFor, bookNextTierAt, bookBoostText, lostItemById, jadeSlipLevelDef, jadeSlipMaxLevel } from "./content";
+export { MEMORY_REMNANTS, boonTierKindFor, daoBookTierFor } from "./content";
+export type { MemorySealsDef, WangqingTriggerDef } from "./content";
+export { MEMORY_SEALS, wangqingTriggerById } from "./content";
+export { ATTRITION, jadeLayerCapFor, realmTraitById, blueprintById, pillTierById, starNodeById, type RealmTraitDef, type PillTierDef, type BlueprintEntryDef, type StarNodeDef } from "./content";
+export type { MemoryGuideDef, ProfessionDef, RebirthBodiesDef, RookieGuaranteeDef } from "./content";
+export { MEMORY_GUIDE, REBIRTH_BODIES, ROOKIE_GUARANTEE, chestRarityLabelFor, professionBonusText, professionById, remnantStageFor } from "./content";
+export type { LegacyRedeemDef, LifeRegretsDef } from "./content";
+export { LEGACY_REDEEM, LIFE_REGRETS, legacyEntryPriceFor, legacyTechniquePriceFor, regretRewardFor, regretTodoRewardFor } from "./content";
+export type { BreakthroughMemoryDef, ForgeUnlocksDef, RiddleRevealDef, RewriteChapterDef, RootTiersDef } from "./content";
+export { FORGE_UNLOCKS, MAINLINE_BREAKTHROUGH_MEMORIES, MAINLINE_RIDDLE_REVEALS, MAINLINE_REWRITE_CHAPTERS, ROOT_TIERS, breakthroughMemoryFor, craftSigninTierFor, rootTierOf } from "./content";
 export type { SecretRealmDef, SecretRealmBossDef, SecretRealmsDef } from "./content";
 export { secretRealmAt } from "./content";
 export type { RelicSiteDef, RelicSitesDef, RelicTreasureDef } from "./content";
@@ -53,6 +95,10 @@ export type { EraDef, EraEventsDef } from "./content";
 export { ERA_EVENTS, eraDefById } from "./content";
 export type { CalamityChainDef, CalamityRingDef } from "./content";
 export { CALAMITY_CHAIN, calamityCultivationFor, calamityDcFor, calamityRingAt, calamityRingById, calamityWatchCultivationFor } from "./content";
+export type { CalamityDodgeDef, CalamityDodgeSkinDef, SweepDef, YieldDecayDef } from "./content";
+export { CALAMITY_DODGE, SWEEP, YIELD_DECAY, dodgeDcFor, dodgeSkinById, exploreDecayMult, sweepDcFor } from "./content";
+export type { CodexMasteryDef, HeirloomDef, HeirloomsDef, NodeCacheDef, RebirthTraitDef, RebirthTraitsDef, RegionTicketsDef, StatBonus } from "./content";
+export { CODEX_MASTERY, HEIRLOOMS, NODE_CACHE, REBIRTH_TRAITS, REGION_TICKETS, heirloomById, rebirthTraitById, rebirthTraitRewardPct, regionTicketDef } from "./content";
 export type { RealmUnlockEntryDef, RealmUnlockKind, RealmUnlocksDef } from "./content";
 export { REALM_UNLOCKS, realmEntryUnlocked, realmUnlockById, realmUnlockMinRealm } from "./content";
 export type { RandomExploreDef, RandomExploreEventDef, RandomExploreGrant, RandomExploreModeDef, RandomExploreModeId, RandomExploreOptionDef } from "./content";
@@ -118,6 +164,30 @@ export function techById(id: string | null | undefined): TechDef | undefined { r
 export function treasureById(id: string | null | undefined): TreasureDef | undefined { return TREASURES.find((t) => t.id === id); }
 export function locById(id: string): LocationDef | undefined { return LOCATIONS.find((l) => l.id === id); }
 export function sectRankById(id: string | null | undefined): SectRankDef | undefined { return SECT_RANKS.find((r) => r.id === id); }
+// U-174/U-185：宗门骰面（checks.ts 的 sect 系统 loPerRank）读的位
+// 阶序号改走位阶自带的 diceTier——杂役与外门同为 0，与插入杂役
+// 之前外门 findIndex = 0 的口径逐字一致，既有位阶骰面一分不变；
+// 未入门/未知位阶为 0。位阶晋升顺序仍按 SECT_RANKS 数组序。
+export function sectDiceIdxById(id: string | null | undefined): number { return sectRankById(id)?.diceTier ?? 0; }
+export { ENEMY_INTEL, SECT_ADMISSION, SECT_ARCHIVE, SECT_GOSSIP, SECT_SHELTER, admissionForRoot, enemyIntelById } from "./content";
+export { AFFECTION, affectionAxisOf, affectionAxisTierFor, affectionTierFor } from "./content";
+export { SOCIAL_LIFE, SOCIAL_ROUTES, chapterRelationFor, partnerGearBonusFor, npcTraitDefOf, type SocialTraitDef, type SocialRoutesDef, type ChapterRelationDef } from "./content";
+export { SOCIAL_BONDS, bondTierFor, bondLineLevelFor, bondLineBonusOf, dualCultPctFor, giftTierCountFor, giftShopDiscountPct, deathBeatTierFor, storylineFor, keyFigureFor, companionUnlockedIds, relationSettleScore, type SocialBondsDef, type BondLineLevelDef, type StorylineDef, type KeyFigureDef } from "./content";
+export { SOCIAL_LEGACY, residentFor, lightLineFor, allyAssistTierFor, funeralKarmaFor, coparamCultPctFor, type SocialLegacyDef, type ResidentDef, type LightLineDef } from "./content";
+export { SOCIAL_DYNAMICS, factionById, groupForNpc, secludedFor, standingTierFor, masterIdentityFor, type SocialDynamicsDef, type FactionDef, type NpcGroupDef, type SecludedDef, type MasterIdentityDef } from "./content";
+export { SOCIAL_CIRCLE, topicsForNpc, circleTaskById, tameBeastById, type SocialCircleDef, type NpcTopicDef, type CircleTaskDef, type TameBeastDef } from "./content";
+export { ECONOMY_ASSETS, farmLevelDef, shopLevelDef, processRecipeById, type EconomyAssetsDef, type FarmLevelDef, type ShopLevelDef, type ProcessRecipeDef } from "./content";
+export { CAVE_REALM, caveVeinTierDef, caveSpaceLevelDef, caveVeinCapTier, caveConvertItems, caveConvertItemById, type CaveRealmDef, type CaveVeinTierDef, type CaveSpaceLevelDef, type CaveConvertItemDef } from "./content";
+export { TRADE_BANK, tradeTradableItems, tradeItemDef, tradeRefValue, tradeChancePct, barterPartyById, type TradeBankDef, type TradeItemDef, type TradeGambleGameDef, type TradeBarterPartyDef } from "./content";
+export { MARKET_HALL, hallLevelDef, hallStallsFor, exchangeRatePctFor, exchangePackById, recipeExchangeById, type MarketHallDef, type MarketHallLevelDef, type ExchangePackDef, type RecipeExchangeDef } from "./content";
+export { SUB_CURRENCIES, luckExchangeById, godTierDef, godExchangeById, fameExchangeById, achievementById, type SubCurrenciesDef, type LuckExchangeDef, type GodTierDef, type GodExchangeDef, type FameExchangeDef, type AchievementDef } from "./content";
+export { COMBAT_ATTRS, type CombatAttrsDef, COMBAT_BUILD, EXPLORE_FRONTIER, CRAFT_GUILD, CRAFT_PATHS, CRAFT_DEPTH, STORY_ARC, STORY_ARC2, STORY_ARC3, SECT_TURNCOAT, BLOODLINE, DEVIATION, type BloodlineDef, type DeviationDef, exileDemoteSteps, undercoverTargetById, rebuildTierFor, migrationTierFor, fortuneItemById, deathGapDialogueFor, type SectTurncoatDef, chroniclePageAt, doomNodeById, doomNodeForLife, godFragmentAt, grandRouteById, identityTierFor, keepsakeById, keepsakeForLife, ancestralRuneAtLocation, ancestralRuneById, type StoryArc3Def, storyAnchorFor, seekSiteByLocation, storyFoeById, guardTargetById, guardTargetForLife, eraDefFor, storyChoicePointById, fameTierNameOf, repairStepAt, type StoryArcDef, type StoryArc2Def, cycleRouteById, peddleTradeById, depthRecipeById, depthRecipeByCombo, alchemyStageOf, type CraftDepthDef, miscArtById, skillById, grottoRateOf, battleCardById, barterTradeById, talismanById, type CraftPathsDef, guildPostById, workshopDiscountOf, beastSpeciesById, craftPoolOf, craftComboOf, recipeTierOf, scheduleFocusById, type CraftGuildDef, type GuildPostDef, CONTENT_LIBRARIES, frontierRealmById, frontierRealmOfLocation, frontierStanceOf, frontierIdentityById, passageNodeById, type ExploreFrontierDef, type FrontierRealmDef, type FrontierIdentityDef, type FrontierStance, combatCardById, meridianById, comboById, techSchoolOf, enemySchoolOf, combatTowerFloorDef, artifactTagsOf, artifactTagSchoolOf, bossTierById, dualSkillById, dualSkillSlotsOf, sixAttrPointsOf, deckMainById, deckAuxById, runeById, shentongById, loadoutLinkOf, fateChainById, assemblyPartById, assemblySynergyOf, lifeTradeCostOf, treasureRankReward, burnLifeRowOf, swordMeetRewardOf, type CombatBuildDef, type CombatSetDef, type CombatCardDef, type MeridianDef, type ComboDef, type BossTierDef, type DualSkillDef, type DeckMainDef, type DeckAuxDef, type LoadoutLinkDef, type FateChainDef, type AssemblyPartDef } from "./content";
+export { SPIRIT_ECONOMY, tradeGoodById, supplyPointAt, tradeWaveFactor, tradeBuyQuote, tradeSellQuote, cashPillQualityMult, pillVaultPoints, type TradeGoodDef } from "./content";
+export type { AffectionDef } from "./content";
+// 第 12 批副职扩展（U-471/U-472/U-477/U-483/U-484/U-488/U-490/U-491）。
+export type { CraftPostDef, CraftPostsDef, FamilyTaskDef, GatherCraftDef, GatherRecipeDef, HallTaskDef, HerbDef, HerbGardenDef, MortalJobDef, MortalJobsDef, OfficialDutiesDef, OfficialPostDef, TaskHallDef } from "./content";
+export { CRAFT_POSTS, GATHER_CRAFT, HERB_GARDEN, MORTAL_JOBS, OFFICIAL_DUTIES, TASK_HALL, craftPostById, familyTaskById, gatherRecipeById, hallRewardText, hallTaskById, herbById, herbSellQuote, mortalJobById, officialPostById, officialStreakTierFor } from "./content";
+export type { SectGossipWhen } from "./content";
 export function enemyById(id: string): EnemyDef | undefined { return ENEMIES.find((e) => e.id === id); }
 export function npcById(id: string): NpcDef | undefined { return NPCS.find((n) => n.id === id); }
 

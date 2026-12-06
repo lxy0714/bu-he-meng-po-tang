@@ -171,5 +171,853 @@
         }
       }
     ]
+  },
+  {
+    "id": "sect_copy_scrolls",
+    "commonality": 10,
+    "title": "藏经阁抄经",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "藏经阁缺人抄录残破经卷，管事说抄好了有赏，抄错了要赔。墨香里坐得住坐不住，全看心性。",
+    "options": [
+      {
+        "label": "静心抄录",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 78,
+        "okText": "你一字不苟抄完三卷，管事翻看连连点头，说字里有静气。",
+        "ok": {
+          "cult": 25,
+          "stones": 15,
+          "karma": 4
+        },
+        "failText": "你抄错了七处经文，管事脸一沉，赏钱没了，还被念叨半天。",
+        "fail": {
+          "mp": -8,
+          "karma": -2
+        }
+      },
+      {
+        "label": "熬夜赶工",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 72,
+        "okText": "你连熬两夜赶完活计，管事多给了些辛苦钱。",
+        "ok": {
+          "stones": 30
+        },
+        "failText": "你熬得头晕眼花，墨汁打翻污了经卷，倒赔了一笔。",
+        "fail": {
+          "hp": -8,
+          "stones": -10
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_alchemy_help",
+    "commonality": 10,
+    "title": "丹房帮工",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "丹房正缺个看火的帮工，丹师说火候到了有你一成丹药，火候过了大家一起挨训。",
+    "options": [
+      {
+        "label": "全神看火",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 82,
+        "okText": "火候分毫不差，一炉丹成色上佳，丹师分了你一份。",
+        "ok": {
+          "cult": 30,
+          "stones": 20
+        },
+        "failText": "火候一过，满炉丹药焦黑，丹师心疼得直摆手，你也被熏得够呛。",
+        "fail": {
+          "hp": -6,
+          "mp": -10
+        }
+      },
+      {
+        "label": "偷师丹诀",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 88,
+        "okText": "你看火之余把丹师的手法记了个七七八八，心里多了一本账。",
+        "ok": {
+          "cult": 35,
+          "karma": 2
+        },
+        "failText": "你探头探脑被丹师瞧见，敲了记脑门赶出门。",
+        "fail": {
+          "karma": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_sparring",
+    "commonality": 10,
+    "title": "演武场陪练",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "演武场上缺个陪练的，大师兄拍拍你的肩：点到为止，伤了管药。",
+    "options": [
+      {
+        "label": "上场陪练",
+        "hint": "战力检定",
+        "attr": "might",
+        "dc": 80,
+        "okText": "你陪大师兄走了三十招，招式里学了不少门道。",
+        "ok": {
+          "cult": 32,
+          "hp": -4
+        },
+        "failText": "你三招就被扫下场，浑身青紫，大师兄讪讪地塞给你一瓶伤药。",
+        "fail": {
+          "hp": -12,
+          "stones": 8
+        }
+      },
+      {
+        "label": "场边观摩",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 70,
+        "okText": "你把场上招式看在眼里，回去自己比划也像模像样。",
+        "ok": {
+          "cult": 18
+        },
+        "failText": "你光顾着看热闹，门道没看懂几分。",
+        "fail": {
+          "mp": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_mountain_patrol",
+    "commonality": 10,
+    "title": "巡山除妖",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "山门巡山队缺人，后山近来有妖物出没，巡到了是功劳，巡不到也是苦劳。",
+    "options": [
+      {
+        "label": "主动请缨巡深山",
+        "hint": "战力检定",
+        "attr": "might",
+        "dc": 86,
+        "okText": "你在深山里斩了一头作乱的妖兽，巡山队记你头功。",
+        "ok": {
+          "cult": 28,
+          "stones": 25,
+          "karma": 6
+        },
+        "failText": "妖物凶悍，你力战不敌，挂彩退回山门。",
+        "fail": {
+          "hp": -14
+        }
+      },
+      {
+        "label": "只巡山门近处",
+        "hint": "稳妥 · 无需检定",
+        "attr": "body",
+        "dc": 0,
+        "okText": "你老老实实巡了近山一圈，无功无过，执事记了个勤。",
+        "ok": {
+          "stones": 10,
+          "karma": 2
+        },
+        "failText": "",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "sect_herb_weeding",
+    "commonality": 10,
+    "title": "灵圃除草",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "宗门灵圃的杂草疯长，锄得干净，圃里长老许你挑一株灵草带走。",
+    "options": [
+      {
+        "label": "仔细锄草",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 68,
+        "okText": "你把灵圃锄得干干净净，长老真让你挑了一株灵草。",
+        "ok": {
+          "stones": 22,
+          "cult": 12
+        },
+        "failText": "你把一株灵草苗当杂草锄了，长老吹胡子瞪眼。",
+        "fail": {
+          "karma": -3,
+          "stones": -8
+        }
+      },
+      {
+        "label": "请教辨草",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 75,
+        "okText": "长老教你认了十几种灵草的苗，往后眼力见长。",
+        "ok": {
+          "cult": 20,
+          "karma": 3
+        },
+        "failText": "你认错了大半，长老摇头说你心浮。",
+        "fail": {
+          "mp": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_night_watch",
+    "commonality": 10,
+    "title": "山门守夜",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "守山门的师兄告了假，今夜的更得你来打。夜里山风大，据说也有些不干净的东西。",
+    "options": [
+      {
+        "label": "整夜不合眼",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 74,
+        "okText": "你守了整夜，山门平安，天亮时执事夸你尽责。",
+        "ok": {
+          "stones": 14,
+          "karma": 4
+        },
+        "failText": "后半夜你困得直点头，差点误了更，被执事逮个正着。",
+        "fail": {
+          "karma": -3,
+          "mp": -8
+        }
+      },
+      {
+        "label": "夜探异响",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 90,
+        "okText": "你循声探去，竟在山门石缝里拾到前人遗落的灵石。",
+        "ok": {
+          "stones": 40
+        },
+        "failText": "异响不过是山猫，你虚惊一场还崴了脚。",
+        "fail": {
+          "hp": -7
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_elder_lecture",
+    "commonality": 10,
+    "title": "长老讲经",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "慧明长老今日在古刹开讲，讲的是炼气养神的关窍，去晚了连蒲团都抢不到。",
+    "options": [
+      {
+        "label": "抢个前排蒲团",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 76,
+        "okText": "你坐得离长老最近，一席话听得豁然开朗。",
+        "ok": {
+          "cult": 34,
+          "karma": 3
+        },
+        "failText": "你来晚了只抢到门外的位置，听了个断断续续。",
+        "fail": {
+          "cult": 10
+        }
+      },
+      {
+        "label": "课后请教",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 84,
+        "okText": "长老见你问得在点子上，多指点了你几句。",
+        "ok": {
+          "cult": 40
+        },
+        "failText": "你的问题太浅，长老笑笑让你先回去打基础。",
+        "fail": {
+          "cult": 8,
+          "mp": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_sword_relic",
+    "commonality": 10,
+    "title": "藏剑冢拾遗",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "藏剑冢里埋着历代弟子的断剑残兵，执事说收拾干净了，捡到合用的残料归你。",
+    "options": [
+      {
+        "label": "细细翻检",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 92,
+        "okText": "你从一堆断剑里翻出一截还能用的剑胚料。",
+        "ok": {
+          "stones": 38,
+          "cult": 10
+        },
+        "failText": "你翻了半天，全是锈透的废铁，还划破了手。",
+        "fail": {
+          "hp": -6
+        }
+      },
+      {
+        "label": "先祭后收",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 80,
+        "okText": "你对着剑冢行了一礼再动手，心有所感，收拾得又快又净。",
+        "ok": {
+          "cult": 22,
+          "karma": 5
+        },
+        "failText": "礼数到了，手脚却慢，执事催了你两回。",
+        "fail": {
+          "mp": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_beast_pen",
+    "commonality": 10,
+    "title": "灵兽园帮工",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "灵兽园的灵鹤闹脾气不吃食，园主说谁哄好了，灵鹤褪下的灵羽归谁。",
+    "options": [
+      {
+        "label": "慢慢哄鹤",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 79,
+        "okText": "你顺着灵鹤的性子哄了半日，它终于肯吃食，还抖落一根灵羽。",
+        "ok": {
+          "stones": 26,
+          "karma": 4
+        },
+        "failText": "灵鹤一翅膀把你扇进草堆，园主笑得直不起腰。",
+        "fail": {
+          "hp": -5,
+          "karma": -1
+        }
+      },
+      {
+        "label": "打扫兽栏",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 66,
+        "okText": "你把兽栏打扫得干干净净，园主给了工钱。",
+        "ok": {
+          "stones": 16
+        },
+        "failText": "兽栏又脏又臭，你干到一半吐了。",
+        "fail": {
+          "hp": -6,
+          "mp": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_ledger",
+    "commonality": 10,
+    "title": "宗门账目",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "外门账房缺人盘账，三个月的灵石流水乱成一团，盘清了有赏，盘错了担责。",
+    "options": [
+      {
+        "label": "逐笔盘清",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 85,
+        "okText": "你把流水逐笔对清，还查出两笔错账，账房先生对你刮目相看。",
+        "ok": {
+          "stones": 28,
+          "karma": 4
+        },
+        "failText": "账目越盘越乱，你只得请账房先生收尾，赏钱泡汤。",
+        "fail": {
+          "mp": -10
+        }
+      },
+      {
+        "label": "只盘大额",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 72,
+        "okText": "大额都对得上，小账的零碎账房先生睁只眼闭只眼。",
+        "ok": {
+          "stones": 14
+        },
+        "failText": "大额里偏有一笔对不上，你被问得满头汗。",
+        "fail": {
+          "karma": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_waterfall",
+    "commonality": 10,
+    "title": "后山瀑下",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "后山瀑布下有前辈刻的炼体口诀，水汽太重，看得清看不清，全凭眼力与体魄。",
+    "options": [
+      {
+        "label": "入瀑观诀",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 88,
+        "okText": "你在瀑下站了半个时辰，把口诀看了个全，筋骨也淬了一遍。",
+        "ok": {
+          "cult": 36,
+          "hp": -5
+        },
+        "failText": "瀑水砸得你站不稳，口诀只看清小半。",
+        "fail": {
+          "hp": -10,
+          "cult": 8
+        }
+      },
+      {
+        "label": "岸边临摹",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 74,
+        "okText": "你在岸边把口诀临摹下来，回去慢慢参详。",
+        "ok": {
+          "cult": 20
+        },
+        "failText": "水汽迷眼，你临摹的口诀缺了好几句。",
+        "fail": {
+          "mp": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_furnace_accident",
+    "commonality": 10,
+    "title": "丹炉炸炉",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "隔壁丹房一声闷响——炸炉了！丹师灰头土脸，你是去帮忙收拾，还是先护住自己这摊？",
+    "options": [
+      {
+        "label": "冲进去帮忙",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 77,
+        "okText": "你帮丹师抢出半炉药材，丹师感激地分了你一份。",
+        "ok": {
+          "stones": 24,
+          "karma": 6,
+          "hp": -4
+        },
+        "failText": "余火燎了你的袖子，忙没帮上先挂了彩。",
+        "fail": {
+          "hp": -12
+        }
+      },
+      {
+        "label": "先报执事",
+        "hint": "稳妥 · 无需检定",
+        "attr": "sense",
+        "dc": 0,
+        "okText": "你第一时间报了执事，处置及时，丹房上下都说你机灵。",
+        "ok": {
+          "karma": 3,
+          "stones": 8
+        },
+        "failText": "",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "sect_senior_duel",
+    "commonality": 10,
+    "title": "师兄切磋",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "一位师兄见你近来进境不错，邀你切磋，说输了请你喝灵茶，赢了他把心得借你看。",
+    "options": [
+      {
+        "label": "应邀切磋",
+        "hint": "战力检定",
+        "attr": "might",
+        "dc": 84,
+        "okText": "你赢了半招，师兄哈哈大笑，茶照喝、心得照借。",
+        "ok": {
+          "cult": 34,
+          "karma": 3
+        },
+        "failText": "你输得心服口服，师兄的灵茶倒是真香，心德也讲了你几句。",
+        "fail": {
+          "cult": 14,
+          "hp": -6
+        }
+      },
+      {
+        "label": "讨教代替切磋",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 71,
+        "okText": "你虚心讨教，师兄把几处关窍一一拆给你听。",
+        "ok": {
+          "cult": 22
+        },
+        "failText": "师兄说你心思太活，还是手底下见真章，敷衍了你几句。",
+        "fail": {
+          "cult": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_scroll_fragment",
+    "commonality": 10,
+    "title": "藏经阁残卷",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "整理旧籍时翻出一卷无名残卷，字迹被水渍蚀了大半，管事说谁能补出大意，残卷归谁参研。",
+    "options": [
+      {
+        "label": "逐字推敲补卷",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 95,
+        "okText": "你把残卷大意补了个八九不离十，管事依言把残卷交你参研。",
+        "ok": {
+          "cult": 45,
+          "karma": 2
+        },
+        "failText": "水蚀太甚，你补的大意被管事摇头否了。",
+        "fail": {
+          "mp": -10
+        }
+      },
+      {
+        "label": "请长老掌眼",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 81,
+        "okText": "长老路过瞥了一眼，随口点出关键，你茅塞顿开。",
+        "ok": {
+          "cult": 28
+        },
+        "failText": "长老今日闭关，你白等了半日。",
+        "fail": {
+          "mp": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_array_repair",
+    "commonality": 10,
+    "title": "山门大阵维护",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "护山大阵的几处阵纹灵光黯淡，阵房招人手补纹——手要稳，补错了阵眼要反噬。",
+    "options": [
+      {
+        "label": "上手补纹",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 90,
+        "okText": "你补的阵纹灵光复亮，阵房执事记你一功。",
+        "ok": {
+          "cult": 26,
+          "stones": 20,
+          "karma": 3
+        },
+        "failText": "你一笔补歪，阵眼反噬震得你手臂发麻。",
+        "fail": {
+          "hp": -10,
+          "mp": -8
+        }
+      },
+      {
+        "label": "打下手递料",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 65,
+        "okText": "你递料跑腿一整天，阵房给了份辛苦钱。",
+        "ok": {
+          "stones": 13
+        },
+        "failText": "料递错了两次，被执事瞪了好几眼。",
+        "fail": {
+          "karma": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_tea_picking",
+    "commonality": 10,
+    "title": "灵茶采摘",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "后山灵茶到了采摘时节，嫩芽只认手快眼尖，采得好的头批茶有你一份。",
+    "options": [
+      {
+        "label": "抢采嫩芽",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 73,
+        "okText": "你采的全是两叶一芽的好货，茶房分了你一包头茶。",
+        "ok": {
+          "stones": 24,
+          "cult": 8
+        },
+        "failText": "你采的老叶太多，茶房只给了个安慰价。",
+        "fail": {
+          "stones": 6
+        }
+      },
+      {
+        "label": "慢采细挑",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 69,
+        "okText": "你挑得慢但成色齐整，茶房先生夸你手稳。",
+        "ok": {
+          "stones": 18,
+          "karma": 2
+        },
+        "failText": "你慢工出细活，可惜茶时不等人，筐里没装满。",
+        "fail": {
+          "stones": 8,
+          "mp": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_cargo_escort",
+    "commonality": 10,
+    "title": "宗门货栈押运",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "宗门一批货要送到山下货栈，路上有段山道不太平，押运的差事落到你头上。",
+    "options": [
+      {
+        "label": "亲自押运",
+        "hint": "战力检定",
+        "attr": "might",
+        "dc": 83,
+        "okText": "你一路警醒，货安全送到，货栈管事给了押运钱。",
+        "ok": {
+          "stones": 27,
+          "karma": 4
+        },
+        "failText": "半路窜出劫道的，你拼斗一场保住了货，自己也挂了彩。",
+        "fail": {
+          "hp": -13,
+          "stones": 10
+        }
+      },
+      {
+        "label": "雇脚夫探路",
+        "hint": "灵石 −10 · 机缘检定",
+        "attr": "fortune",
+        "dc": 70,
+        "okText": "你花钱雇了熟路的脚夫探路，绕开了不太平的山道。",
+        "ok": {
+          "stones": 12
+        },
+        "failText": "脚夫拿了钱却指了条更绕的路，白花了钱。",
+        "fail": {
+          "stones": -10,
+          "mp": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_stele_rubbing",
+    "commonality": 10,
+    "title": "碑林拓印",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "山门碑林里有块前代掌门的功法碑，拓印一份要费不少工夫，拓好了能自参，也能卖给坊市。",
+    "options": [
+      {
+        "label": "整日拓印",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 76,
+        "okText": "你拓得一幅完整的碑文，收起来日后慢慢参。",
+        "ok": {
+          "cult": 24,
+          "stones": 12
+        },
+        "failText": "拓到一半纸破了，前功尽弃，你累得腰酸背痛。",
+        "fail": {
+          "hp": -6,
+          "mp": -6
+        }
+      },
+      {
+        "label": "参碑悟意",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 87,
+        "okText": "你盯着碑文看了一日，忽有所悟。",
+        "ok": {
+          "cult": 38
+        },
+        "failText": "碑意深奥，你看得头昏脑涨，只记住些皮毛。",
+        "fail": {
+          "cult": 10,
+          "mp": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_medicinal_spring",
+    "commonality": 10,
+    "title": "温泉药浴",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "宗门温泉今日放药浴，名额有限，泡上一泡对筋骨大有好处——挤不挤得进去看运气。",
+    "options": [
+      {
+        "label": "赶早占位",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 68,
+        "okText": "你赶了个大早，舒舒服服泡了头汤，筋骨都松快了。",
+        "ok": {
+          "hp": 15,
+          "cult": 14
+        },
+        "failText": "你去时池子挤得下不去脚，只在边上泡了泡手。",
+        "fail": {
+          "hp": 5
+        }
+      },
+      {
+        "label": "帮药房添药换名额",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 71,
+        "okText": "你帮药房搬了一日药材，管事破例给你留了个晚场名额。",
+        "ok": {
+          "hp": 12,
+          "cult": 10,
+          "karma": 2
+        },
+        "failText": "药材搬完了，晚场名额却早被内门占满，你白忙一场。",
+        "fail": {
+          "mp": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "sect_treasure_vault",
+    "commonality": 10,
+    "title": "夜巡藏宝阁",
+    "art": "sect",
+    "locations": [
+      "sect"
+    ],
+    "desc": "藏宝阁夜里缺个巡值的，据说前夜有黑影在阁外晃——是贼惦记，还是野猫，谁也说不准。",
+    "options": [
+      {
+        "label": "彻夜巡值",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 93,
+        "okText": "你真逮住个翻墙的毛贼，藏宝阁执事重重记了你一功。",
+        "ok": {
+          "stones": 35,
+          "karma": 6,
+          "cult": 12
+        },
+        "failText": "一夜只有野猫，你白熬了一宿，哈欠连天。",
+        "fail": {
+          "mp": -10
+        }
+      },
+      {
+        "label": "布个小警戒阵",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 78,
+        "okText": "你布的警戒阵整夜无事，天亮收阵时执事说布得有模有样。",
+        "ok": {
+          "cult": 18,
+          "stones": 10
+        },
+        "failText": "你布的阵后半夜自己响了，惊得值夜的人全醒了。",
+        "fail": {
+          "karma": -2,
+          "mp": -6
+        }
+      }
+    ]
   }
 ]

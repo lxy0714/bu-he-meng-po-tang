@@ -1,0 +1,1029 @@
+{
+  "activities": {
+    "flowerMeet": {
+      "championStones": 150,
+      "cycleYears": 5,
+      "dcBase": 52,
+      "dcPerRealm": 4,
+      "dcPerRound": 2,
+      "exchangeContribPerPoint": 10,
+      "pointsByWins": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "rounds": 5
+    },
+    "innerTrial": {
+      "dcBase": 58,
+      "dcPerRealm": 3,
+      "fromRankId": "outer"
+    },
+    "rankBoard": {
+      "challengeContrib": 8,
+      "dcBase": 35,
+      "dcPerPowerHalf": 0.5,
+      "monthlyStonesByTier": [
+        50,
+        30,
+        18,
+        8
+      ],
+      "powerBase": 20,
+      "powerJitter": 4,
+      "powerStep": 8,
+      "size": 10,
+      "tierPositions": [
+        1,
+        3,
+        5,
+        10
+      ]
+    },
+    "swordMeet": {
+      "dcBase": 55,
+      "dcPerRealm": 4,
+      "inviteContrib": 100,
+      "inviteRankIdx": 2,
+      "winContrib": 20,
+      "winStones": 60
+    },
+    "tournament": {
+      "dcBase": 50,
+      "dcPerRealm": 4,
+      "dcPerRound": 3,
+      "placements": [
+        {
+          "contrib": 30,
+          "minWins": 3,
+          "name": "夺魁",
+          "stones": 120,
+          "technique": true
+        },
+        {
+          "contrib": 18,
+          "minWins": 2,
+          "name": "名列前茅",
+          "stones": 70,
+          "technique": false
+        },
+        {
+          "contrib": 10,
+          "minWins": 1,
+          "name": "中游",
+          "stones": 35,
+          "technique": false
+        },
+        {
+          "contrib": 4,
+          "minWins": 0,
+          "name": "末席",
+          "stones": 10,
+          "technique": false
+        }
+      ],
+      "rounds": 3,
+      "techniqueFallbackStones": 80
+    }
+  },
+  "grounds": {
+    "buildings": [
+      {
+        "buildMonths": 4,
+        "costStones": 150,
+        "desc": "在洞府旁辟一处安身的家园，休整时心神安宁、回复更足。",
+        "effectText": "休整回复 +20%",
+        "id": "home",
+        "name": "家园"
+      },
+      {
+        "buildMonths": 5,
+        "costStones": 200,
+        "desc": "开一间小酒馆，往来散修在此歇脚，家长里短与山外消息都从这里过。",
+        "effectText": "每 6 个月得一回情报：灵石 +15（在宗门时另得贡献 +3）",
+        "id": "tavern",
+        "name": "酒馆"
+      },
+      {
+        "buildMonths": 5,
+        "costStones": 180,
+        "desc": "养几匹脚力好的灵马，出门远行省下不少脚程。",
+        "effectText": "旅行耗时 −25%",
+        "id": "stable",
+        "name": "马厩"
+      },
+      {
+        "buildMonths": 6,
+        "costStones": 220,
+        "desc": "辟一间石牢，结了仇的对头擒来关押——仇敌被关着，自然没法再含恨寻仇。",
+        "effectText": "可关押结仇敌手：关押期间该敌手的结仇难度加成失效",
+        "id": "prison",
+        "name": "牢房"
+      }
+    ],
+    "homeRestHealBonusPct": 20,
+    "maxPlots": 4,
+    "stableTravelCutPct": 25,
+    "tavernContrib": 3,
+    "tavernIntelMonths": 6,
+    "tavernStones": 15
+  },
+  "squad": {
+    "bonusCap": 12,
+    "cultDivisor": 200,
+    "growthMult": 0.5,
+    "injuryMonths": 6,
+    "maxMembers": 6,
+    "perRealmBonus": 2
+  },
+  "disciples": {
+    "aptitudes": [
+      {
+        "growthPerMonth": 2,
+        "id": "common",
+        "name": "寻常",
+        "weight": 55,
+        "yieldMult": 1
+      },
+      {
+        "growthPerMonth": 3,
+        "id": "bright",
+        "name": "聪慧",
+        "weight": 28,
+        "yieldMult": 1
+      },
+      {
+        "growthPerMonth": 5,
+        "id": "gifted",
+        "name": "上佳",
+        "weight": 12,
+        "yieldMult": 1.5
+      },
+      {
+        "growthPerMonth": 9,
+        "id": "prodigy",
+        "name": "天骄",
+        "weight": 5,
+        "yieldMult": 2.5
+      }
+    ],
+    "directions": [
+      {
+        "cultMult": 1.6,
+        "id": "cultivate",
+        "name": "苦修",
+        "yieldKind": "none",
+        "yieldPerMonth": 0
+      },
+      {
+        "cultMult": 0.8,
+        "id": "alchemy",
+        "name": "丹道",
+        "yieldKind": "stones",
+        "yieldPerMonth": 1.2
+      },
+      {
+        "cultMult": 0.8,
+        "id": "forge",
+        "name": "器道",
+        "yieldKind": "stones",
+        "yieldPerMonth": 1.5
+      },
+      {
+        "cultMult": 0.9,
+        "id": "farm",
+        "name": "灵植",
+        "yieldKind": "stones",
+        "yieldPerMonth": 0.9
+      },
+      {
+        "cultMult": 0.6,
+        "id": "affairs",
+        "name": "外务",
+        "yieldKind": "contrib",
+        "yieldPerMonth": 0.8
+      }
+    ],
+    "givenNames": [
+      "青禾",
+      "砚秋",
+      "听澜",
+      "照野",
+      "拾光",
+      "南星",
+      "北辰",
+      "云岫",
+      "月白",
+      "霜序",
+      "长汀",
+      "小满",
+      "既白",
+      "未央",
+      "归朴",
+      "守拙",
+      "临渊",
+      "怀瑾",
+      "若愚",
+      "清晏",
+      "景行",
+      "维桢",
+      "兰因",
+      "絮果"
+    ],
+    "lifespanMaxYears": 110,
+    "lifespanMinYears": 60,
+    "realmThresholds": [
+      0,
+      120,
+      360,
+      840,
+      1800,
+      3600,
+      7200,
+      14400,
+      28800
+    ],
+    "recruitContrib": 10,
+    "recruitStones": 60,
+    "rosterCap": 10,
+    "specialties": [
+      "剑术",
+      "丹道",
+      "器道",
+      "灵植",
+      "符箓",
+      "体魄",
+      "神识",
+      "机缘"
+    ],
+    "surnames": [
+      "沈",
+      "陆",
+      "苏",
+      "顾",
+      "江",
+      "楚",
+      "白",
+      "宁",
+      "洛",
+      "裴",
+      "温",
+      "薛",
+      "唐",
+      "柳",
+      "方",
+      "程",
+      "许",
+      "韩",
+      "萧",
+      "叶"
+    ]
+  },
+  "ownSect": {
+    "campaignCooldownMonths": 12,
+    "campaignLoseStones": 30,
+    "campaignRewardBaseStones": 60,
+    "campaignWinBasePct": 55,
+    "defaultName": "云水小派",
+    "foundStones": 500,
+    "minRealmIdx": 1,
+    "upkeepPerMonth": 3
+  },
+  "realmSlots": [
+    {
+      "jadePieceCap": 3,
+      "techniqueCap": 2
+    },
+    {
+      "jadePieceCap": 3,
+      "techniqueCap": 3
+    },
+    {
+      "jadePieceCap": 4,
+      "techniqueCap": 4
+    },
+    {
+      "jadePieceCap": 4,
+      "techniqueCap": 4
+    },
+    {
+      "jadePieceCap": 5,
+      "techniqueCap": 5
+    },
+    {
+      "jadePieceCap": 5,
+      "techniqueCap": 5
+    },
+    {
+      "jadePieceCap": 6,
+      "techniqueCap": 6
+    },
+    {
+      "jadePieceCap": 6,
+      "techniqueCap": 7
+    },
+    {
+      "jadePieceCap": 7,
+      "techniqueCap": 8
+    }
+  ],
+  "treasures": [
+    {
+      "buildMonths": 6,
+      "costStones": 200,
+      "cultPctPerLevel": 3,
+      "desc": "引山中灵脉成泉，泉眼不竭，门下吐纳时灵气自泉眼来。",
+      "id": "spring",
+      "maxLevel": 3,
+      "name": "灵泉"
+    },
+    {
+      "buildMonths": 8,
+      "costStones": 260,
+      "cultPctPerLevel": 2,
+      "desc": "葬历代断剑残锋成冢，剑气纵横，门下在此间悟过剑，也悟过静。",
+      "id": "swordmound",
+      "maxLevel": 3,
+      "name": "剑冢"
+    },
+    {
+      "buildMonths": 8,
+      "costStones": 320,
+      "cultPctPerLevel": 4,
+      "desc": "起阁藏丹、聚火炼药，丹香常年不散，熏得门下根基都稳上三分。",
+      "id": "pillhall",
+      "maxLevel": 3,
+      "name": "丹阁"
+    }
+  ],
+  "zones": {
+    "caps": {
+      "artifact": 60,
+      "avatar": 50,
+      "cave": 90,
+      "law": 90
+    },
+    "names": {
+      "artifact": "本命法宝",
+      "avatar": "分身",
+      "cave": "洞天福地",
+      "law": "法则"
+    },
+    "order": [
+      "law",
+      "artifact",
+      "cave",
+      "avatar"
+    ]
+  },
+  "wars": {
+    "grandMeet": {
+      "cycleYears": 3,
+      "rounds": 4,
+      "dcBase": 54,
+      "dcPerRealm": 4,
+      "dcPerRound": 3,
+      "techniqueFallbackStones": 120,
+      "rivalSects": [
+        "玄霄宫",
+        "太昊门",
+        "沧澜阁",
+        "焚天谷",
+        "白鹿书院",
+        "归元寺"
+      ],
+      "placements": [
+        {
+          "minWins": 4,
+          "name": "大赛魁首",
+          "stones": 300,
+          "contrib": 60,
+          "technique": true
+        },
+        {
+          "minWins": 3,
+          "name": "名列三甲",
+          "stones": 180,
+          "contrib": 40,
+          "technique": false
+        },
+        {
+          "minWins": 2,
+          "name": "中坚",
+          "stones": 100,
+          "contrib": 24,
+          "technique": false
+        },
+        {
+          "minWins": 1,
+          "name": "崭露头角",
+          "stones": 50,
+          "contrib": 12,
+          "technique": false
+        },
+        {
+          "minWins": 0,
+          "name": "参与",
+          "stones": 20,
+          "contrib": 6,
+          "technique": false
+        }
+      ]
+    },
+    "branchMeet": {
+      "cycleYears": 2,
+      "rounds": 3,
+      "dcBase": 52,
+      "dcPerRealm": 4,
+      "dcPerRound": 3,
+      "branches": [
+        {
+          "id": "tongtian",
+          "name": "通天峰",
+          "masterName": "玄清真人",
+          "masterTitle": "通天峰主",
+          "techniqueIds": [
+            "tech_leiyin",
+            "tech_xingchen"
+          ]
+        },
+        {
+          "id": "longshou",
+          "name": "龙首峰",
+          "masterName": "铁冠道人",
+          "masterTitle": "龙首峰主",
+          "techniqueIds": [
+            "tech_jingang",
+            "tech_xuanhuo"
+          ]
+        },
+        {
+          "id": "chaoyang",
+          "name": "朝阳峰",
+          "masterName": "青萝仙子",
+          "masterTitle": "朝阳峰主",
+          "techniqueIds": [
+            "tech_qingmu",
+            "tech_taixu"
+          ]
+        },
+        {
+          "id": "luoxia",
+          "name": "落霞峰",
+          "masterName": "寒汐真人",
+          "masterTitle": "落霞峰主",
+          "techniqueIds": [
+            "tech_bingxin",
+            "tech_taixu"
+          ]
+        },
+        {
+          "id": "fenghui",
+          "name": "风回峰",
+          "masterName": "听风子",
+          "masterTitle": "风回峰主",
+          "techniqueIds": [
+            "tech_xingchen",
+            "tech_bingxin"
+          ]
+        },
+        {
+          "id": "zhuying",
+          "name": "竹影峰",
+          "masterName": "苦竹翁",
+          "masterTitle": "竹影峰主",
+          "techniqueIds": [
+            "tech_qingmu",
+            "tech_fangu"
+          ]
+        },
+        {
+          "id": "yuntai",
+          "name": "云台峰",
+          "masterName": "沧澜客",
+          "masterTitle": "云台峰主",
+          "techniqueIds": [
+            "tech_beiming",
+            "tech_taiyin"
+          ]
+        }
+      ],
+      "prestigeByWins": [
+        0,
+        2,
+        4,
+        7
+      ],
+      "placements": [
+        {
+          "minWins": 3,
+          "name": "会武魁首",
+          "stones": 150,
+          "contrib": 30
+        },
+        {
+          "minWins": 2,
+          "name": "本脉扬眉",
+          "stones": 90,
+          "contrib": 18
+        },
+        {
+          "minWins": 1,
+          "name": "中游",
+          "stones": 45,
+          "contrib": 10
+        },
+        {
+          "minWins": 0,
+          "name": "参与",
+          "stones": 15,
+          "contrib": 4
+        }
+      ]
+    },
+    "sectWar": {
+      "prestigeBase": 50,
+      "prestigeCap": 100,
+      "discipleBonusPer": 1,
+      "discipleBonusCap": 8,
+      "modes": [
+        {
+          "id": "demon",
+          "name": "组队屠魔",
+          "cycleYears": 2,
+          "dcBase": 56,
+          "dcPerRealm": 4,
+          "winPrestige": 6,
+          "losePrestige": 5,
+          "winStones": 120,
+          "winContrib": 25,
+          "desc": "山外魔窟又有魔物窜出，宗门组队清剿——率同门与小队前往屠魔，胜则宗门声望涨、个人得赏，败则声望落。"
+        },
+        {
+          "id": "invasion",
+          "name": "异界入侵",
+          "cycleYears": 3,
+          "dcBase": 60,
+          "dcPerRealm": 4,
+          "winPrestige": 8,
+          "losePrestige": 7,
+          "winStones": 180,
+          "winContrib": 35,
+          "desc": "天外裂隙开启，异界来敌压境，宗门结阵迎击——胜负都记在宗门声望上，封顶有度，不至一战定生死。"
+        }
+      ]
+    },
+    "demonWar": {
+      "minRealmIdx": 3,
+      "rounds": 5,
+      "dcBase": 62,
+      "dcPerRealm": 3,
+      "dcPerRound": 2,
+      "winPrestige": 15,
+      "losePrestige": 10,
+      "winStonesPerWin": 60,
+      "championStones": 400,
+      "championContrib": 80,
+      "warDcShift": 3
+    }
+  },
+  "missions": {
+    "errand": {
+      "name": "外出办差",
+      "months": 3,
+      "costStones": 0,
+      "stonesBase": 20,
+      "stonesPerRealm": 15,
+      "desc": "派弟子外出办差攒资源：办差期间该弟子不可修炼、不产出、不可编入小队；归来带回灵石，收益按弟子境界结算，安全返回。"
+    },
+    "realm": {
+      "name": "下秘境",
+      "months": 6,
+      "costStones": 20,
+      "stonesBase": 60,
+      "stonesPerRealm": 40,
+      "surviveBasePct": 62,
+      "survivePerRealmPct": 8,
+      "surviveCapPct": 95,
+      "desc": "派弟子下秘境搏机缘：盘缠灵石 20；秘境期间该弟子不可修炼、不产出、不可编入小队；归来收益按弟子境界结算——但秘境凶险，弟子可能回不来（永久损失），境界越高生还率越高，派人之前先想清楚。"
+    }
+  },
+  "special": {
+    "name": "青云剑阵参悟",
+    "dcBase": 55,
+    "dcPerRealm": 3,
+    "cultGain": 45,
+    "contribGain": 8,
+    "prestigeGain": 2,
+    "failHpLoss": 8,
+    "desc": "青云专属动作：入演武场剑阵参悟剑意（每年至多一次）——成了修为、贡献、宗门声望俱涨，败了也只是被剑气所伤。"
+  },
+  "mentorship": {
+    "minContrib": 30,
+    "minRealmIdx": 0,
+    "consultCultBase": 25,
+    "consultCultPerRealm": 10,
+    "consultContrib": 2,
+    "desc": "拜入分峰座下名师门下（U-178）：先选分脉定师父人选（U-179），贡献与境界达标后正式拜师——师父的专属功法池经传功开放，每年可向师父请教一次。"
+  },
+  "favors": {
+    "giftStones": 15,
+    "giftFavor": 8,
+    "helpFavor": 12,
+    "cap": 100,
+    "aidThreshold": 60,
+    "aidCombatBonus": 3,
+    "aidExploreBonus": 3,
+    "desc": "师门人情网（U-180）：与门下同门（弟子）逐人记人情——赠礼/帮忙累积，人情够高时该同门在斗法与探索中援手（判定加成）。人情只在本世有效。"
+  },
+  "rebuild": {
+    "siteName": "雾谷旧宗",
+    "takeoverStones": 150,
+    "prosperityCap": 100,
+    "incomeDivisor": 25,
+    "rewardLegacyPoints": 3,
+    "rewardStones": 300,
+    "desc": "重建破败宗门（U-171）：在听涛洞府旁的雾谷接手一处近乎毁灭的旧宗门，投入灵石与时间种田、烹饪、建造装饰，繁荣度随建设进度涨，繁荣满格即重建完成。与自建门派（U-140）的经营账分开记：这边只记繁荣度。",
+    "builds": [
+      {
+        "id": "fields",
+        "name": "开垦灵田",
+        "desc": "把荒了的灵田重新开垦出来，种上灵谷——村落有了活计，繁荣自来。",
+        "costStones": 120,
+        "prosperity": 25
+      },
+      {
+        "id": "kitchen",
+        "name": "重开灶房",
+        "desc": "修灶台、添厨具，请回散落的厨修——烟火气是繁荣的头一桩。",
+        "costStones": 100,
+        "prosperity": 20
+      },
+      {
+        "id": "halls",
+        "name": "修缮殿宇",
+        "desc": "补瓦描梁，把塌了半边的殿宇修回旧观，旧宗门的体面先立起来。",
+        "costStones": 200,
+        "prosperity": 30
+      },
+      {
+        "id": "garden",
+        "name": "栽花植木",
+        "desc": "沿山道栽花植木、修整园林——装饰虽小，过路人一眼就知道这地方活过来了。",
+        "costStones": 80,
+        "prosperity": 15
+      },
+      {
+        "id": "stele",
+        "name": "重立山门碑",
+        "desc": "把倒伏的山门碑扶正重刻——碑立起来，雾谷旧宗这个名字才算重新挂出去。",
+        "costStones": 150,
+        "prosperity": 25
+      }
+    ]
+  },
+  "facilities": [
+    {
+      "id": "xianfu",
+      "name": "仙府静室",
+      "desc": "宗门内的仙府静室：灵气汇聚之地，在此清修事半功倍（修炼加成入洞天福地乘区）。",
+      "kind": "cult",
+      "costStones": 300,
+      "buildMonths": 6,
+      "maxLevel": 3,
+      "pctPerLevel": 4
+    },
+    {
+      "id": "danfang",
+      "name": "造物丹房",
+      "desc": "造物设施：规制化的丹房，炉具药柜一应俱全——炼丹成功收益按等级放大。",
+      "kind": "alchemy",
+      "costStones": 220,
+      "buildMonths": 5,
+      "maxLevel": 3,
+      "pctPerLevel": 8
+    },
+    {
+      "id": "duanzao",
+      "name": "造物铸坊",
+      "desc": "造物设施：地火铸坊，锤台淬池齐备——炼器成功收益按等级放大。",
+      "kind": "forge",
+      "costStones": 220,
+      "buildMonths": 5,
+      "maxLevel": 3,
+      "pctPerLevel": 8
+    },
+    {
+      "id": "lingpu",
+      "name": "造物灵圃",
+      "desc": "造物设施：引灵泉灌溉的灵圃——灵田劳作成功收益按等级放大。",
+      "kind": "farm",
+      "costStones": 180,
+      "buildMonths": 4,
+      "maxLevel": 3,
+      "pctPerLevel": 8
+    },
+    {
+      "id": "yuchi",
+      "name": "造物渔矶",
+      "desc": "造物设施：临渊渔矶，静水深流——垂钓成功收益按等级放大。",
+      "kind": "fish",
+      "costStones": 180,
+      "buildMonths": 4,
+      "maxLevel": 3,
+      "pctPerLevel": 8
+    }
+  ],
+  "craftPosts": {
+    "desc": "副职声望入宗任职（U-186）：副职等级达标后可申请入宗任职——未入宗者放弃散修身份、凭手艺直接入宗定阶；任职后可在宗门里接任职差事领俸禄与贡献。",
+    "posts": [
+      {
+        "id": "dan_tang",
+        "craftKind": "alchemy",
+        "name": "丹堂执事",
+        "minLevel": 3,
+        "rankId": "inner",
+        "stipendBonus": 40,
+        "taskContrib": 6,
+        "taskStones": 25
+      },
+      {
+        "id": "qi_tang",
+        "craftKind": "forge",
+        "name": "器堂执事",
+        "minLevel": 3,
+        "rankId": "inner",
+        "stipendBonus": 40,
+        "taskContrib": 6,
+        "taskStones": 25
+      },
+      {
+        "id": "tian_tang",
+        "craftKind": "farm",
+        "name": "田堂执事",
+        "minLevel": 3,
+        "rankId": "inner",
+        "stipendBonus": 30,
+        "taskContrib": 5,
+        "taskStones": 20
+      },
+      {
+        "id": "yu_tang",
+        "craftKind": "fish",
+        "name": "渔堂执事",
+        "minLevel": 3,
+        "rankId": "inner",
+        "stipendBonus": 30,
+        "taskContrib": 5,
+        "taskStones": 20
+      }
+    ]
+  },
+  "champion": {
+    "minRankIdx": 3,
+    "minRealmIdx": 3,
+    "rounds": 4,
+    "dcBase": 58,
+    "dcPerRealm": 4,
+    "dcPerRound": 3,
+    "winRankId": "holy",
+    "supportStones": 500,
+    "supportContrib": 100,
+    "desc": "圣子争锋（U-188）：真传以上、元婴以上才有候选资格——多轮斗法决出圣子，胜者得圣子之位与宗门资源扶持，败者保留候选资格、来年再争。圣子之位每世唯一。",
+    "placements": [
+      {
+        "minWins": 4,
+        "name": "圣子登位",
+        "stones": 500,
+        "contrib": 100,
+        "crown": true
+      },
+      {
+        "minWins": 3,
+        "name": "争锋亚席",
+        "stones": 200,
+        "contrib": 40,
+        "crown": false
+      },
+      {
+        "minWins": 2,
+        "name": "争锋中游",
+        "stones": 80,
+        "contrib": 18,
+        "crown": false
+      },
+      {
+        "minWins": 1,
+        "name": "争锋末席",
+        "stones": 40,
+        "contrib": 10,
+        "crown": false
+      },
+      {
+        "minWins": 0,
+        "name": "争锋参与",
+        "stones": 15,
+        "contrib": 5,
+        "crown": false
+      }
+    ]
+  },
+  "tribeFall": {
+    "chancePct": 10,
+    "stonesLossPct": 50,
+    "legacyPoints": 2,
+    "enemyIds": [
+      "e_robber",
+      "e_wolf",
+      "e_bear",
+      "e_python"
+    ],
+    "desc": "部落覆灭开局（U-183）：降生时小概率抽中——出身部落被仇敌踏破，开局失去部落庇护与半数灵石，复仇目标写入因果清单；亲手击败仇敌了结此仇，得传承点与一段记忆碎片线索。"
+  },
+  "shelter": {
+    "desc": "宗门庇护与避劫抉择（U-192）：封神榜威胁临近，截教门下必须站队——留宗受庇护（先办一桩宗门差事立信，庇护给斗法/探索判定加成，但卷入教派争斗、宗门声望按月被争斗消磨），或出宗避劫（脱离宗门、失去一切宗门加成与师承，独自面对榜上风波）。抉择本世落定、不可反悔。",
+    "minRealmIdx": 1,
+    "taskContribCost": 40,
+    "shelterCombatBonus": 4,
+    "shelterExploreBonus": 4,
+    "strifePrestigeLoss": 5,
+    "strifeMonths": 12
+  },
+  "declinedHeritage": {
+    "desc": "没落传承开局（U-193）：降生时小概率抽中——出身的没落大派只剩炼气小门、在边荒偏僻之地扎根：宗门资源极少、没有高阶功法可学；但门中保留一条高阶传承线索，按线索三步（立信/寻迹/叩关）逐步推进，走到最后一步即可承袭线索尽头的高阶功法。线索进度进存档、本世有效。（口径注：『宗门资源极少』指门中拮据的处境，不没收角色个人灵石——个人盘缠与庄园福荫/构筑折石等跨世口径互不相干。）",
+    "chancePct": 10,
+    "steps": [
+      {
+        "name": "立信",
+        "desc": "先在宗门里挣下脸面：为门中办差积攒贡献，证明你不是来混饭吃的——老掌门才会把线索的头一截交给你。",
+        "contribCost": 30
+      },
+      {
+        "name": "寻迹",
+        "desc": "按老掌门给的残图去寻访旧址：再积攒一截贡献作寻访盘缠与打点，线索的第二截随之显形。",
+        "contribCost": 80
+      },
+      {
+        "name": "叩关",
+        "desc": "线索尽头是没落大派当年的传承密地：备齐最后一截贡献作叩关之礼，密地开启、高阶传承当面承袭。",
+        "contribCost": 160
+      }
+    ],
+    "techniqueIds": [
+      "tech_taiyin",
+      "tech_hundun"
+    ]
+  },
+  "bottleneck": {
+    "desc": "宗门瓶颈期（U-194）：门庭整体境界长期停滞——连续多世止步境界未超过历史峰值，瓶颈期随之触发：停滞期间门下弟子产出下降三成；须在洞府或山门寻访一桩破境机缘（耗灵石与行动点、按探索判定掷定），机缘到手瓶颈方解；本世止步境界超过历史峰值亦自动破瓶颈。",
+    "stagnantLivesThreshold": 3,
+    "yieldPenaltyPct": 30,
+    "opportunityStones": 200,
+    "opportunityDcBase": 55,
+    "opportunityDcPerRealm": 3,
+    "opportunityCultGain": 60
+  },
+  "generations": {
+    "desc": "辈分与任期制（U-195）：门中按四十年一辈排辈分——能修炼者才给辈分，弟子年岁每满四十年进一辈；值年执事按任期轮换（十年一任）：辈分最高者当值（同辈取修为最高），任满轮换。辈分定份额：轮回结算群像里后人按辈分分承门中余荫，值年执事的派驻产出另按份额加成。",
+    "yearsPerGeneration": 40,
+    "termYears": 10,
+    "shareBonusPct": 50
+  },
+  "stations": {
+    "desc": "派驻循环任务（U-197）：派门下弟子驻守世俗县城——派驻期间该弟子不可修炼、不可出战、不可再领差遣，改为按月产出灵石（灵米折石并入）：产出与人力挂钩，按弟子境界结算，值年执事另有份额加成。随时可召回，召回后恢复修炼。",
+    "stonesBase": 6,
+    "stonesPerRealm": 4
+  },
+  "rootTest": {
+    "desc": "测灵根循环任务（U-198）：每年一度为门墙周边的的新生儿测灵根——耗行动点与灵石，一次测一批；检出有灵根的孩子可直接收入门下为弟子（名册满员则只记名待下回），资质按招募同一张权重表定。检出率封顶，避免弟子泛滥。",
+    "costStones": 30,
+    "newborns": 6,
+    "rootChancePct": 18
+  },
+  "growthLines": {
+    "desc": "多条成长线（U-199）：宗门面板拆成产业 / 人才 / 声望三条成长线——各线独立升级、互不替代，每条线都要分别投入灵石与时间（办一桩宗门差事的工夫），不再只靠主角个人武力撑门面。产业线放大门下弟子的灵石产出；人才线扩名册、广纳门人；声望线按月积攒宗门声望。三线本世经营、轮回重起。",
+    "maxLevel": 5,
+    "costBase": 80,
+    "costGrowth": 60,
+    "industryYieldPctPerLevel": 8,
+    "talentRosterPerLevel": 1,
+    "prestigePerLevelPerMonth": 1,
+    "lines": [
+      {
+        "id": "industry",
+        "name": "产业",
+        "desc": "灵田、坊市、矿脉——门中的产业越厚，弟子营生上缴的灵石越多（每级 +8%）。"
+      },
+      {
+        "id": "talent",
+        "name": "人才",
+        "desc": "广开山门、延揽人才——名册每级多容一人，门人是宗门的根（每级名册 +1）。"
+      },
+      {
+        "id": "prestige",
+        "name": "声望",
+        "desc": "行善、讲法、护一方水土——声望按月自积（每级每月 +1，封顶为止），是宗门在修真界的脸面。"
+      }
+    ]
+  },
+  "ledger": {
+    "desc": "月度收支账（U-200）：自建门派每月自动结算——收入是弟子营生与派驻的上缴，支出是山门维护与门下弟子的月俸（俸禄）。账上灵石不足以发俸时先尽数补发、余下记欠，欠俸的月份里弟子忠诚下降；忠诚见底的弟子会自行离宗——门派经营，先得养得起人。",
+    "stipendPerDisciplePerMonth": 2,
+    "loyaltyDropPerUnpaidMonth": 12,
+    "loyaltyRecoverPerPaidMonth": 4,
+    "loyaltyMax": 100
+  },
+  "apprentice": {
+    "desc": "收徒与传承（U-206/U-207）：境界达金丹后可收一名亲传徒弟——收徒耗灵石，徒弟随年月成长；可指定徒弟继承你一门功法与一件法宝的摹本（你保留原件、徒弟得摹本，摹本不复制任何永久加成）。你陨落后，活着的徒弟会成为下一世的接引人（指引你取回遗藏）或遗藏守护者（替你守住前世遗藏），在下一世等你去寻他。",
+    "minRealmIdx": 2,
+    "takeStones": 120,
+    "growthCultPerMonth": 1.5,
+    "lifespanYears": 70,
+    "bondGuideStones": 60,
+    "bondGuideCult": 40,
+    "bondGuardianStones": 80
+  },
+  "precepts": {
+    "desc": "宗门戒律与审判（U-208）：门规戒律成表——弟子外出办差归来时若犯了戒（贪墨、斗殴、误事、私自下山等），记一笔待审；由你亲自审判：罚灵石（由门中公账出）、罚闭关（闭关期间不修炼不产出）或逐出师门（声望受损）。屡犯者（犯戒达三回）自动逐出——戒律立着，门墙才不散。",
+    "infractionChancePct": 25,
+    "fineStones": 30,
+    "seclusionMonths": 3,
+    "expelThreshold": 3,
+    "prestigeLossOnExpel": 5,
+    "list": [
+      {
+        "id": "greed",
+        "name": "戒贪墨",
+        "desc": "办差经手财物，不得中饱私囊。"
+      },
+      {
+        "id": "brawl",
+        "name": "戒斗殴",
+        "desc": "同门之间、私下外出，不得与人斗殴生事。"
+      },
+      {
+        "id": "duty",
+        "name": "戒误事",
+        "desc": "领了差事须按期办妥，不得敷衍误事。"
+      },
+      {
+        "id": "leave",
+        "name": "戒私自下山",
+        "desc": "无令不得私自下山、夜不归宿。"
+      }
+    ]
+  },
+  "statusLegacy": {
+    "desc": "宗门地位随轮回爬升（U-210）：你在宗门里爬到的位阶不会随一世终了清零——轮回结算时记下你历世在宗门的最高位阶；下一世再拜入青云宗时，山门认这份隔世资历：按位阶折算初始宗门贡献与宗门声望，位阶够高时准入定阶再上提一阶（封顶内门，真传与长老仍须凭本事挣）。修为一成与记忆保留率不因此改动。",
+    "contribPerRankIdx": 15,
+    "prestigePerRankIdx": 4,
+    "bumpMinRankIdx": 2,
+    "bumpCapRankIdx": 2
+  },
+  "spiritArray": {
+    "costStones": [
+      80,
+      160,
+      280,
+      450,
+      700
+    ],
+    "growthPctPerLevel": 12,
+    "maxLevel": 5,
+    "yieldPctPerLevel": 6
+  },
+  "discipleCraft": {
+    "months": 6,
+    "specialtyBonus": 25,
+    "aptitudeScore": {
+      "common": 0,
+      "bright": 10,
+      "gifted": 25,
+      "prodigy": 45
+    },
+    "quality": [
+      {
+        "minScore": 130,
+        "name": "上品",
+        "pillCount": 6,
+        "artifactTier": 3
+      },
+      {
+        "minScore": 90,
+        "name": "中品",
+        "pillCount": 4,
+        "artifactTier": 2
+      },
+      {
+        "minScore": 0,
+        "name": "下品",
+        "pillCount": 2,
+        "artifactTier": 1
+      }
+    ],
+    "forgeFallbackStones": 60
+  }
+}

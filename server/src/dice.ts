@@ -587,3 +587,29 @@ export function breakthroughPityModifier(holder: { breakFails: number }): CheckM
     afterRoll(ctx) { holder.breakFails = ctx.success ? 0 : holder.breakFails + 1; },
   };
 }
+
+// 第 20 批 U-120 化凡感悟：道境感悟按档减突破难度——只在掷骰
+// 前钩子减难度，不消耗（感悟是道境状态、不是次数品）；减免量
+// 由调用方按配置档现算传入（daoInsightDcDown），无减免时调用
+// 方不挂此 modifier（与无感悟时逐字不变）。
+export function daoInsightModifier(dcDown: number): CheckModifier {
+  return {
+    name: "dao-insight",
+    label: "道境感悟",
+    beforeRoll(ctx) { ctx.dc -= dcDown; },
+  };
+}
+
+// 第 20 批 U-097 前世感悟：记忆保留成功给的一次性感悟——下一
+// 次突破判定减难度（量由调用方按配置传入），掷骰后无论成败消
+// 耗一次（只降一次突破难度）；次数为 0 时调用方不挂此
+// modifier。预览侧只走 runModifiersBefore、不触发消耗。
+export function pastInsightModifier(holder: { pastInsightCharges: number }, dcDown: number): CheckModifier {
+  let applied = false;
+  return {
+    name: "past-life-insight",
+    label: "前世感悟",
+    beforeRoll(ctx) { if ((holder.pastInsightCharges ?? 0) > 0) { ctx.dc -= dcDown; applied = true; } },
+    afterRoll() { if (applied) holder.pastInsightCharges = Math.max(0, (holder.pastInsightCharges ?? 0) - 1); },
+  };
+}

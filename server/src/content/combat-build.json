@@ -1,0 +1,1470 @@
+{
+ "artifactTags": {
+  "armor": [
+   {
+    "name": "玄甲",
+    "school": "体"
+   }
+  ],
+  "ban_breaker": [
+   {
+    "name": "破禁",
+    "school": "剑"
+   }
+  ],
+  "bell": [
+   {
+    "name": "镇魂",
+    "school": "法"
+   }
+  ],
+  "cave_array": [
+   {
+    "name": "聚灵",
+    "school": "法"
+   }
+  ],
+  "concord_knot": [
+   {
+    "name": "同心",
+    "school": "法"
+   }
+  ],
+  "emperor_bell": [
+   {
+    "name": "帝威",
+    "school": "剑"
+   },
+   {
+    "name": "镇魂",
+    "school": "法"
+   }
+  ],
+  "enlightenment_mat": [
+   {
+    "name": "悟道",
+    "school": "法"
+   }
+  ],
+  "escape_shuttle": [
+   {
+    "name": "遁光",
+    "school": "体"
+   }
+  ],
+  "forge_hammer": [
+   {
+    "name": "铸心",
+    "school": "体"
+   }
+  ],
+  "gourd": [
+   {
+    "name": "纳灵",
+    "school": "法"
+   }
+  ],
+  "jade_cauldron": [
+   {
+    "name": "丹火",
+    "school": "法"
+   },
+   {
+    "name": "火灵",
+    "school": "法"
+   }
+  ],
+  "mirror": [
+   {
+    "name": "照真",
+    "school": "法"
+   }
+  ],
+  "moon_rod": [
+   {
+    "name": "钓月",
+    "school": "法"
+   }
+  ],
+  "needle": [
+   {
+    "name": "诛仙",
+    "school": "剑"
+   },
+   {
+    "name": "破空",
+    "school": "剑"
+   }
+  ],
+  "pill_king_cauldron": [
+   {
+    "name": "药王",
+    "school": "法"
+   },
+   {
+    "name": "丹火",
+    "school": "法"
+   }
+  ],
+  "purity_lotus": [
+   {
+    "name": "净业",
+    "school": "法"
+   }
+  ],
+  "reincarnation_disk": [
+   {
+    "name": "轮回",
+    "school": "法"
+   }
+  ],
+  "rhino_horn": [
+   {
+    "name": "灵犀",
+    "school": "法"
+   }
+  ],
+  "sect_token": [
+   {
+    "name": "功勋",
+    "school": "剑"
+   }
+  ],
+  "soul_tower": [
+   {
+    "name": "镇魂",
+    "school": "法"
+   }
+  ],
+  "spirit_banner": [
+   {
+    "name": "聚灵",
+    "school": "法"
+   }
+  ],
+  "spirit_hoe": [
+   {
+    "name": "青禾",
+    "school": "体"
+   }
+  ],
+  "spring_pendant": [
+   {
+    "name": "回春",
+    "school": "法"
+   }
+  ],
+  "sword": [
+   {
+    "name": "剑气",
+    "school": "剑"
+   }
+  ],
+  "thunder_orb": [
+   {
+    "name": "天罚",
+    "school": "法"
+   },
+   {
+    "name": "雷灵",
+    "school": "法"
+   }
+  ],
+  "treasure_compass": [
+   {
+    "name": "寻踪",
+    "school": "法"
+   }
+  ],
+  "tribulation_umbrella": [
+   {
+    "name": "护劫",
+    "school": "体"
+   }
+  ],
+  "undying_lamp": [
+   {
+    "name": "不灭",
+    "school": "体"
+   }
+  ],
+  "wealth_basin": [
+   {
+    "name": "聚宝",
+    "school": "法"
+   }
+  ]
+ },
+ "assist": {
+  "bonusCap": 18,
+  "cooldownMonths": 6,
+  "failBondLoss": 2,
+  "powerBase": 10,
+  "powerPerRealm": 8,
+  "tiers": [
+   {
+    "chancePct": 55,
+    "minBond": 30,
+    "powerPct": 30
+   },
+   {
+    "chancePct": 75,
+    "minBond": 55,
+    "powerPct": 45
+   },
+   {
+    "chancePct": 90,
+    "minBond": 80,
+    "powerPct": 60
+   }
+  ]
+ },
+ "bosses": {
+  "tiers": [
+   {
+    "cooldownMonths": 6,
+    "desc": "单人可打的守谷魔猿王",
+    "id": "personal",
+    "mightBase": 26,
+    "mightPerRealm": 10,
+    "name": "个人 Boss · 裂谷魔猿王",
+    "needsAssist": false,
+    "reqRealmIdx": 0,
+    "rewardCult": 40,
+    "rewardStones": 80,
+    "tierAdd": 1
+   },
+   {
+    "cooldownMonths": 9,
+    "desc": "需先邀一位道友助战（U-335 预约在身）才肯现身",
+    "id": "multi",
+    "mightBase": 40,
+    "mightPerRealm": 12,
+    "name": "多人 Boss · 双头蛟君",
+    "needsAssist": true,
+    "reqRealmIdx": 1,
+    "rewardCult": 90,
+    "rewardStones": 180,
+    "tierAdd": 2
+   },
+   {
+    "cooldownMonths": 12,
+    "desc": "单人跑团内以高难度模拟强敌呈现的跨服 Boss（明示模拟）",
+    "id": "cross",
+    "mightBase": 58,
+    "mightPerRealm": 14,
+    "name": "跨服 Boss · 九幽天魔（模拟）",
+    "needsAssist": false,
+    "reqRealmIdx": 2,
+    "rewardCult": 180,
+    "rewardStones": 360,
+    "tierAdd": 3
+   }
+  ]
+ },
+ "cards": [
+  {
+   "bonus": 4,
+   "desc": "炼气起手式：斗法判定 +4。",
+   "dmgReducePct": 0,
+   "id": "card_strike",
+   "name": "裂石掌",
+   "unlockRealmIdx": 0,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 2,
+   "desc": "炼气护身式：斗法判定 +2，败北所受伤害 −15%。",
+   "dmgReducePct": 15,
+   "id": "card_guard",
+   "name": "铁布衫",
+   "unlockRealmIdx": 0,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 6,
+   "desc": "筑基身法：斗法判定 +6。",
+   "dmgReducePct": 0,
+   "id": "card_gale",
+   "name": "追风步",
+   "unlockRealmIdx": 1,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 3,
+   "desc": "筑基巧手：斗法判定 +3，获胜缴获灵石 +20%。",
+   "dmgReducePct": 0,
+   "id": "card_greed",
+   "name": "探囊手",
+   "unlockRealmIdx": 1,
+   "winStonesPct": 20
+  },
+  {
+   "bonus": 8,
+   "desc": "金丹剑招：斗法判定 +8。",
+   "dmgReducePct": 0,
+   "id": "card_swordqi",
+   "name": "剑气纵横",
+   "unlockRealmIdx": 2,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 5,
+   "desc": "金丹守式：斗法判定 +5，败北所受伤害 −25%。",
+   "dmgReducePct": 25,
+   "id": "card_tortoise",
+   "name": "玄武守",
+   "unlockRealmIdx": 2,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 10,
+   "desc": "元婴秘术：斗法判定 +10。",
+   "dmgReducePct": 0,
+   "id": "card_soulflame",
+   "name": "离火焚魂",
+   "unlockRealmIdx": 3,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 6,
+   "desc": "元婴夺宝式：斗法判定 +6，获胜缴获灵石 +35%。",
+   "dmgReducePct": 0,
+   "id": "card_plunder",
+   "name": "鲸吞式",
+   "unlockRealmIdx": 3,
+   "winStonesPct": 35
+  },
+  {
+   "bonus": 12,
+   "desc": "化神步法：斗法判定 +12，败北所受伤害 −10%。",
+   "dmgReducePct": 10,
+   "id": "card_voidstep",
+   "name": "虚空步",
+   "unlockRealmIdx": 4,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 13,
+   "desc": "化神杀招：斗法判定 +13。",
+   "dmgReducePct": 0,
+   "id": "card_starfall",
+   "name": "星陨击",
+   "unlockRealmIdx": 4,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 9,
+   "desc": "炼虚体变：斗法判定 +9，败北所受伤害 −35%。",
+   "dmgReducePct": 35,
+   "id": "card_dragonhide",
+   "name": "龙鳞变",
+   "unlockRealmIdx": 5,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 14,
+   "desc": "炼虚印法：斗法判定 +14。",
+   "dmgReducePct": 0,
+   "id": "card_heavenpress",
+   "name": "镇天印",
+   "unlockRealmIdx": 5,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 16,
+   "desc": "合体斩击：斗法判定 +16。",
+   "dmgReducePct": 0,
+   "id": "card_worldrend",
+   "name": "裂界斩",
+   "unlockRealmIdx": 6,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 11,
+   "desc": "合体金身：斗法判定 +11，败北所受伤害 −40%。",
+   "dmgReducePct": 40,
+   "id": "card_goldbody",
+   "name": "不灭金身",
+   "unlockRealmIdx": 6,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 18,
+   "desc": "大乘道术：斗法判定 +18，获胜缴获灵石 +15%。",
+   "dmgReducePct": 0,
+   "id": "card_daoecho",
+   "name": "道音回响",
+   "unlockRealmIdx": 7,
+   "winStonesPct": 15
+  },
+  {
+   "bonus": 19,
+   "desc": "大乘指法：斗法判定 +19，败北所受伤害 −15%。",
+   "dmgReducePct": 15,
+   "id": "card_ninecalamity",
+   "name": "九劫指",
+   "unlockRealmIdx": 7,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 22,
+   "desc": "渡劫绝学：斗法判定 +22。",
+   "dmgReducePct": 0,
+   "id": "card_ascendstrike",
+   "name": "飞升一击",
+   "unlockRealmIdx": 8,
+   "winStonesPct": 0
+  },
+  {
+   "bonus": 14,
+   "desc": "渡劫护体：斗法判定 +14，缴获灵石 +20%，败北伤害 −40%。",
+   "dmgReducePct": 40,
+   "id": "card_chaosward",
+   "name": "混沌护体",
+   "unlockRealmIdx": 8,
+   "winStonesPct": 20
+  }
+ ],
+ "combos": [
+  {
+   "bonus": 8,
+   "id": "combo_qingyu",
+   "minBond": 40,
+   "name": "青玉合璧",
+   "npcIds": [
+    "npc_liu",
+    "npc_wen"
+   ],
+   "skillName": "青玉双绝",
+   "skillStones": 40
+  },
+  {
+   "bonus": 8,
+   "id": "combo_ironwall",
+   "minBond": 40,
+   "name": "铁壁双雄",
+   "npcIds": [
+    "npc_zhao",
+    "npc_tiesan"
+   ],
+   "skillName": "铁壁合围",
+   "skillStones": 40
+  },
+  {
+   "bonus": 10,
+   "id": "combo_buddha",
+   "minBond": 40,
+   "name": "佛门双圣",
+   "npcIds": [
+    "npc_huiming",
+    "npc_sweeper"
+   ],
+   "skillName": "佛光普照",
+   "skillStones": 60
+  },
+  {
+   "bonus": 10,
+   "id": "combo_lightdark",
+   "minBond": 40,
+   "name": "明暗双骄",
+   "npcIds": [
+    "npc_lujz",
+    "npc_yewuhen"
+   ],
+   "skillName": "明暗交刺",
+   "skillStones": 60
+  }
+ ],
+ "dantian": {
+  "gradeGrids": {
+   "凡": 1,
+   "地": 3,
+   "天": 3,
+   "玄": 2,
+   "黄": 1
+  },
+  "gridsByRealmIdx": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   11,
+   12
+  ],
+  "schoolByTech": {
+   "tech_beiming": "法",
+   "tech_bingxin": "法",
+   "tech_fangu": "体",
+   "tech_hundun": "法",
+   "tech_jingang": "体",
+   "tech_jiumi": "剑",
+   "tech_leiyin": "剑",
+   "tech_qingmu": "法",
+   "tech_taixu": "法",
+   "tech_taiyin": "法",
+   "tech_xingchen": "法",
+   "tech_xuanhuo": "体"
+  }
+ },
+ "decks": {
+  "auxCards": 4,
+  "auxSchools": [
+   {
+    "desc": "辅助派炼丹：牌组带丹药底子，败北伤害 −10%",
+    "id": "dan",
+    "kind": "reduce",
+    "name": "炼丹",
+    "value": 10
+   },
+   {
+    "desc": "辅助派炼器：器锋入组，判定 +3",
+    "id": "qi",
+    "kind": "bonus",
+    "name": "炼器",
+    "value": 3
+   },
+   {
+    "desc": "辅助派行商：眼毒手快，获胜缴获灵石 +15%",
+    "id": "shang",
+    "kind": "stones",
+    "name": "行商",
+    "value": 15
+   },
+   {
+    "desc": "辅助派悟道：战中悟道，获胜修为 +15%",
+    "id": "wu",
+    "kind": "cult",
+    "name": "悟道",
+    "value": 15
+   }
+  ],
+  "drawCount": 3,
+  "mainCards": 6,
+  "mainSchools": [
+   {
+    "beats": "法",
+    "cards": [
+     {
+      "bonus": 3,
+      "name": "破空式"
+     },
+     {
+      "bonus": 2,
+      "name": "流云式"
+     },
+     {
+      "bonus": 4,
+      "name": "裂帛式"
+     },
+     {
+      "bonus": 2,
+      "name": "归鞘式"
+     },
+     {
+      "bonus": 5,
+      "name": "惊鸿式"
+     },
+     {
+      "bonus": 4,
+      "name": "万剑式"
+     }
+    ],
+    "id": "jian",
+    "losesTo": "体",
+    "name": "剑修"
+   },
+   {
+    "beats": "体",
+    "cards": [
+     {
+      "bonus": 3,
+      "name": "引雷诀"
+     },
+     {
+      "bonus": 2,
+      "name": "寒霜诀"
+     },
+     {
+      "bonus": 4,
+      "name": "焚天诀"
+     },
+     {
+      "bonus": 2,
+      "name": "缚地诀"
+     },
+     {
+      "bonus": 5,
+      "name": "星陨诀"
+     },
+     {
+      "bonus": 4,
+      "name": "太虚诀"
+     }
+    ],
+    "id": "fa",
+    "losesTo": "剑",
+    "name": "法修"
+   },
+   {
+    "beats": "剑",
+    "cards": [
+     {
+      "bonus": 3,
+      "name": "噬魂爪"
+     },
+     {
+      "bonus": 2,
+      "name": "血河掌"
+     },
+     {
+      "bonus": 4,
+      "name": "天魔解"
+     },
+     {
+      "bonus": 2,
+      "name": "蚀骨咒"
+     },
+     {
+      "bonus": 5,
+      "name": "灭世瞳"
+     },
+     {
+      "bonus": 4,
+      "name": "六欲天"
+     }
+    ],
+    "id": "mo",
+    "losesTo": "法",
+    "name": "魔修"
+   }
+  ]
+ },
+ "dualSkills": {
+  "skills": [
+   {
+    "bonus": 3,
+    "desc": "剑系起手：判定 +3",
+    "id": "ds_jian1",
+    "name": "裂空斩",
+    "school": "剑"
+   },
+   {
+    "bonus": 4,
+    "desc": "剑系织网：判定 +4",
+    "id": "ds_jian2",
+    "name": "流云剑网",
+    "school": "剑"
+   },
+   {
+    "bonus": 5,
+    "desc": "剑系绝杀：判定 +5",
+    "id": "ds_jian3",
+    "name": "一线天",
+    "school": "剑"
+   },
+   {
+    "bonus": 4,
+    "desc": "剑系回环：判定 +4",
+    "id": "ds_jian4",
+    "name": "回风落雁",
+    "school": "剑"
+   },
+   {
+    "bonus": 6,
+    "desc": "剑系极致：判定 +6",
+    "id": "ds_jian5",
+    "name": "万剑归宗",
+    "school": "剑"
+   },
+   {
+    "bonus": 3,
+    "desc": "道系引气：判定 +3",
+    "id": "ds_dao1",
+    "name": "引气诀",
+    "school": "道"
+   },
+   {
+    "bonus": 4,
+    "desc": "道系缚敌：判定 +4",
+    "id": "ds_dao2",
+    "name": "缚灵索",
+    "school": "道"
+   },
+   {
+    "bonus": 5,
+    "desc": "道系雷法：判定 +5",
+    "id": "ds_dao3",
+    "name": "五雷正法",
+    "school": "道"
+   },
+   {
+    "bonus": 4,
+    "desc": "道系卸力：判定 +4",
+    "id": "ds_dao4",
+    "name": "太极卸力",
+    "school": "道"
+   },
+   {
+    "bonus": 6,
+    "desc": "道系极致：判定 +6",
+    "id": "ds_dao5",
+    "name": "紫气东来",
+    "school": "道"
+   }
+  ],
+  "slotsByRealmIdx": [
+   2,
+   3,
+   3,
+   4,
+   4,
+   5,
+   5,
+   6,
+   6
+  ],
+  "synergyBonus": 4
+ },
+ "loadout": {
+  "links": [
+   {
+    "artifactId": "sword",
+    "bonus": 5,
+    "desc": "青冥剑 + 巽风符 + 缩地成寸：剑随风走、来去如电",
+    "name": "剑遁流光",
+    "runeId": "rune_gale",
+    "shentongId": "st_suodi",
+    "winStonesPct": 10
+   },
+   {
+    "artifactId": "thunder_orb",
+    "bonus": 6,
+    "desc": "天罚雷珠 + 五雷符 + 三昧真火：雷火同源、势若天罚",
+    "name": "雷火天罚",
+    "runeId": "rune_thunder",
+    "shentongId": "st_sanwei",
+    "winStonesPct": 0
+   },
+   {
+    "artifactId": "jade_cauldron",
+    "bonus": 5,
+    "desc": "青玉丹炉 + 离火符 + 三昧真火：丹火借真火、燎原之势",
+    "name": "丹火燎原",
+    "runeId": "rune_blaze",
+    "shentongId": "st_sanwei",
+    "winStonesPct": 0
+   },
+   {
+    "artifactId": "mirror",
+    "bonus": 5,
+    "desc": "照妖镜 + 星斗符 + 天眼通：镜照星瞳、无所遁形",
+    "name": "镜照星瞳",
+    "runeId": "rune_star",
+    "shentongId": "st_tianyan",
+    "winStonesPct": 10
+   },
+   {
+    "artifactId": "emperor_bell",
+    "bonus": 6,
+    "desc": "无始帝钟 + 星斗符 + 法天象地：钟鸣法相、帝威如狱",
+    "name": "帝钟法相",
+    "runeId": "rune_star",
+    "shentongId": "st_fashi",
+    "winStonesPct": 0
+   },
+   {
+    "artifactId": "armor",
+    "bonus": 5,
+    "desc": "玄龟甲 + 厚土符 + 法天象地：甲承厚土、擎天不倒",
+    "name": "玄甲擎天",
+    "runeId": "rune_earth",
+    "shentongId": "st_fashi",
+    "winStonesPct": 0
+   },
+   {
+    "artifactId": "needle",
+    "bonus": 5,
+    "desc": "诛仙针匣 + 巽风符 + 天眼通：针随眼走、例不虚发",
+    "name": "针影追魂",
+    "runeId": "rune_gale",
+    "shentongId": "st_tianyan",
+    "winStonesPct": 10
+   },
+   {
+    "artifactId": "wealth_basin",
+    "bonus": 3,
+    "desc": "聚宝盆 + 星斗符 + 点石成金：盆中生金、越打越富",
+    "name": "盆满钵溢",
+    "runeId": "rune_star",
+    "shentongId": "st_dianhua",
+    "winStonesPct": 20
+   },
+   {
+    "artifactId": "gourd",
+    "bonus": 4,
+    "desc": "聚灵葫芦 + 玄霜符 + 呼风唤雨：葫纳风霜、灵气自生",
+    "name": "葫纳风霜",
+    "runeId": "rune_frost",
+    "shentongId": "st_huifeng",
+    "winStonesPct": 5
+   },
+   {
+    "artifactId": "bell",
+    "bonus": 5,
+    "desc": "镇魂铃 + 厚土符 + 法天象地：铃音镇魂、法相庄严",
+    "name": "镇魂法钟",
+    "runeId": "rune_earth",
+    "shentongId": "st_fashi",
+    "winStonesPct": 0
+   }
+  ],
+  "runes": [
+   {
+    "bonus": 3,
+    "desc": "符文离火：判定 +3",
+    "id": "rune_blaze",
+    "name": "离火符",
+    "winStonesPct": 0
+   },
+   {
+    "bonus": 3,
+    "desc": "符文玄霜：判定 +3",
+    "id": "rune_frost",
+    "name": "玄霜符",
+    "winStonesPct": 0
+   },
+   {
+    "bonus": 2,
+    "desc": "符文巽风：判定 +2、缴获灵石 +10%",
+    "id": "rune_gale",
+    "name": "巽风符",
+    "winStonesPct": 10
+   },
+   {
+    "bonus": 4,
+    "desc": "符文厚土：判定 +4",
+    "id": "rune_earth",
+    "name": "厚土符",
+    "winStonesPct": 0
+   },
+   {
+    "bonus": 5,
+    "desc": "符文五雷：判定 +5",
+    "id": "rune_thunder",
+    "name": "五雷符",
+    "winStonesPct": 0
+   },
+   {
+    "bonus": 4,
+    "desc": "符文星斗：判定 +4、缴获灵石 +10%",
+    "id": "rune_star",
+    "name": "星斗符",
+    "winStonesPct": 10
+   }
+  ],
+  "shentongs": [
+   {
+    "bonus": 4,
+    "desc": "神通法天象地：判定 +4",
+    "id": "st_fashi",
+    "name": "法天象地",
+    "winStonesPct": 0
+   },
+   {
+    "bonus": 5,
+    "desc": "神通三昧真火：判定 +5",
+    "id": "st_sanwei",
+    "name": "三昧真火",
+    "winStonesPct": 0
+   },
+   {
+    "bonus": 3,
+    "desc": "神通天眼通：判定 +3、缴获灵石 +15%",
+    "id": "st_tianyan",
+    "name": "天眼通",
+    "winStonesPct": 15
+   },
+   {
+    "bonus": 3,
+    "desc": "神通缩地成寸：判定 +3、缴获灵石 +10%",
+    "id": "st_suodi",
+    "name": "缩地成寸",
+    "winStonesPct": 10
+   },
+   {
+    "bonus": 4,
+    "desc": "神通呼风唤雨：判定 +4、缴获灵石 +5%",
+    "id": "st_huifeng",
+    "name": "呼风唤雨",
+    "winStonesPct": 5
+   },
+   {
+    "bonus": 2,
+    "desc": "神通点石成金：判定 +2、缴获灵石 +25%",
+    "id": "st_dianhua",
+    "name": "点石成金",
+    "winStonesPct": 25
+   }
+  ]
+ },
+ "meridianRisk": {
+  "injuryChancePct": 40,
+  "injuryMonths": 6,
+  "injuryPenalty": 6
+ },
+ "meridians": [
+  {
+   "bonus": 5,
+   "id": "mer_ren",
+   "name": "任脉·通脉诀",
+   "reqRealmIdx": 0
+  },
+  {
+   "bonus": 8,
+   "id": "mer_du",
+   "name": "督脉·升阳功",
+   "reqRealmIdx": 1
+  },
+  {
+   "bonus": 12,
+   "id": "mer_chong",
+   "name": "冲脉·血河行",
+   "reqRealmIdx": 3
+  },
+  {
+   "bonus": 16,
+   "id": "mer_dai",
+   "name": "带脉·束元功",
+   "reqRealmIdx": 5
+  }
+ ],
+ "schools": {
+  "beats": {
+   "体": "剑",
+   "剑": "法",
+   "法": "体"
+  },
+  "counterBonus": 8,
+  "counteredPenalty": 8,
+  "defaultEnemySchool": "法",
+  "enemySchoolById": {
+   "e_ape": "体",
+   "e_bear": "体",
+   "e_demonlord": "剑",
+   "e_golem": "体",
+   "e_guard": "体",
+   "e_heartdemon": "法",
+   "e_python": "法",
+   "e_robber": "剑",
+   "e_tianjiao": "剑",
+   "e_wolf": "体"
+  }
+ },
+ "sets": [
+  {
+   "artifactIds": [
+    "gourd"
+   ],
+   "comboName": "星河倾泻",
+   "id": "set_star",
+   "name": "星河套",
+   "techIds": [
+    "tech_xingchen",
+    "tech_taixu",
+    "tech_hundun"
+   ],
+   "tiers": [
+    {
+     "bonus": 6,
+     "comboRewardPct": 0,
+     "count": 2
+    },
+    {
+     "bonus": 12,
+     "comboRewardPct": 0,
+     "count": 3
+    },
+    {
+     "bonus": 12,
+     "comboRewardPct": 25,
+     "count": 4
+    }
+   ]
+  },
+  {
+   "artifactIds": [
+    "thunder_orb"
+   ],
+   "comboName": "雷火双绝",
+   "id": "set_thunder",
+   "name": "雷火套",
+   "techIds": [
+    "tech_leiyin",
+    "tech_xuanhuo",
+    "tech_jiumi"
+   ],
+   "tiers": [
+    {
+     "bonus": 6,
+     "comboRewardPct": 0,
+     "count": 2
+    },
+    {
+     "bonus": 12,
+     "comboRewardPct": 0,
+     "count": 3
+    },
+    {
+     "bonus": 12,
+     "comboRewardPct": 25,
+     "count": 4
+    }
+   ]
+  },
+  {
+   "artifactIds": [
+    "armor"
+   ],
+   "comboName": "玄武镇海",
+   "id": "set_tortoise",
+   "name": "玄武套",
+   "techIds": [
+    "tech_jingang",
+    "tech_beiming",
+    "tech_fangu"
+   ],
+   "tiers": [
+    {
+     "bonus": 6,
+     "comboRewardPct": 0,
+     "count": 2
+    },
+    {
+     "bonus": 12,
+     "comboRewardPct": 0,
+     "count": 3
+    },
+    {
+     "bonus": 12,
+     "comboRewardPct": 25,
+     "count": 4
+    }
+   ]
+  }
+ ],
+ "sixAttrs": {
+  "attrs": [
+   {
+    "desc": "攻主判定：权重计入判定加成",
+    "id": "atk",
+    "kind": "bonus",
+    "name": "攻",
+    "weight": 1.0
+   },
+   {
+    "desc": "神辅判定：权重计入判定加成",
+    "id": "god",
+    "kind": "bonus",
+    "name": "神",
+    "weight": 0.9
+   },
+   {
+    "desc": "体稳判定：权重计入判定加成",
+    "id": "body",
+    "kind": "bonus",
+    "name": "体",
+    "weight": 0.6
+   },
+   {
+    "desc": "防主减伤：按配点占比折败北减伤%",
+    "id": "def",
+    "kind": "reduce",
+    "name": "防",
+    "weight": 30
+   },
+   {
+    "desc": "速主缴获：按配点占比折获胜缴获灵石%",
+    "id": "spd",
+    "kind": "stones",
+    "name": "速",
+    "weight": 25
+   },
+   {
+    "desc": "灵主修为：按配点占比折获胜修为%",
+    "id": "ling",
+    "kind": "cult",
+    "name": "灵",
+    "weight": 25
+   }
+  ],
+  "bonusCap": 18,
+  "cultCap": 25,
+  "pointsByRealmIdx": [
+   10,
+   14,
+   18,
+   22,
+   26,
+   30,
+   34,
+   38,
+   42
+  ],
+  "reduceCap": 25,
+  "stonesCap": 25
+ },
+ "spirit": {
+  "awakenCostStones": 200,
+  "awakenDc": 95,
+  "soulMaxLevel": 10,
+  "soulPerLevel": 2,
+  "temperOreId": "ore_darkiron",
+  "temperOrePerLevel": 1,
+  "temperStonesPerLevel": 60,
+  "triggerBonus": 6,
+  "triggerChancePct": 25
+ },
+ "tower": {
+  "guardNames": [
+   "守塔傀儡",
+   "塔中剑奴",
+   "镇塔妖僧",
+   "幻塔魔影",
+   "塔灵化身",
+   "守塔天将",
+   "塔中故人影",
+   "镇塔古兽",
+   "幻塔雷君",
+   "塔顶守望者"
+  ],
+  "mightBase": 10,
+  "mightPerFloor": 4,
+  "rewardBands": [
+   {
+    "cult": 20,
+    "minFloor": 1,
+    "stones": 30
+   },
+   {
+    "cult": 40,
+    "minFloor": 6,
+    "stones": 60
+   },
+   {
+    "cult": 70,
+    "minFloor": 11,
+    "stones": 100
+   },
+   {
+    "cult": 110,
+    "minFloor": 21,
+    "stones": 160
+   }
+  ],
+  "tierCap": 9,
+  "tierPerFloors": 3
+ },
+ "fate": {
+  "nemesis": {
+   "hatePerWin": 20,
+   "hatePerLoss": 10,
+   "rewardStones": 30,
+   "rewardCult": 20,
+   "mainlineWins": 3,
+   "mightBase": 22,
+   "mightPerRealm": 11,
+   "tierAdd": 1
+  },
+  "destiny": {
+   "triggerAgePct": 50,
+   "warnYearsBefore": 10,
+   "rewardStones": 120,
+   "rewardCult": 80,
+   "tierAdd": 1,
+   "mightAdd": 10
+  },
+  "chains": [
+   {
+    "id": "chain_thunderfire",
+    "name": "雷火连锁",
+    "needs": [
+     "雷灵",
+     "三昧真火"
+    ],
+    "bonus": 7,
+    "desc": "法宝雷灵引动神通三昧真火，雷火相激、多段迸发。"
+   },
+   {
+    "id": "chain_swordwind",
+    "name": "剑风连锁",
+    "needs": [
+     "剑气",
+     "流云剑网"
+    ],
+    "bonus": 6,
+    "desc": "法宝剑气与配招流云剑网彼此牵引，剑势连绵不绝。"
+   },
+   {
+    "id": "chain_starsee",
+    "name": "星瞳连锁",
+    "needs": [
+     "星斗符",
+     "天眼通"
+    ],
+    "bonus": 5,
+    "desc": "星斗符引星光、天眼通照破绽，先机尽在眼底。"
+   },
+   {
+    "id": "chain_frostwind",
+    "name": "霜风连锁",
+    "needs": [
+     "玄霜符",
+     "呼风唤雨"
+    ],
+    "bonus": 6,
+    "desc": "玄霜符借呼风唤雨之势，寒气席卷全场。"
+   },
+   {
+    "id": "chain_soulbell",
+    "name": "镇魂法相连锁",
+    "needs": [
+     "镇魂",
+     "法天象地"
+    ],
+    "bonus": 6,
+    "desc": "镇魂词条与法天象地共鸣，法相镇压四方。"
+   },
+   {
+    "id": "chain_void",
+    "name": "破空连锁",
+    "needs": [
+     "破空",
+     "虚空步"
+    ],
+    "bonus": 8,
+    "desc": "破空词条与招式卡虚空步叠合，一击穿透虚实之间。"
+   }
+  ],
+  "assembly": {
+   "carriers": [
+    {
+     "id": "car_scent",
+     "name": "沉香法杖",
+     "bonus": 2,
+     "desc": "沉香木载体，温润稳固。"
+    },
+    {
+     "id": "car_bamboo",
+     "name": "青竹杖",
+     "bonus": 3,
+     "desc": "青竹载体，轻灵迅捷。"
+    },
+    {
+     "id": "car_iron",
+     "name": "玄铁重杖",
+     "bonus": 4,
+     "desc": "玄铁载体，沉重而威猛。"
+    }
+   ],
+   "cores": [
+    {
+     "id": "core_fire",
+     "name": "火球术",
+     "bonus": 4,
+     "desc": "火系核心，爆裂直接。"
+    },
+    {
+     "id": "core_ice",
+     "name": "冰锥术",
+     "bonus": 4,
+     "desc": "冰系核心，锋锐凝寒。"
+    },
+    {
+     "id": "core_thunder",
+     "name": "雷弧术",
+     "bonus": 5,
+     "desc": "雷系核心，迅疾难防。"
+    },
+    {
+     "id": "core_sword",
+     "name": "剑芒术",
+     "bonus": 5,
+     "desc": "剑系核心，无坚不摧。"
+    }
+   ],
+   "mods": [
+    {
+     "id": "mod_amp",
+     "name": "增幅",
+     "bonus": 2,
+     "desc": "放大核心威力。"
+    },
+    {
+     "id": "mod_swift",
+     "name": "疾行",
+     "bonus": 2,
+     "desc": "出手更快一线。"
+    },
+    {
+     "id": "mod_multi",
+     "name": "连珠",
+     "bonus": 3,
+     "desc": "一发化作连珠多段。"
+    },
+    {
+     "id": "mod_pierce",
+     "name": "破甲",
+     "bonus": 3,
+     "desc": "专破护体罡气。"
+    }
+   ],
+   "synergies": [
+    {
+     "carrierId": "car_iron",
+     "coreId": "core_thunder",
+     "modId": "mod_multi",
+     "name": "连珠雷杖",
+     "bonus": 6,
+     "desc": "玄铁重杖承载雷弧、连珠迸发，雷弧成串。"
+    },
+    {
+     "carrierId": "car_scent",
+     "coreId": "core_fire",
+     "modId": "mod_amp",
+     "name": "焚香火雨",
+     "bonus": 5,
+     "desc": "沉香引火、增幅助燃，火雨倾盆。"
+    },
+    {
+     "carrierId": "car_bamboo",
+     "coreId": "core_sword",
+     "modId": "mod_pierce",
+     "name": "竹影剑芒",
+     "bonus": 5,
+     "desc": "青竹轻灵载剑芒、破甲直入，竹影剑光交错。"
+    }
+   ]
+  },
+  "lifeTrade": {
+   "costsByTier": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "bonus": 14,
+   "dmgReducePct": 20,
+   "abilityName": "夺能"
+  },
+  "treasure": {
+   "entryFee": 100,
+   "cooldownMonths": 12,
+   "opponentCount": 4,
+   "opponentMightBase": 18,
+   "opponentMightStep": 9,
+   "ranks": [
+    {
+     "rank": 1,
+     "stones": 300,
+     "cult": 120
+    },
+    {
+     "rank": 2,
+     "stones": 150,
+     "cult": 60
+    },
+    {
+     "rank": 3,
+     "stones": 60,
+     "cult": 25
+    },
+    {
+     "rank": 4,
+     "stones": 20,
+     "cult": 10
+    },
+    {
+     "rank": 5,
+     "stones": 20,
+     "cult": 10
+    }
+   ]
+  },
+  "parley": {
+   "talkCostStones": 40,
+   "talkDc": 75,
+   "talkRewardStones": 70,
+   "intimidateDc": 90,
+   "intimidateRewardStones": 30,
+   "intimidateMonths": 12,
+   "intimidateBonus": 4,
+   "allyCostStones": 30,
+   "allyDc": 85,
+   "allyBonus": 10,
+   "failMightAdd": 6
+  },
+  "backlash": {
+   "chancePct": 8,
+   "durationMonths": 12,
+   "cultBurst": 30,
+   "demonBonus": 8,
+   "huntedPenalty": 4,
+   "mediateCostStones": 80,
+   "secludeCostCult": 20
+  },
+  "finale": {
+   "pyrrhic": {
+    "marginMax": 10,
+    "hpPctMax": 30,
+    "cultKeepPct": 70,
+    "durationMonths": 6,
+    "maxPerLife": 1,
+    "combatPenalty": 4
+   },
+   "burnLife": {
+    "rows": [
+     { "peril": 1, "lifeYears": 3, "cultCost": 40, "karma": 5, "bond": 8 },
+     { "peril": 2, "lifeYears": 6, "cultCost": 90, "karma": 10, "bond": 14 },
+     { "peril": 3, "lifeYears": 12, "cultCost": 180, "karma": 18, "bond": 22 }
+    ]
+   },
+   "swordMeet": {
+    "cycleMonths": 60,
+    "entryFee": 50,
+    "rounds": 3,
+    "oppMightBase": 20,
+    "oppMightStep": 12,
+    "sectWinContrib": 8,
+    "sectLossContrib": 3,
+    "rewards": [
+     { "wins": 0, "stones": 10, "cult": 5, "fame": 0 },
+     { "wins": 1, "stones": 40, "cult": 20, "fame": 2 },
+     { "wins": 2, "stones": 100, "cult": 50, "fame": 5 },
+     { "wins": 3, "stones": 220, "cult": 110, "fame": 10 }
+    ]
+   },
+   "natalFx": {
+    "byArtifact": {
+     "sword": "first",
+     "armor": "shield",
+     "thunder_orb": "true",
+     "emperor_bell": "true",
+     "needle": "steal",
+     "mirror": "reflect"
+    },
+    "base": { "first": 2, "true": 2, "shieldPct": 6, "steal": 3, "reflect": 4 },
+    "perLevel": { "first": 2, "true": 2, "shieldPct": 4, "steal": 3, "reflect": 3 }
+   }
+  }
+ }
+}

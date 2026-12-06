@@ -106,6 +106,7 @@
 // 支）。其余 78 条事件未动。
 
 import { z } from "zod";
+import { parseConditionMacro, validateMacros } from "./macro-syntax";
 import genericJson from "./content/events/generic.json" with { type: "json" };
 import rareJson from "./content/events/rare.json" with { type: "json" };
 import regionalJson from "./content/events/regional.json" with { type: "json" };
@@ -132,7 +133,42 @@ export interface EventOptionDef {
   // 结算收手）。结构约束（必须真掷骰 dc>0、不得带关系钩子、成败
   // 效果不得带 shard）由下方 schema + 加载自检把关。
   loop?: boolean;
+  // 第 61 批 U-551 叙事宏（可选）：选项结算后执行的一组 <<set>> /
+  // <<if>> 宏（语法与变量层见 macro-syntax.ts）——数值变化与条
+  // 件分支写成变量赋值与条件宏，不在事件代码里手写分支。语法合
+  // 法性由加载自检（validateMacros）把关，执行在 narrative.ts。
+  macros?: string[];
+  // 第 61 批 U-551 条件分支（可选）：恰好一个 <<if $x cmp expr>>
+  // 条件宏——条件不成立时该选项在待决事件里不呈现（present-
+  // DrawnEvent 摆事件时过滤；全被过滤时保留原选项列防死局）。
+  ifMacro?: string;
+  // 第 61 批 U-585 副作用钩子（可选）：选项除给奖励外可挂的具名
+  // 副作用束——选项表只声明钩子名与参数，执行层（narrative.ts
+  // 的 dispatchEventHooks）在结算后统一分发。钩子名合法性由
+  // EVENT_HOOKS 登记 + 加载自检把关。
+  hooks?: EventHookCall[];
 }
+
+/** 第 61 批 U-585：钩子调用声明（选项表里的形态）。 */
+export interface EventHookCall {
+  name: string;
+  /** seclusion/journey：推进的月份数。 */
+  months?: number;
+  /** journey：目的地地点 id（存在性由 content.ts 跨表校验）。 */
+  locationId?: string;
+  /** grudge：对方 NPC id（存在性由 content.ts 跨表校验）。 */
+  npc?: string;
+  /** grudge：仇怨值（缺省 30，执行层钳 1–100）。 */
+  bond?: number;
+}
+
+/** 第 61 批 U-585：钩子登记表——新钩子只在此加一条登记 + 在
+ * narrative.ts 的分发里加一个执行分支，不改选项结算主流程。 */
+export const EVENT_HOOKS: Readonly<Record<string, { label: string; desc: string }>> = {
+  seclusion: { label: "闭关", desc: "结算后闭关跳时：推进指定月份（疗伤期/限时帖等按月系统随之推进）" },
+  journey: { label: "远行", desc: "结算后启程前往指定地点（须已解锁）并推进指定月份" },
+  grudge: { label: "结仇", desc: "结算后与指定 NPC 结下仇敌（既有友好关系翻成仇敌）" },
+};
 
 // ---------- U-377 代价模板：付费判定与文案 ----------
 
@@ -228,6 +264,12 @@ export interface EventDef {
   // 把关。未标记的事件即使恰好有善恶两面的选项也只是普通事件，
   // 不受本模板约束。
   moral?: boolean;
+  // U-490 职业限定事件：标记者为「凡人职业限定」事件——只有本世
+  // 职业（mortal-jobs.json）与此 id 一致的角色才可能抽到：建堆
+  // （shuffledEventDeck）与抽牌池（drawEventFromDeck）双处过滤，
+  // 非本职业者永不入堆、永不呈现。职业 id 的存在性由 content.ts
+  // 在 MORTAL_JOBS 加载后统一校验（本模块不反向依赖职业表）。
+  jobId?: string;
   options: EventOptionDef[];
 }
 
@@ -333,6 +375,14 @@ const eventOptionSchema = z.strictObject({
   // 模板标记没有「关」的写法，要取消就删字段）；结构约束由加载后
   // 自检把关（见 loadEventFile）。
   loop: z.literal(true).optional(),
+  // 第 61 批 U-551/U-585：叙事宏、条件宏与副作用钩子（可选）；
+  // 语法/钩子名合法性由 loadEventFile 自检把关。
+  macros: z.array(z.string().min(1)).optional(),
+  ifMacro: z.string().min(1).optional(),
+  hooks: z.array(z.strictObject({
+    name: z.string().min(1), months: num.optional(),
+    locationId: z.string().optional(), npc: z.string().optional(), bond: num.optional(),
+  })).optional(),
 });
 const eventSchema = z.strictObject({
   id: str, title: str, desc: str, art: str, locations: z.array(str).min(1),
@@ -348,6 +398,8 @@ const eventSchema = z.strictObject({
   // U-383 道德分叉模板：只接受字面 true（同 trio 口径）；两分支
   // 的取向约束由加载后自检把关。
   moral: z.literal(true).optional(),
+  // U-490 职业限定标记：可选职业 id（凡人职业表 mortal-jobs.json）。
+  jobId: str.optional(),
   options: z.array(eventOptionSchema).min(1),
 });
 
@@ -397,6 +449,31 @@ function loadEventFile(bucket: EventBucket, raw: unknown): EventDef[] {
       }
       if (opt.ok.shard || opt.fail.shard) {
         throw new Error(`content: event ${ev.id} option "${opt.label}" is a loop option but carries shard effects (mainline shards are not loop stakes)`);
+      }
+    }
+    // 第 61 批 U-551/U-585 结构自检：选项的叙事宏必须语法合法
+    // （macro-syntax 同一份语法，加载期拦下、不到结算期才爆）；
+    // ifMacro 必须是恰好一个 <<if>> 条件；hooks 的钩子名必须在
+    // EVENT_HOOKS 登记表里、必带参数不得缺（journey 要目的地、
+    // grudge 要对方、seclusion/journey 的 months 须为正整数）。
+    // journey 的地点与 grudge 的 NPC 是否存在由 content.ts 在地
+    // 点/NPC 表加载后跨表校验（与 U-490 jobId 同口径）。
+    for (const opt of ev.options) {
+      const where = `content: event ${ev.id} option "${opt.label}"`;
+      if (opt.macros) {
+        try { validateMacros(opt.macros, where); } catch (e) { throw new Error(e instanceof Error ? e.message : String(e)); }
+        if (opt.loop) throw new Error(`${where} carries macros on a loop option (macros settle once per event, not per round)`);
+      }
+      if (opt.ifMacro) {
+        try { parseConditionMacro(opt.ifMacro, where); } catch (e) { throw new Error(e instanceof Error ? e.message : String(e)); }
+      }
+      for (const hook of opt.hooks ?? []) {
+        if (!EVENT_HOOKS[hook.name]) throw new Error(`${where} declares unknown hook "${hook.name}" (registered: ${Object.keys(EVENT_HOOKS).join("/")})`);
+        if ((hook.name === "seclusion" || hook.name === "journey") && !(typeof hook.months === "number" && Number.isInteger(hook.months) && hook.months >= 1)) {
+          throw new Error(`${where} hook "${hook.name}" requires a positive integer months`);
+        }
+        if (hook.name === "journey" && !hook.locationId) throw new Error(`${where} hook "journey" requires locationId`);
+        if (hook.name === "grudge" && !hook.npc) throw new Error(`${where} hook "grudge" requires npc`);
       }
     }
     // U-379 三选一抉择结构自检：trio 事件必须恰好 3 个选项；三选项

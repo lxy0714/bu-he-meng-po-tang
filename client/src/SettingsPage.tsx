@@ -8,8 +8,8 @@
 // 用滑块 + 数字输入框双向联动，自由文本才用输入框。散功重开只在
 // 本页存档栏（三级确认，见 settings.game.resetTripleConfirm）。
 
-import { useRef, useState } from "react";
-import { actionFields } from "./fields";
+import { useEffect, useRef, useState } from "react";
+import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api } from "./api";
 import type { State } from "./types";
@@ -116,7 +116,9 @@ function SwitchRow({ title, desc, checked, onToggle }: { title: string; desc: st
   );
 }
 
-export function SettingsPage({ settings, onChange, state, onExportSave, onImportSave, onResetAll, resetting, resetFailed, onClearResetError }: {
+export interface SaveSlotSummary { slot: number; occupied: boolean; name: string; lifeNo: number; lives: number }
+
+export function SettingsPage({ settings, onChange, state, onExportSave, onImportSave, onResetAll, resetting, resetFailed, onClearResetError, onListSaveSlots, onSaveSlots }: {
   settings: AppSettings;
   onChange: (next: AppSettings) => void;
   state: State | null;
@@ -129,6 +131,9 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
   // 失败不清空已输入的「不后悔」，避免失败被静默吞掉。
   resetFailed: boolean;
   onClearResetError: () => void;
+  // 第 60 批 U-597 多存档槽：归档槽一览与存/读/清操作。
+  onListSaveSlots: () => Promise<SaveSlotSummary[]>;
+  onSaveSlots: (kind: "stash" | "restore" | "remove", slot: number) => Promise<void>;
 }) {
   const [section, setSection] = useState<Section>("ai");
   // 主题实际生效值：跟随系统时随系统深浅色实时变，设置里明示当前是哪一档。
@@ -145,6 +150,26 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
   const [includeKey, setIncludeKey] = useState(false);
   const saveFileRef = useRef<HTMLInputElement>(null);
   const settingsFileRef = useRef<HTMLInputElement>(null);
+  // U-597 多存档槽本地状态：槽位一览 + 待确认的读档槽（读档覆盖当前进度，先确认）。
+  const [slots, setSlots] = useState<SaveSlotSummary[]>([]);
+  const [slotBusy, setSlotBusy] = useState(false);
+  const [slotConfirm, setSlotConfirm] = useState<number | null>(null);
+  const [slotMsg, setSlotMsg] = useState("");
+  const refreshSlots = async () => {
+    try { setSlots(await onListSaveSlots()); } catch { /* 列表失败时保持旧一览，操作时再报 */ }
+  };
+  useEffect(() => { if (section === "save") void refreshSlots(); }, [section]); // eslint-disable-line react-hooks/exhaustive-deps
+  const runSlotOp = async (kind: "stash" | "restore" | "remove", slot: number) => {
+    setSlotBusy(true); setSlotMsg("");
+    try {
+      await onSaveSlots(kind, slot);
+      setSlotConfirm(null);
+      setSlotMsg(kind === "stash" ? `✓ 当前进度已存入归档槽 ${slot}。` : kind === "restore" ? `✓ 已从归档槽 ${slot} 读回进度。` : `✓ 归档槽 ${slot} 已清空。`);
+      await refreshSlots();
+    } catch (e) {
+      setSlotMsg(`✕ 操作失败：${e instanceof Error ? e.message : String(e)}`);
+    } finally { setSlotBusy(false); }
+  };
 
   const ai = settings.ai;
   const provider = aiProviderUiById(ai.providerId) ?? AI_PROVIDERS_UI[0]!;
@@ -247,7 +272,7 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                 </div>
                 <Switch label="AI 陪跑总开关" checked={ai.enabled} onToggle={() => setAi({ enabled: !ai.enabled })} />
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">陪跑只做解说、复盘与建议，不直接改动存档（陪跑面板尚未开放，本页先把连接与参数定下来）。默认关闭；关闭时游戏由规则引擎 GM 独立运行，与现在完全一样。</p>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">陪跑只做解说、复盘与建议，不直接改动存档。陪跑面板已开放：游戏页顶部页签旁点「AI 陪跑」即可对话（第 61 批 U-622）；本页的连接与参数即时生效于面板。默认关闭；关闭时游戏由规则引擎 GM 独立运行，与现在完全一样。</p>
             </section>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -455,7 +480,7 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
           <div className="space-y-4">
             <section aria-label="游戏存档" className={CARD}>
               <h2 className="font-brush text-base font-black"><Seal ch="存" /> 游戏存档</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">存档存在服务端数据库（单槽位）。导出一份 JSON 自己备份；导入会覆盖当前进度，导入前先导出一份更稳妥。导出文件不含报错记录，也不含任何 API Key（Key 根本不在存档里）。</p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">存档存在服务端数据库（主槽 + 下方三个归档槽）。导出一份 JSON 自己备份；导入会覆盖当前进度，导入前先导出一份更稳妥。导出文件不含报错记录，也不含任何 API Key（Key 根本不在存档里）。</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={async () => { try { downloadText("lunhui-save.json", await onExportSave()); setSaveMsg("✓ 存档已导出下载。"); } catch (e) { setSaveMsg(`✕ 导出失败：${e instanceof Error ? e.message : String(e)}`); } }}
                   className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--on-bright)]">导出存档</button>
@@ -486,6 +511,42 @@ export function SettingsPage({ settings, onChange, state, onExportSave, onImport
                   )}
                 </div>
               </div>
+            </section>
+
+            <section aria-label="多存档槽" className={CARD}>
+              <h2 className="font-brush text-base font-black"><Seal ch="槽" /> 多存档槽</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">三个归档槽，各存一份完整进度副本（与导出文件一样不含报错记录与 API Key）。「存入」把当前进度原样封存；「读回」会用槽中进度覆盖当前进度——读回前先把现进度存进另一个槽最稳妥。</p>
+              <div className="mt-3 space-y-2">
+                {slots.length === 0 && <p className="text-xs text-[var(--dim)]">槽位一览读取中…</p>}
+                {slots.map((s) => (
+                  <div key={s.slot} className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--bg)] px-3 py-2.5">
+                    <span className="text-sm font-bold">归档槽 {s.slot}</span>
+                    <span className="text-xs text-[var(--dim)]">{s.occupied ? `${s.name || "无名"} · 第 ${s.lifeNo} 世 · 已历 ${s.lives} 世` : "空"}</span>
+                    <span className="ml-auto flex flex-wrap gap-1.5">
+                      <button type="button" disabled={slotBusy} onClick={() => void runSlotOp("stash", s.slot)}
+                        aria-label={`把当前进度存入归档槽 ${s.slot}${s.occupied ? "（覆盖槽中旧档）" : ""}`}
+                        className="rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--on-bright)] disabled:opacity-40">存入</button>
+                      {slotConfirm === s.slot ? (
+                        <>
+                          <span className="text-xs font-bold text-[var(--red)]">读回将覆盖当前进度，确定？</span>
+                          <button type="button" disabled={slotBusy} onClick={() => void runSlotOp("restore", s.slot)}
+                            aria-label={`确认从归档槽 ${s.slot} 读回进度（覆盖当前进度）`}
+                            className="rounded-full bg-[var(--red)] px-3 py-1.5 text-xs font-bold text-[var(--on-bright)] disabled:opacity-40">确认读回</button>
+                          <button type="button" disabled={slotBusy} onClick={() => setSlotConfirm(null)} className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-xs disabled:opacity-40">取消</button>
+                        </>
+                      ) : (
+                        <button type="button" disabled={slotBusy || !s.occupied} onClick={() => setSlotConfirm(s.slot)}
+                          aria-label={s.occupied ? `从归档槽 ${s.slot} 读回进度（先确认）` : `归档槽 ${s.slot} 为空，不可读回`}
+                          className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-xs font-bold disabled:opacity-40">读回</button>
+                      )}
+                      <button type="button" disabled={slotBusy || !s.occupied} onClick={() => void runSlotOp("remove", s.slot)}
+                        aria-label={s.occupied ? `清空归档槽 ${s.slot}` : `归档槽 ${s.slot} 已为空`}
+                        className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-xs disabled:opacity-40">清空</button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {slotMsg && <p className="mt-3 text-xs font-bold" role="status">{slotMsg}</p>}
             </section>
 
             <section aria-label="设置文件" className={CARD}>

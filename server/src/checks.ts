@@ -299,6 +299,7 @@ export const SKILL_CHECKS = {
   sectChore: { attr: "body", dc: 84 },
   socialMeet: { attr: "fortune", dc: 80 },
   reconcile: { attr: "fortune", dc: 90 },
+  dualCultivation: { attr: "sense", dc: 85 },
 } as const;
 
 // ---------- 技能（天赋）加分声明（skills.yaml 的对应物） ----------
@@ -377,9 +378,17 @@ export function artifactBonusFor(artifactId: string): Partial<Record<AttrKey, nu
 // U-565：命格条目本体已迁入 content/destinies.json 配置文件（经
 // content.ts schema 校验加载），本表只保留类型与查表——修正字段的
 // 结算口径仍在本文件一处维护，数值与文案逐字未动。
-import { ARTIFACTS as ARTIFACTS_POOL, DESTINIES, type DestinyDef } from "./content";
+import { ARTIFACTS as ARTIFACTS_POOL, DESTINIES, REBIRTH_PATHS, type DestinyDef } from "./content";
 export { DESTINIES, type DestinyDef };
-export function destinyById(id: string | null | undefined): DestinyDef | undefined { return DESTINIES.find((d) => d.id === id); }
+// 第 18 批 U-026：死亡解锁的命格定义在 rebirth-paths.json 里、
+// 不在基础命格池——查表时基础池优先、未命中再查解锁定义（未
+// 解锁的 id 也能查到定义本身，是否入池由降生抽选按
+// GameState.deathUnlocks 把关，与定义查表分开）。
+export function destinyById(id: string | null | undefined): DestinyDef | undefined {
+  if (!id) return undefined;
+  return DESTINIES.find((d) => d.id === id)
+    ?? REBIRTH_PATHS.deathUnlocks.find((u) => u.destiny?.id === id)?.destiny;
+}
 
 // 命格生效（applyDestiny，reincarnation.ts 调用）只读上表字段结算，
 // cultPct 参与修炼收益（非检定）亦出自同一张表，一处维护。
@@ -448,13 +457,13 @@ export function assertCheckConfig(): void {
     ["duel.baseDc", DUEL_CHECK.baseDc], ["duel.dcPerRealm", DUEL_CHECK.dcPerRealm],
     ["ambush.baseDc", AMBUSH_CHECK.baseDc], ["ambush.dcPerRealm", AMBUSH_CHECK.dcPerRealm], ["ambush.optionFloor", AMBUSH_CHECK.optionFloor],
     ...Object.entries(SKILL_CHECKS.craft).map(([k, v]): [string, number] => [`craft.${k}.dc`, v.dc]),
-    ["sectChore.dc", SKILL_CHECKS.sectChore.dc], ["socialMeet.dc", SKILL_CHECKS.socialMeet.dc], ["reconcile.dc", SKILL_CHECKS.reconcile.dc],
+    ["sectChore.dc", SKILL_CHECKS.sectChore.dc], ["socialMeet.dc", SKILL_CHECKS.socialMeet.dc], ["reconcile.dc", SKILL_CHECKS.reconcile.dc], ["dualCultivation.dc", SKILL_CHECKS.dualCultivation.dc],
   ];
   for (const [k, v] of dcEntries) if (!Number.isInteger(v) || v < 0) throw bad(`${k} must be a non-negative integer`);
   if (!(BREAKTHROUGH_CHECK.backfireChance > 0 && BREAKTHROUGH_CHECK.backfireChance < 1)) throw bad("breakthrough.backfireChance must be in (0, 1)");
   if (!Number.isInteger(BREAKTHROUGH_CHECK.failHpLoss) || BREAKTHROUGH_CHECK.failHpLoss <= 0) throw bad("breakthrough.failHpLoss must be a positive integer");
   const attrs: readonly string[] = ["might", "sense", "fortune", "body"];
-  for (const [k, v] of [...Object.entries(SKILL_CHECKS.craft), ["sectChore", SKILL_CHECKS.sectChore], ["socialMeet", SKILL_CHECKS.socialMeet], ["reconcile", SKILL_CHECKS.reconcile]] as [string, { attr: string }][]) {
+  for (const [k, v] of [...Object.entries(SKILL_CHECKS.craft), ["sectChore", SKILL_CHECKS.sectChore], ["socialMeet", SKILL_CHECKS.socialMeet], ["reconcile", SKILL_CHECKS.reconcile], ["dualCultivation", SKILL_CHECKS.dualCultivation]] as [string, { attr: string }][]) {
     if (!attrs.includes(v.attr)) throw bad(`check ${k} has invalid attr ${v.attr}`);
   }
   const destinyIds = new Set<string>();
