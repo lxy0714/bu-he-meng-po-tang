@@ -1860,5 +1860,254 @@
         }
       }
     ]
+  },
+  {
+    "id": "jobevt_teacher",
+    "commonality": 10,
+    "jobId": "job_teacher",
+    "title": "私塾里的顽童",
+    "art": "village",
+    "locations": [
+      "village",
+      "market"
+    ],
+    "desc": "你教书的私塾里有个顽童，把同窗的砚台藏了、又把夫子的戒尺换成了甘蔗。放学后，他爹提着两包点心来赔不是，眼睛却瞟着你案头那本游记。",
+    "options": [
+      {
+        "label": "借游记与他细谈",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 80,
+        "okText": "一番长谈，顽童他爹竟是个走南闯北的货郎，游记里错漏被他一一指出，还塞给你一包润喉的梨膏糖。",
+        "ok": {
+          "cult": 18,
+          "stones": 10
+        },
+        "failText": "对方说得天花乱坠，你越听越糊涂，只记得梨膏糖是甜的。",
+        "fail": {}
+      },
+      {
+        "label": "罚抄三遍《弟子规》",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 70,
+        "okText": "顽童抄得手腕发酸，从此见你先站直。塾师的束脩这月多收了二两银钱，折作灵石入账。",
+        "ok": {
+          "stones": 14
+        },
+        "failText": "他抄一遍撕一遍，你陪着熬到月上中天，什么也没罚成。",
+        "fail": {}
+      },
+      {
+        "label": "转身离开",
+        "hint": "不掷骰也无妨",
+        "attr": "fortune",
+        "dc": 30,
+        "okText": "你摆摆手出了塾馆，顽童在身后做了个鬼脸。",
+        "ok": {},
+        "failText": "你摆摆手出了塾馆，顽童在身后做了个鬼脸。",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "jobevt_herbboy",
+    "commonality": 10,
+    "jobId": "job_herbboy",
+    "title": "药铺的急诊",
+    "art": "village",
+    "locations": [
+      "village",
+      "market"
+    ],
+    "desc": "你在药铺当学徒这日，抬进来个被毒蜂蜇得脸肿如盆的汉子。孙济世正在后堂煎药，前柜只剩你一人——柜上那册《百草经》你才背了小半。",
+    "options": [
+      {
+        "label": "翻经抓药救人",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 85,
+        "okText": "半夏、甘草、雄黄——你照经抓药敷上，肿消了大半。孙济世出来看了一眼，破例赏你一颗自炼的丹药。",
+        "ok": {
+          "cult": 22,
+          "stones": 8
+        },
+        "failText": "你抓错了一味药，幸得孙济世及时出来换下，只摇头说：学徒的手，稳字当头。",
+        "fail": {}
+      },
+      {
+        "label": "转身离开",
+        "hint": "不掷骰也无妨",
+        "attr": "fortune",
+        "dc": 30,
+        "okText": "你退到后堂门口喊东家去了。",
+        "ok": {},
+        "failText": "你退到后堂门口喊东家去了。",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "jobevt_escort",
+    "commonality": 10,
+    "jobId": "job_escort",
+    "title": "押镖夜路",
+    "art": "wilds",
+    "locations": [
+      "village",
+      "wilds"
+    ],
+    "desc": "你做趟子手押的这趟镖走到半夜，前头的探路哨忽然灭了灯。赵铁山压低声音：前头林子不对劲，脚步声不止一拨。",
+    "options": [
+      {
+        "label": "擎刀前探",
+        "hint": "战力检定",
+        "attr": "might",
+        "dc": 85,
+        "okText": "是几个毛贼想劫道，被你三招两式打散。赵铁山拍你肩膀：好小子，这趟的赏钱分你一份。",
+        "ok": {
+          "stones": 24,
+          "cult": 10
+        },
+        "failText": "毛贼人多，你挂了点彩才退回车队——好在镖货无失，赏钱照分一半。",
+        "fail": {
+          "stones": 8,
+          "hp": -10
+        }
+      },
+      {
+        "label": "守车结阵",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 75,
+        "okText": "你们把镖车围成一圈守到天亮，毛贼见无机可乘，散了。",
+        "ok": {
+          "stones": 12
+        },
+        "failText": "守到后半夜你困得直点头，被赵铁山一巴掌拍醒——好在贼也退了。",
+        "fail": {}
+      },
+      {
+        "label": "转身离开",
+        "hint": "不掷骰也无妨",
+        "attr": "fortune",
+        "dc": 30,
+        "okText": "你缩回车队中间，这种事还是让镖头拿主意。",
+        "ok": {},
+        "failText": "你缩回车队中间，这种事还是让镖头拿主意。",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "jobevt_fisher",
+    "commonality": 10,
+    "jobId": "job_fisher",
+    "title": "深潭大鱼",
+    "art": "falls",
+    "locations": [
+      "village",
+      "falls"
+    ],
+    "desc": "你打鱼的深潭今日水色发暗，阿棠说潭底那条老青鱼怕是要出水了——那鱼成精了似的，三年没人钓上过它，钓上它的人，据说能得一场造化。",
+    "options": [
+      {
+        "label": "静坐垂钓",
+        "hint": "机缘检定",
+        "attr": "fortune",
+        "dc": 88,
+        "okText": "浮漂猛地沉底！你与老青鱼拉锯了半个时辰，它终是力竭——鱼腹中竟有一颗温润的珠子，卖给渔行换了笔好价钱。",
+        "ok": {
+          "stones": 30,
+          "cult": 6
+        },
+        "failText": "线断了。老青鱼摆尾入水，水面荡开一圈涟漪，像在笑你。",
+        "fail": {}
+      },
+      {
+        "label": "转身离开",
+        "hint": "不掷骰也无妨",
+        "attr": "fortune",
+        "dc": 30,
+        "okText": "你收起渔竿——有些鱼，还是让它在潭里成精吧。",
+        "ok": {},
+        "failText": "你收起渔竿——有些鱼，还是让它在潭里成精吧。",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "jobevt_smith",
+    "commonality": 10,
+    "jobId": "job_smith",
+    "title": "炉火纯青",
+    "art": "village",
+    "locations": [
+      "village",
+      "market"
+    ],
+    "desc": "你给铁三拉风箱这日，他接了件怪活：一块来历不明的黑铁，寻常炉火烧了半日纹丝不动。铁三擦着汗说：小子，换你掌火试试，手稳心静，火认人。",
+    "options": [
+      {
+        "label": "接手掌火",
+        "hint": "体魄检定",
+        "attr": "body",
+        "dc": 82,
+        "okText": "你守着炉子添炭控风一整夜，黑铁终于透出暗红——铁三说这是玄铁的胚子，分了你一小块边角。",
+        "ok": {
+          "stones": 20,
+          "cult": 12
+        },
+        "failText": "后半夜你打了个盹，火候一乱，前功尽弃。铁三倒没骂你，只说：火这东西，熬的就是人。",
+        "fail": {}
+      },
+      {
+        "label": "转身离开",
+        "hint": "不掷骰也无妨",
+        "attr": "fortune",
+        "dc": 30,
+        "okText": "你继续拉你的风箱，掌火的事还轮不到学徒。",
+        "ok": {},
+        "failText": "你继续拉你的风箱，掌火的事还轮不到学徒。",
+        "fail": {}
+      }
+    ]
+  },
+  {
+    "id": "jobevt_account",
+    "commonality": 10,
+    "jobId": "job_account",
+    "title": "账目疑云",
+    "art": "market",
+    "locations": [
+      "market",
+      "village"
+    ],
+    "desc": "你替金不换管账这月，盘库时发现一笔三百灵石的出货对不上单子。金不换笑眯眯地看着你：账房先生，这笔账，你怎么看？",
+    "options": [
+      {
+        "label": "逐笔核对查到底",
+        "hint": "神识检定",
+        "attr": "sense",
+        "dc": 86,
+        "okText": "你核了三夜，查出是伙计把两批货的签条贴反了——虚惊一场。金不换很满意：账清，心就清，这是你的赏。",
+        "ok": {
+          "stones": 22,
+          "cult": 8
+        },
+        "failText": "你核得眼冒金星也没理清头绪，金不换自己拨了两下算盘就找着了错处，只说：慢慢来。",
+        "fail": {}
+      },
+      {
+        "label": "转身离开",
+        "hint": "不掷骰也无妨",
+        "attr": "fortune",
+        "dc": 30,
+        "okText": "你说容小的再想想，先退了出来。",
+        "ok": {},
+        "failText": "你说容小的再想想，先退了出来。",
+        "fail": {}
+      }
+    ]
   }
 ]

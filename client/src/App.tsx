@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SafeAreaTopScrim } from "./platform-client";
+import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import { api } from "./api";
-import type { ActKind, BeastPrepKind, CommissionKind, DrawField, EconomyKind, PointsAttr, QuestKind, RandomExploreMode, RoundGoalKind, SectKind, SelfBuryKind, SettingKey, SocialKind, State, TimedEventKind, TribulationStep } from "./types";
+import type { ActKind, BeastPrepKind, CommissionKind, DiscipleCraftArgs, DiscipleDispatchArgs, DisperseKind, DrawField, DuelKind, DungeonKind, EconomyKind, EconomyAssetsArgs, CaveRealmArgs, TradeBankArgs, MarketHallArgs, SubCurrencyArgs, CombatBuildArgs, CombatAdvanceArgs, CombatFateArgs, CombatFinaleArgs, ExploreFrontierArgs, CraftGuildArgs, CraftPathsArgs, CraftDepthArgs, StoryArcArgs, StoryArc2Args, StoryArc3Args, SectTurncoatArgs, SettleRoutesArgs, BloodlineArgs, HeirRelayArgs, InheritChoiceArgs, DeviationKitArgs, GatherCraftKind, HerbGardenArgs, LivelihoodArgs, OfficialKind, PointsAttr, QuestKind, RandomExploreMode, RoundGoalKind, SectActivityArgs, SectEstateArgs, SectWorldArgs, SectExpansionArgs, CrossLifeArgs, ExpeditionArgs, DeepDungeonArgs, DeepFrontierArgs, DeepGrowthArgs, DeepMainlineArgs, FinaleArgs, SectGrowthArgs, SectKind, SectGroupArgs, SectLegacyArgs, SectWarArgs, SelfBuryKind, SettingKey, SocialBondsArgs, SocialCircleArgs, SocialDynamicsArgs, SocialKind, SocialLegacyArgs, SocialLifeArgs, SocialRoutesArgs, State, TaskHallKind, TimedEventKind, TribulationStep } from "./types";
 import { TREE } from "./tree-data";
 import { GameRules } from "./GameRules";
 import { MainMenu } from "./MainMenu";
@@ -179,18 +179,68 @@ export function App() {
     onSuccess: apply,
   });
   const sectM = useMutation({ mutationFn: (kind: SectKind) => api.sect({ kind }), onSuccess: apply });
+  const sectEstateM = useMutation({ mutationFn: (args: SectEstateArgs) => api.sectEstate(args), onSuccess: apply });
+  const sectWorldM = useMutation({ mutationFn: (args: SectWorldArgs) => api.sectWorld(args), onSuccess: apply });
+  const sectExpansionM = useMutation({ mutationFn: (args: SectExpansionArgs) => api.sectExpansion(args), onSuccess: apply });
+  const crossLifeM = useMutation({ mutationFn: (args: CrossLifeArgs) => api.crossLife(args), onSuccess: apply });
+  const expeditionM = useMutation({ mutationFn: (args: ExpeditionArgs) => api.expedition(args), onSuccess: apply });
+  const deepDungeonM = useMutation({ mutationFn: (args: DeepDungeonArgs) => api.deepDungeon(args), onSuccess: apply });
+  const deepFrontierM = useMutation({ mutationFn: (args: DeepFrontierArgs) => api.deepFrontier(args), onSuccess: apply });
+  const deepGrowthM = useMutation({ mutationFn: (args: DeepGrowthArgs) => api.deepGrowth(args), onSuccess: apply });
+  const deepMainlineM = useMutation({ mutationFn: (args: DeepMainlineArgs) => api.deepMainline(args), onSuccess: apply });
+  const finaleM = useMutation({ mutationFn: (args: FinaleArgs) => api.finale(args), onSuccess: apply });
+  const sectActivityM = useMutation({ mutationFn: (args: SectActivityArgs) => api.sectActivity(args), onSuccess: apply });
+  const sectWarM = useMutation({ mutationFn: (args: SectWarArgs) => api.sectWar(args), onSuccess: apply });
+  const birthSectM = useMutation({ mutationFn: (sectId: string) => api.setBirthSect({ sectId }), onSuccess: apply });
+  const dispatchM = useMutation({ mutationFn: (args: DiscipleDispatchArgs) => api.discipleDispatch(args), onSuccess: apply });
+  const sectSpecialM = useMutation({ mutationFn: () => api.sectSpecial({}), onSuccess: apply });
+  const sectLegacyM = useMutation({ mutationFn: (args: SectLegacyArgs) => api.sectLegacy(args), onSuccess: apply });
+  const sectGroupM = useMutation({ mutationFn: (args: SectGroupArgs) => api.sectGroup(args), onSuccess: apply });
+  const sectGrowthM = useMutation({ mutationFn: (args: SectGrowthArgs) => api.sectGrowth(args), onSuccess: apply });
+  const socialLifeM = useMutation({ mutationFn: (args: SocialLifeArgs) => api.socialLife(args), onSuccess: apply });
+  const socialRoutesM = useMutation({ mutationFn: (args: SocialRoutesArgs) => api.socialRoutes(args), onSuccess: apply });
+  const socialBondsM = useMutation({ mutationFn: (args: SocialBondsArgs) => api.socialBonds(args), onSuccess: apply });
+  const discipleCraftM = useMutation({ mutationFn: (args: DiscipleCraftArgs) => api.discipleCraft(args), onSuccess: apply });
+  const socialLegacyM = useMutation({ mutationFn: (args: SocialLegacyArgs) => api.socialLegacy(args), onSuccess: apply });
+  const socialDynamicsM = useMutation({ mutationFn: (args: SocialDynamicsArgs) => api.socialDynamics(args), onSuccess: apply });
+  const socialCircleM = useMutation({ mutationFn: (args: SocialCircleArgs) => api.socialCircle(args), onSuccess: apply });
+  const economyAssetsM = useMutation({ mutationFn: (args: EconomyAssetsArgs) => api.economyAssets(args), onSuccess: apply });
+  const caveRealmM = useMutation({ mutationFn: (args: CaveRealmArgs) => api.caveRealm(args), onSuccess: apply });
+  const tradeBankM = useMutation({ mutationFn: (args: TradeBankArgs) => api.tradeBank(args), onSuccess: apply });
+  const marketHallM = useMutation({ mutationFn: (args: MarketHallArgs) => api.marketHall(args), onSuccess: apply });
+  const subCurrencyM = useMutation({ mutationFn: (args: SubCurrencyArgs) => api.subCurrency(args), onSuccess: apply });
+  const combatBuildM = useMutation({ mutationFn: (args: CombatBuildArgs) => api.combatBuild(args), onSuccess: apply });
+  const combatAdvanceM = useMutation({ mutationFn: (args: CombatAdvanceArgs) => api.combatAdvance(args), onSuccess: apply });
+  const combatFateM = useMutation({ mutationFn: (args: CombatFateArgs) => api.combatFate(args), onSuccess: apply });
+  const combatFinaleM = useMutation({ mutationFn: (args: CombatFinaleArgs) => api.combatFinale(args), onSuccess: apply });
+  const exploreFrontierM = useMutation({ mutationFn: (args: ExploreFrontierArgs) => api.exploreFrontier(args), onSuccess: apply });
+  const craftGuildM = useMutation({ mutationFn: (args: CraftGuildArgs) => api.craftGuild(args), onSuccess: apply });
+  const craftPathsM = useMutation({ mutationFn: (args: CraftPathsArgs) => api.craftPaths(args), onSuccess: apply });
+  const craftDepthM = useMutation({ mutationFn: (args: CraftDepthArgs) => api.craftDepth(args), onSuccess: apply });
+  const storyArcM = useMutation({ mutationFn: (args: StoryArcArgs) => api.storyArc(args), onSuccess: apply });
+  const storyArc2M = useMutation({ mutationFn: (args: StoryArc2Args) => api.storyArc2(args), onSuccess: apply });
+  const storyArc3M = useMutation({ mutationFn: (args: StoryArc3Args) => api.storyArc3(args), onSuccess: apply });
+  const sectTurncoatM = useMutation({ mutationFn: (args: SectTurncoatArgs) => api.sectTurncoat(args), onSuccess: apply });
+  const settleRoutesM = useMutation({ mutationFn: (args: SettleRoutesArgs) => api.settleRoutes(args), onSuccess: apply });
+  const bloodlineM = useMutation({ mutationFn: (args: BloodlineArgs) => api.bloodline(args), onSuccess: apply });
+  const heirRelayM = useMutation({ mutationFn: (args: HeirRelayArgs) => api.heirRelay(args), onSuccess: apply });
+  const inheritChoiceM = useMutation({ mutationFn: (args: InheritChoiceArgs) => api.inheritChoice(args), onSuccess: apply });
+  const deviationKitM = useMutation({ mutationFn: (args: DeviationKitArgs) => api.deviationKit(args), onSuccess: apply });
+  const restoreSnapshotM = useMutation({ mutationFn: () => api.restoreSnapshot({}), onSuccess: apply });
+  const saveSlotsM = useMutation({ mutationFn: (args: { kind: "stash" | "restore" | "remove"; slot: number }) => api.saveSlots(args), onSuccess: apply });
+  const deathTalkM = useMutation({ mutationFn: (target: string) => api.deathTalk({ target }), onSuccess: apply });
   const planM = useMutation({ mutationFn: (steps: { kind: ActKind; count: number }[]) => api.setQuickPlan({ steps: steps as { kind: "cultivate" | "rest" | "alchemy" | "forge" | "farm" | "fish"; count: number }[] }), onSuccess: apply });
   const runPlanM = useMutation({ mutationFn: () => api.runQuickPlan({}), onSuccess: apply });
   const clearPlanM = useMutation({ mutationFn: () => api.clearQuickPlan({}), onSuccess: apply });
   const actM = useMutation({
-    mutationFn: (kind: ActKind) => api.act({ kind }),
-    onSuccess: (data, kind) => {
+    mutationFn: (a: { kind: ActKind; trial?: "perfect" | "good" | "poor" }) => api.act({ kind: a.kind, trial: a.trial }),
+    onSuccess: (data, a) => {
       apply(data);
       // 美术接入二期：按动作类别的完成音（突破/探索/休整/其余副职不另配：
       // 突破走 lastRoll 监视的突破音、探索的移动感由 travel 覆盖）。
-      if (kind === "cultivate") playSfx("cultivate");
-      else if (kind === "alchemy") playSfx("pill-bottle");
-      else if (kind === "forge") playSfx("forge");
+      if (a.kind === "cultivate") playSfx("cultivate");
+      else if (a.kind === "alchemy") playSfx("pill-bottle");
+      else if (a.kind === "forge") playSfx("forge");
     },
   });
   const tribulationM = useMutation({ mutationFn: (step: TribulationStep) => api.tribulation({ step }), onSuccess: apply });
@@ -198,15 +248,79 @@ export function App() {
   // 失败明示链（全局 mutation 订阅），面板按钮自身只看 pendingKey
   // 的 fate: 前缀（见 GameBoard），不被全局 busy 牵连。
   const chooseFateM = useMutation({ mutationFn: (fateId: string) => api.chooseImmortalFate({ fateId }), onSuccess: apply });
+  // 第 24 批 U-115 境界特性三选一选定（chooseRealmTrait）：与仙
+  // 命同一条失败明示链，面板按钮只看 pendingKey 的 trait: 前缀。
+  const chooseTraitM = useMutation({ mutationFn: (traitId: string) => api.chooseRealmTrait({ traitId }), onSuccess: apply });
+  // 第 24 批 U-119 封存修为抉择（toggleSealCultivation）：结算
+  // 面板内的开关，同一条失败明示链。
+  const sealCultM = useMutation({ mutationFn: () => api.toggleSealCultivation({}), onSuccess: apply });
+  // 第 25 批（U-108/U-118/U-122/U-117）：庄园双抉择、轮回推演、
+  // 蓝图解锁——同一条失败明示链；蓝图按钮只看 pendingKey 的
+  // blueprint: 前缀，结算面板按钮只看全局 busy。
+  const manorStonesM = useMutation({ mutationFn: () => api.toggleManorStones({}), onSuccess: apply });
+  const manorCultM = useMutation({ mutationFn: () => api.toggleManorCult({}), onSuccess: apply });
+  const simM = useMutation({ mutationFn: () => api.runSimulation({}), onSuccess: apply });
+  const unlockBlueprintM = useMutation({ mutationFn: (blueprintId: string) => api.unlockBlueprint({ blueprintId }), onSuccess: apply });
+  // 第 26 批（U-125/U-111/U-126/U-127）：永久属性池加点、星
+  // 蕴点亮/重洗、副职传承抉择、道经残卷定向抉择——同一条失
+  // 败明示链。
+  const permAllocM = useMutation({ mutationFn: (attr: "might" | "speed" | "guard" | "spirit") => api.allocatePermAttr({ attr }), onSuccess: apply });
+  const starNodeM = useMutation({ mutationFn: (nodeId: string) => api.allocateStarNode({ nodeId }), onSuccess: apply });
+  const starRespecM = useMutation({ mutationFn: () => api.respecStarChart({}), onSuccess: apply });
+  const craftInheritM = useMutation({ mutationFn: (kind: "" | "alchemy" | "forge" | "farm" | "fish") => api.selectCraftInherit({ kind }), onSuccess: apply });
+  const daoScrollM = useMutation({ mutationFn: (target: "" | "might" | "sense" | "fortune" | "body" | "herb") => api.chooseDaoScroll({ target }), onSuccess: apply });
+  // 第 27 批（U-131/U-100）：劫力炼化、残魂复活——同一条失败明示链。
+  const refineTribM = useMutation({ mutationFn: () => api.refineTribulationPower({}), onSuccess: apply });
+  const reviveM = useMutation({ mutationFn: () => api.reviveRemnant({}), onSuccess: (data) => { apply(data); playSfx("reincarnate"); } });
   // U-432 借尸转生选定/取消：与游戏动作同一条失败明示链（全局
   // mutation 订阅），面板按钮自身只看全局 busy。
   const corpseM = useMutation({ mutationFn: () => api.selectCorpseRebirth({}), onSuccess: apply });
+  // 第 16 批（U-014/U-037/U-039/U-042）：主动轮回、功德换机缘、
+  // 唤醒秘宝、降生打包。
+  const voluntaryM = useMutation({ mutationFn: () => api.voluntaryRebirth({}), onSuccess: apply });
+  const meritFateM = useMutation({ mutationFn: (fateId: string) => api.buyMeritFate({ fateId }), onSuccess: apply });
+  const awakenM = useMutation({ mutationFn: (artifactId: string) => api.awakenDormantTreasure({ artifactId }), onSuccess: apply });
+  const packM = useMutation({ mutationFn: (packId: string) => api.selectBirthPack({ packId }), onSuccess: apply });
+  // 第 17 批（U-007/U-022/U-057/U-074）：通天塔闯关、掉落保留
+  // 取舍、生死簿勾名、传承 perk 勾选——同一条失败明示链。
+  const towerM = useMutation({ mutationFn: () => api.challengeTower({}), onSuccess: apply });
+  const dropPickM = useMutation({ mutationFn: (key: string) => api.toggleDropPick({ key }), onSuccess: apply });
+  const bookM = useMutation({ mutationFn: (a: { choice: "memory" | "item" | "cancel"; itemKind?: "heal" | "cult" | "brk" }) => api.bookOfLife(a), onSuccess: apply });
+  const buyBookM = useMutation({ mutationFn: () => api.buyReincarnationBook({}), onSuccess: apply });
+  const devourM = useMutation({ mutationFn: (oreId: string) => api.devourArtifact({ oreId }), onSuccess: apply });
+  // 第 20 批（U-069/U-090）：散功重修双形态与购轮回草、全记忆
+  // 机会选定——同一条失败明示链。
+  const disperseM = useMutation({ mutationFn: (kind: DisperseKind) => api.disperse({ kind }), onSuccess: apply });
+  const fullMemoryM = useMutation({ mutationFn: () => api.toggleFullMemory({}), onSuccess: apply });
+  // 第 21 批（U-088）：玉简买/升——同一条失败明示链。
+  const buyJadeM = useMutation({ mutationFn: () => api.buyJadeSlip({}), onSuccess: apply });
+  const verifyShardsM = useMutation({ mutationFn: () => api.verifyShards({}), onSuccess: apply });
+  // 第 23 批（U-104）：斩三尸抉择——同一条失败明示链。
+  const corpsesM = useMutation({ mutationFn: (a: { part: "good" | "evil" | "self"; choice: "carry" | "leave" | "cut" }) => api.chooseCorpses(a), onSuccess: apply });
+  const perkM = useMutation({ mutationFn: (perkId: string) => api.selectLegacyPerk({ perkId }), onSuccess: apply });
+  // 第 18 批（U-023/U-025）：中转区选路、承世玉套装重配。
+  const routeSelectM = useMutation({ mutationFn: (routeId: string) => api.selectTransitRoute({ routeId }), onSuccess: apply });
+  const jadePassiveM = useMutation({ mutationFn: (passiveId: string) => api.toggleJadePassive({ passiveId }), onSuccess: apply });
+  // U-027 转世身选定 / U-049 结算词条选定 / U-029 天赋取舍：与游戏
+  // 动作同一条失败明示链（全局 mutation 订阅），面板按钮只看 busy。
+  const bodyM = useMutation({ mutationFn: (idx: number) => api.selectRebirthBody({ idx }), onSuccess: apply });
+  const boonM = useMutation({ mutationFn: (talentId: string) => api.selectBoonTalent({ talentId }), onSuccess: apply });
+  const keepTalentM = useMutation({ mutationFn: (talentId: string) => api.toggleSettlementTalent({ talentId }), onSuccess: apply });
+  // 第 15 批：U-031 评分选天赋 / U-033 成就抽奖 / U-034 固定天赋 /
+  // U-035 固化命格 / U-040 道果两用——同一条失败明示链，按钮只看 busy。
+  const scoreTalentM = useMutation({ mutationFn: (talentId: string) => api.selectScoreTalent({ talentId }), onSuccess: apply });
+  const lotteryM = useMutation({ mutationFn: () => api.talentLotteryDraw({}), onSuccess: apply });
+  const fixTalentM = useMutation({ mutationFn: (talentId: string) => api.fixTalent({ talentId }), onSuccess: apply });
+  const solidifyM = useMutation({ mutationFn: () => api.solidifyDestiny({}), onSuccess: apply });
+  const daoRootM = useMutation({ mutationFn: () => api.daoFruitRoot({}), onSuccess: apply });
+  const daoTechM = useMutation({ mutationFn: (techniqueId: string) => api.daoFruitTechnique({ techniqueId }), onSuccess: apply });
   // U-433 寿元回溯发动：与游戏动作同一条失败明示链（全局
   // mutation 订阅），按钮自身只看 pendingKey 的 retro: 前缀。
   // 回溯是状态定额结算（机会+寿元）——不做桥接失败自动重试，
   // 与全盘游戏动作同一口径（重试可能重复扣寿元）。
   const retroM = useMutation({ mutationFn: (npcId: string) => api.retrocognize({ npcId }), onSuccess: apply });
   const randomExploreM = useMutation({ mutationFn: (mode: RandomExploreMode) => api.randomExplore({ mode }), onSuccess: apply });
+  const sweepM = useMutation({ mutationFn: () => api.sweep({}), onSuccess: apply });
   const startGridM = useMutation({ mutationFn: () => api.startGrid({}), onSuccess: apply });
   const flipGridM = useMutation({ mutationFn: (idx: number) => api.flipGridCell({ cellIdx: idx }), onSuccess: apply });
   const closeGridM = useMutation({ mutationFn: () => api.closeGrid({}), onSuccess: apply });
@@ -232,11 +346,20 @@ export function App() {
   const allocateM = useMutation({ mutationFn: (a: { attr: PointsAttr; delta: number }) => api.allocatePoints(a), onSuccess: apply });
   const buyBoonM = useMutation({ mutationFn: (boonId: string) => api.buyBirthBoon({ boonId }), onSuccess: apply });
   const resetDrawM = useMutation({ mutationFn: () => api.resetDrawWithPoints({}), onSuccess: apply });
-  const keepsakeM = useMutation({ mutationFn: (a: { kind: "artifact" | "technique" | "treasure"; id: string; locationId?: string }) => api.selectKeepsake(a), onSuccess: apply });
+  const keepsakeM = useMutation({ mutationFn: (a: { kind: "artifact" | "technique" | "treasure" | "destiny"; id: string; locationId?: string }) => api.selectKeepsake(a), onSuccess: apply });
   const freeTechM = useMutation({ mutationFn: (techniqueId: string) => api.selectFreeTechnique({ techniqueId }), onSuccess: apply });
+  // U-051 入门前世功法 / U-065 三选一继承抉择 / U-043 死前埋宝
+  // 与取回：与游戏动作同一条失败明示链（全局 mutation 订阅）。
+  const entryTechM = useMutation({ mutationFn: (techniqueId: string) => api.selectEntryTechnique({ techniqueId }), onSuccess: apply });
+  const focusM = useMutation({ mutationFn: (focus: "talent" | "cultivation" | "artifact" | "") => api.selectInheritFocus({ focus }), onSuccess: apply });
+  const buryDeathCacheM = useMutation({ mutationFn: (a: { locationId: string; stones: number; pillHeal: number; pillCult: number; pillBrk: number; oreId: string; oreCount: number }) => api.buryDeathCache(a), onSuccess: apply });
+  const retrieveDeathCacheM = useMutation({ mutationFn: () => api.retrieveDeathCache({}), onSuccess: (data) => { apply(data); playSfx("pickup"); } });
+  // 第 14 批：U-010 土地庙取回 / U-011 图鉴法宝领取（成功拾取音）。
+  const claimNodeCacheM = useMutation({ mutationFn: () => api.claimNodeCache({}), onSuccess: (data) => { apply(data); playSfx("pickup"); } });
+  const claimCodexArtifactM = useMutation({ mutationFn: () => api.claimCodexArtifact({}), onSuccess: (data) => { apply(data); playSfx("pickup"); } });
   const reincM = useMutation({ mutationFn: (name: string) => api.reincarnate(name ? { name } : {}), onSuccess: (data) => { apply(data); playSfx("reincarnate"); } });
   const fightM = useMutation({
-    mutationFn: (id: string) => api.fight({ enemyId: id }),
+    mutationFn: (a: { enemyId: string; satchel?: ("heal" | "cult")[]; needle?: boolean }) => api.fight(a.needle || (a.satchel && a.satchel.length > 0) ? a : { enemyId: a.enemyId }),
     onSuccess: (data) => {
       apply(data);
       // 斗法结算音：按返回 state 的 lastRoll 成败（命中/受击）。
@@ -244,6 +367,12 @@ export function App() {
       if (lr) playSfx(lr.success ? "fight-hit" : "fight-hurt");
     },
   });
+  // U-360 虚神界切磋 / U-364 蓄力姿态（第 7 批斗法扩展）。
+  const sparM = useMutation({ mutationFn: (enemyId: string) => api.spar({ enemyId }), onSuccess: apply });
+  const stanceM = useMutation({ mutationFn: (on: boolean) => api.stance({ on }), onSuccess: apply });
+  // U-347 地牢速通 / U-359 约战闭环（第 8 批斗法扩展）。
+  const dungeonM = useMutation({ mutationFn: (kind: DungeonKind) => api.dungeon({ kind }), onSuccess: apply });
+  const duelM = useMutation({ mutationFn: (a: { kind: DuelKind; enemyId?: string; choice?: "fame" | "feud" }) => api.duel(a), onSuccess: apply });
   const bossM = useMutation({ mutationFn: () => api.challengeBreakthroughBoss({}), onSuccess: apply });
   const economyM = useMutation({
     mutationFn: (kind: EconomyKind) => api.economy({ kind }),
@@ -260,8 +389,19 @@ export function App() {
   const commissionM = useMutation({ mutationFn: (a: { kind: CommissionKind; commissionId: string }) => api.commission(a), onSuccess: (data, a) => { apply(data); if (a.kind === "claim") playSfx("success"); } });
   const questM = useMutation({ mutationFn: (a: { kind: QuestKind; questId: string; optionId?: string }) => api.quest(a.optionId ? { kind: a.kind, questId: a.questId, optionId: a.optionId } : { kind: a.kind, questId: a.questId }), onSuccess: (data, a) => { apply(data); if (a.kind === "claim") playSfx("success"); } });
   const goalM = useMutation({ mutationFn: (a: { kind: RoundGoalKind; goalId?: string }) => api.roundGoal(a.goalId ? { kind: a.kind, goalId: a.goalId } : { kind: a.kind }), onSuccess: apply });
+  const regretTodoM = useMutation({ mutationFn: (index: number) => api.regretTodo({ index }), onSuccess: apply });
+  const craftSigninM = useMutation({ mutationFn: (kind: "stones" | "ore") => api.craftSignin({ kind }), onSuccess: apply });
   const timedM = useMutation({ mutationFn: (a: { kind: TimedEventKind; timedId: string }) => api.timedEvent(a), onSuccess: apply });
   const beastPrepM = useMutation({ mutationFn: (kind: BeastPrepKind) => api.beastPrep({ kind }), onSuccess: apply });
+  const livelihoodM = useMutation({ mutationFn: (a: LivelihoodArgs) => api.livelihood(a), onSuccess: apply });
+  // 第 12 批副职扩展：灵田种植线 / 心得帖 / 凡人职业打工 / 仙官
+  // 杂役 / 任务大厅 / 采集制作。
+  const herbGardenM = useMutation({ mutationFn: (a: HerbGardenArgs) => api.herbGarden(a), onSuccess: apply });
+  const craftPostM = useMutation({ mutationFn: (postId: string) => api.craftPost({ postId }), onSuccess: apply });
+  const mortalWorkM = useMutation({ mutationFn: () => api.mortalWork({}), onSuccess: apply });
+  const officialDutyM = useMutation({ mutationFn: (a: { kind: OfficialKind; postId?: string }) => api.officialDuty(a.postId ? { kind: a.kind, postId: a.postId } : { kind: a.kind }), onSuccess: apply });
+  const taskHallM = useMutation({ mutationFn: (a: { kind: TaskHallKind; taskId: string }) => api.taskHall(a), onSuccess: apply });
+  const gatherCraftM = useMutation({ mutationFn: (a: { kind: GatherCraftKind; recipeId?: string }) => api.gatherCraft(a.recipeId ? { kind: a.kind, recipeId: a.recipeId } : { kind: a.kind }), onSuccess: apply });
   // 散功重开是幂等动作（重复执行结果相同），桥接失败时自动重试
   // 3 次——2026-11-20 用户实测 bug：主菜单输完「不后悔」点确认，
   // 那次调用失败、确认弹窗又抢先关闭，失败提示被全屏菜单盖住，
@@ -309,34 +449,82 @@ export function App() {
     } catch { /* 失败走全局报错回传；已恢复的条目以服务端为准，下次读取对齐 */ }
     setRestoringAll(false);
   }, [queryClient, restoringAll]);
-  const busy = settingM.isPending || createM.isPending || actM.isPending || tribulationM.isPending || chooseFateM.isPending || corpseM.isPending || retroM.isPending || randomExploreM.isPending || startGridM.isPending || flipGridM.isPending || closeGridM.isPending || chooseM.isPending || routeM.isPending || abandonRouteM.isPending || travelM.isPending || reincM.isPending || prepareM.isPending || allocateM.isPending || buyBoonM.isPending || resetDrawM.isPending || keepsakeM.isPending || buryM.isPending || buryItemM.isPending || retrieveBuriedM.isPending || sealDaoyunM.isPending || retrieveDaoyunM.isPending || jadeM.isPending || choiceM.isPending || drawTalentsM.isPending || sectM.isPending || planM.isPending || runPlanM.isPending || clearPlanM.isPending || fightM.isPending || bossM.isPending || economyM.isPending || socialM.isPending || commissionM.isPending || questM.isPending || goalM.isPending || timedM.isPending || beastPrepM.isPending || forgeM.isPending || buyOreM.isPending || freeTechM.isPending;
+  const busy = settingM.isPending || createM.isPending || actM.isPending || tribulationM.isPending || chooseFateM.isPending || corpseM.isPending || bodyM.isPending || boonM.isPending || keepTalentM.isPending || scoreTalentM.isPending || lotteryM.isPending || fixTalentM.isPending || solidifyM.isPending || daoRootM.isPending || daoTechM.isPending || retroM.isPending || randomExploreM.isPending || sweepM.isPending || startGridM.isPending || flipGridM.isPending || closeGridM.isPending || chooseM.isPending || routeM.isPending || abandonRouteM.isPending || travelM.isPending || reincM.isPending || prepareM.isPending || allocateM.isPending || buyBoonM.isPending || resetDrawM.isPending || keepsakeM.isPending || buryM.isPending || buryItemM.isPending || retrieveBuriedM.isPending || sealDaoyunM.isPending || retrieveDaoyunM.isPending || jadeM.isPending || choiceM.isPending || drawTalentsM.isPending || sectM.isPending || planM.isPending || runPlanM.isPending || clearPlanM.isPending || fightM.isPending || sparM.isPending || stanceM.isPending || dungeonM.isPending || duelM.isPending || bossM.isPending || economyM.isPending || livelihoodM.isPending || socialM.isPending || commissionM.isPending || questM.isPending || goalM.isPending || timedM.isPending || beastPrepM.isPending || forgeM.isPending || buyOreM.isPending || freeTechM.isPending || entryTechM.isPending || focusM.isPending || buryDeathCacheM.isPending || retrieveDeathCacheM.isPending || claimNodeCacheM.isPending || claimCodexArtifactM.isPending || regretTodoM.isPending || craftSigninM.isPending || herbGardenM.isPending || craftPostM.isPending || mortalWorkM.isPending || officialDutyM.isPending || taskHallM.isPending || gatherCraftM.isPending || voluntaryM.isPending || meritFateM.isPending || awakenM.isPending || packM.isPending || towerM.isPending || dropPickM.isPending || bookM.isPending || perkM.isPending || routeSelectM.isPending || jadePassiveM.isPending || buyBookM.isPending || devourM.isPending || disperseM.isPending || fullMemoryM.isPending || buyJadeM.isPending || verifyShardsM.isPending || corpsesM.isPending || manorStonesM.isPending || manorCultM.isPending || simM.isPending || unlockBlueprintM.isPending || refineTribM.isPending || reviveM.isPending || sectEstateM.isPending || sectWorldM.isPending || sectExpansionM.isPending || crossLifeM.isPending || expeditionM.isPending || deepDungeonM.isPending || deepFrontierM.isPending || deepGrowthM.isPending || deepMainlineM.isPending || finaleM.isPending || sectActivityM.isPending || sectWarM.isPending || birthSectM.isPending || dispatchM.isPending || sectSpecialM.isPending || sectLegacyM.isPending || sectGroupM.isPending || sectGrowthM.isPending || socialLifeM.isPending || socialRoutesM.isPending || socialBondsM.isPending || discipleCraftM.isPending || socialLegacyM.isPending || socialDynamicsM.isPending || socialCircleM.isPending || economyAssetsM.isPending || caveRealmM.isPending || tradeBankM.isPending || marketHallM.isPending || subCurrencyM.isPending || deathTalkM.isPending || deviationKitM.isPending || restoreSnapshotM.isPending;
   const pendingKey: string | null =
     retroM.isPending ? `retro:${retroM.variables}` :
     buryItemM.isPending ? `buryitem:${buryItemM.variables.itemKind}:${buryItemM.variables.itemId}` :
     retrieveBuriedM.isPending ? "selfburied:retrieve" :
+    retrieveDeathCacheM.isPending ? "deathcache:retrieve" :
+    claimNodeCacheM.isPending ? "nodecache:claim" :
+    claimCodexArtifactM.isPending ? "codex:claim" :
     sealDaoyunM.isPending ? "daoyun:seal" :
     retrieveDaoyunM.isPending ? "daoyun:retrieve" :
     chooseFateM.isPending ? `fate:${chooseFateM.variables}` :
+    chooseTraitM.isPending ? `trait:${chooseTraitM.variables}` :
     tribulationM.isPending ? `tribulation:${tribulationM.variables}` :
     bossM.isPending ? "boss" :
     startGridM.isPending ? "grid:start" :
     flipGridM.isPending ? `grid:flip:${flipGridM.variables}` :
     closeGridM.isPending ? "grid:close" :
     randomExploreM.isPending ? `rx:${randomExploreM.variables}` :
+    sweepM.isPending ? "sweep" :
+    sectEstateM.isPending ? `estate:${sectEstateM.variables.kind}` :
+    sectWorldM.isPending ? `sectworld:${sectWorldM.variables.kind}` :
+    sectActivityM.isPending ? `activity:${sectActivityM.variables.kind}` :
+    sectWarM.isPending ? `war:${sectWarM.variables.kind}` :
+    dispatchM.isPending ? `dispatch:${dispatchM.variables.kind}` :
+    sectSpecialM.isPending ? "war:special" :
+    sectLegacyM.isPending ? `legacy:${sectLegacyM.variables.kind}` :
+    sectGroupM.isPending ? `group:${sectGroupM.variables.kind}` :
+    sectGrowthM.isPending ? `growth:${sectGrowthM.variables.kind}` :
+    socialLifeM.isPending ? `sociallife:${socialLifeM.variables.kind}:${socialLifeM.variables.relationId ?? ""}` :
+    socialRoutesM.isPending ? `socialroutes:${socialRoutesM.variables.kind}:${socialRoutesM.variables.relationId ?? ""}` :
+    socialBondsM.isPending ? `socialbonds:${socialBondsM.variables.kind}:${socialBondsM.variables.relationId ?? socialBondsM.variables.npcId ?? ""}` :
+    socialLegacyM.isPending ? `sociallegacy:${socialLegacyM.variables.kind}:${socialLegacyM.variables.relationId ?? socialLegacyM.variables.npcId ?? ""}` :
+    socialDynamicsM.isPending ? `socialdynamics:${socialDynamicsM.variables.kind}:${socialDynamicsM.variables.relationId ?? socialDynamicsM.variables.npcId ?? socialDynamicsM.variables.factionId ?? ""}` :
+    socialCircleM.isPending ? `socialcircle:${socialCircleM.variables.kind}:${socialCircleM.variables.relationId ?? socialCircleM.variables.postId ?? socialCircleM.variables.beastId ?? ""}` :
+    economyAssetsM.isPending ? `economyassets:${economyAssetsM.variables.kind}:${economyAssetsM.variables.itemId ?? economyAssetsM.variables.recipeId ?? ""}` :
+    caveRealmM.isPending ? `caverealm:${caveRealmM.variables.kind}:${caveRealmM.variables.itemId ?? ""}:${caveRealmM.variables.toKind ?? ""}` :
+    tradeBankM.isPending ? `tradebank:${tradeBankM.variables.kind}:${tradeBankM.variables.itemId ?? tradeBankM.variables.stoneId ?? tradeBankM.variables.partyId ?? ""}:${tradeBankM.variables.venue ?? ""}` :
+    marketHallM.isPending ? `markethall:${marketHallM.variables.kind}:${marketHallM.variables.itemId ?? marketHallM.variables.packId ?? ""}` :
+    subCurrencyM.isPending ? `subcurrency:${subCurrencyM.variables.kind}:${subCurrencyM.variables.itemId ?? ""}` :
+    discipleCraftM.isPending ? `disciplecraft:${discipleCraftM.variables.kind}:${discipleCraftM.variables.discipleId}` :
+    deathTalkM.isPending ? `deathtalk:${deathTalkM.variables}` :
+    deviationKitM.isPending ? `deviation:${deviationKitM.variables.kind}` :
+    restoreSnapshotM.isPending ? "snapshot:restore" :
     actM.isPending ? `act:${actM.variables}` :
     chooseM.isPending ? `choose:${chooseM.variables}` :
     routeM.isPending ? `route:${routeM.variables}` :
     travelM.isPending ? `travel:${travelM.variables}` :
-    fightM.isPending ? `fight:${fightM.variables}` :
+    fightM.isPending ? `fight:${fightM.variables.enemyId}` :
+    sparM.isPending ? `spar:${sparM.variables}` :
+    stanceM.isPending ? "stance" :
+    dungeonM.isPending ? `dungeon:${dungeonM.variables}` :
+    duelM.isPending ? `duel:${duelM.variables.kind}` :
     economyM.isPending ? `eco:${economyM.variables}` :
     socialM.isPending ? `social:${socialM.variables.kind}:${socialM.variables.relationId ?? ""}` :
     commissionM.isPending ? `commission:${commissionM.variables.kind}:${commissionM.variables.commissionId}` :
     questM.isPending ? `quest:${questM.variables.kind}:${questM.variables.questId}` :
     goalM.isPending ? `goal:${goalM.variables.kind}:${goalM.variables.goalId ?? ""}` :
+    regretTodoM.isPending ? `regrettodo:${regretTodoM.variables}` :
+    craftSigninM.isPending ? `craftsignin:${craftSigninM.variables}` :
     forgeM.isPending ? `forge:${forgeM.variables}` :
     buyOreM.isPending ? `buyore:${buyOreM.variables}` :
     timedM.isPending ? `timed:${timedM.variables.kind}:${timedM.variables.timedId}` :
     beastPrepM.isPending ? `beastprep:${beastPrepM.variables}` :
+    livelihoodM.isPending ? `livelihood:${livelihoodM.variables.kind}` :
+    herbGardenM.isPending ? `herbgarden:${herbGardenM.variables.kind}` :
+    craftPostM.isPending ? `craftpost:${craftPostM.variables}` :
+    mortalWorkM.isPending ? "mortalwork" :
+    officialDutyM.isPending ? `official:${officialDutyM.variables.kind}` :
+    taskHallM.isPending ? `taskhall:${taskHallM.variables.kind}:${taskHallM.variables.taskId}` :
+    gatherCraftM.isPending ? `gathercraft:${gatherCraftM.variables.kind}` :
+    disperseM.isPending ? `disperse:${disperseM.variables}` :
+    buyJadeM.isPending ? "buyjade" :
+    verifyShardsM.isPending ? "verifyshards" :
+    corpsesM.isPending ? `corpses:${corpsesM.variables.part}` :
+    fullMemoryM.isPending ? "fullmemory" :
+    unlockBlueprintM.isPending ? `blueprint:${unlockBlueprintM.variables}` :
     planM.isPending || runPlanM.isPending ? "plan" : null;
 
   // busy 悬挂看门狗：busy 持续 20 秒仍未落定，多半是某个请求悬而
@@ -361,12 +549,14 @@ export function App() {
   const state = stateQ.data;
   const boardProps = state ? {
     state, busy, pendingKey,
+    // 第 61 批 U-622：AI 陪跑面板的设置与去设置页入口。
+    appSettings, onOpenSettings: () => setView("settings"),
     // 待决事件弹窗（EventModal）的提交状态：pending 供弹窗侦测结
     // 算落定，isError/error 供弹窗内错误呈现。onChoose 每次提交前
     // 先 reset 清掉上一次的失败态，弹窗内手动重试不背旧错误。
     choosePending: chooseM.isPending, chooseFailed: chooseM.isError,
     chooseErrorText: chooseM.isError ? errText(chooseM.error).message : null,
-    onAct: (k: ActKind) => { playSfx("click"); actM.mutate(k); }, onTribulation: (step: TribulationStep) => tribulationM.mutate(step), onChooseImmortalFate: (fateId: string) => chooseFateM.mutate(fateId), onSelectCorpseRebirth: () => corpseM.mutate(), onRetrocognize: (npcId: string) => retroM.mutate(npcId), onRandomExplore: (mode: RandomExploreMode) => randomExploreM.mutate(mode),
+    onAct: (k: ActKind, trial?: "perfect" | "good" | "poor") => { playSfx("click"); actM.mutate({ kind: k, trial }); }, onTribulation: (step: TribulationStep) => tribulationM.mutate(step), onChooseImmortalFate: (fateId: string) => chooseFateM.mutate(fateId), onChooseRealmTrait: (traitId: string) => chooseTraitM.mutate(traitId), onToggleSealCultivation: () => sealCultM.mutate(), onToggleManorStones: () => manorStonesM.mutate(), onToggleManorCult: () => manorCultM.mutate(), onRunSimulation: () => simM.mutate(), onUnlockBlueprint: (id: string) => unlockBlueprintM.mutate(id), onAllocatePermAttr: (attr: "might" | "speed" | "guard" | "spirit") => permAllocM.mutate(attr), onAllocateStarNode: (nodeId: string) => starNodeM.mutate(nodeId), onRespecStarChart: () => starRespecM.mutate(), onRefineTribulation: () => refineTribM.mutate(), onReviveRemnant: () => reviveM.mutate(), onSelectCraftInherit: (kind: "" | "alchemy" | "forge" | "farm" | "fish") => craftInheritM.mutate(kind), onChooseDaoScroll: (target: "" | "might" | "sense" | "fortune" | "body" | "herb") => daoScrollM.mutate(target), onSelectCorpseRebirth: () => corpseM.mutate(), onRetrocognize: (npcId: string) => retroM.mutate(npcId), onRandomExplore: (mode: RandomExploreMode) => randomExploreM.mutate(mode), onSweep: () => { playSfx("click"); sweepM.mutate(); },
     onStartGrid: () => startGridM.mutate(), onFlipGridCell: (idx: number) => flipGridM.mutate(idx), onCloseGrid: () => closeGridM.mutate(),
     onChoose: (i: number) => { chooseM.reset(); chooseM.mutate(i); },
     onChooseRouteNode: (i: number) => routeM.mutate(i), onAbandonRoute: () => abandonRouteM.mutate(),
@@ -379,15 +569,100 @@ export function App() {
     onAllocatePoints: (attr: PointsAttr, delta: number) => allocateM.mutate({ attr, delta }),
     onBuyBoon: (boonId: string) => buyBoonM.mutate(boonId),
     onResetDraw: () => resetDrawM.mutate(),
-    onKeepsake: (kind: "artifact" | "technique" | "treasure", id: string, locationId?: string) => keepsakeM.mutate({ kind, id, locationId }),
+    onKeepsake: (kind: "artifact" | "technique" | "treasure" | "destiny", id: string, locationId?: string) => keepsakeM.mutate({ kind, id, locationId }),
     onSelectFreeTechnique: (id: string) => freeTechM.mutate(id),
+    onSelectEntryTechnique: (id: string) => entryTechM.mutate(id),
+    onSelectInheritFocus: (focus: "talent" | "cultivation" | "artifact" | "") => focusM.mutate(focus),
+    onBuryDeathCache: (a: { locationId: string; stones: number; pillHeal: number; pillCult: number; pillBrk: number; oreId: string; oreCount: number }) => buryDeathCacheM.mutate(a),
+    onRetrieveDeathCache: () => retrieveDeathCacheM.mutate(),
+    onClaimNodeCache: () => claimNodeCacheM.mutate(),
+    onClaimCodexArtifact: () => claimCodexArtifactM.mutate(),
+    onSelectBody: (idx: number) => bodyM.mutate(idx),
+    onSelectBoon: (talentId: string) => boonM.mutate(talentId),
+    onSelectScoreTalent: (talentId: string) => scoreTalentM.mutate(talentId),
+    onTalentLotteryDraw: () => lotteryM.mutate(),
+    onFixTalent: (talentId: string) => fixTalentM.mutate(talentId),
+    onSolidifyDestiny: () => solidifyM.mutate(),
+    onDaoFruitRoot: () => daoRootM.mutate(),
+    onDaoFruitTechnique: (techniqueId: string) => daoTechM.mutate(techniqueId),
+    onToggleKeepTalent: (talentId: string) => keepTalentM.mutate(talentId),
+    onBuyMeritFate: (fateId: string) => meritFateM.mutate(fateId),
+    onAwakenTreasure: (artifactId: string) => awakenM.mutate(artifactId),
+    onSelectPack: (packId: string) => packM.mutate(packId),
+    onChallengeTower: () => towerM.mutate(),
+    onToggleDropPick: (key: string) => dropPickM.mutate(key),
+    onBookOfLife: (choice: "memory" | "item" | "cancel", itemKind?: "heal" | "cult" | "brk") => bookM.mutate(itemKind ? { choice, itemKind } : { choice }),
+    onBuyReincarnationBook: () => buyBookM.mutate(),
+    onDevourArtifact: (oreId: string) => devourM.mutate(oreId),
+    onDisperse: (kind: DisperseKind) => { playSfx("click"); disperseM.mutate(kind); },
+    onBuyJadeSlip: () => { playSfx("click"); buyJadeM.mutate(); },
+    onVerifyShards: () => { playSfx("click"); verifyShardsM.mutate(); },
+    onToggleFullMemory: () => fullMemoryM.mutate(),
+    onChooseCorpses: (part: "good" | "evil" | "self", choice: "carry" | "leave" | "cut") => corpsesM.mutate({ part, choice }),
+    onSelectPerk: (perkId: string) => perkM.mutate(perkId),
+    onSelectRoute: (routeId: string) => routeSelectM.mutate(routeId),
+    onToggleJadePassive: (passiveId: string) => jadePassiveM.mutate(passiveId),
+    onVoluntaryRebirth: () => voluntaryM.mutate(),
     onReincarnate: (name: string) => reincM.mutate(name),
     onDraw: onDrawStable, drawing: drawM.isPending, onChoice, onTalents,
     onSect: (kind: SectKind) => { playSfx("click"); sectM.mutate(kind); },
+    onSectEstate: (args: SectEstateArgs) => { playSfx("click"); sectEstateM.mutate(args); },
+    onSectWorld: (args: SectWorldArgs) => { playSfx("click"); sectWorldM.mutate(args); },
+    onSectExpansion: (args: SectExpansionArgs) => { playSfx("click"); sectExpansionM.mutate(args); },
+    onCrossLife: (args: CrossLifeArgs) => { playSfx("click"); crossLifeM.mutate(args); },
+    onExpedition: (args: ExpeditionArgs) => { playSfx("click"); expeditionM.mutate(args); },
+    onDeepDungeon: (args: DeepDungeonArgs) => { playSfx("click"); deepDungeonM.mutate(args); },
+    onDeepFrontier: (args: DeepFrontierArgs) => { playSfx("click"); deepFrontierM.mutate(args); },
+    onDeepGrowth: (args: DeepGrowthArgs) => { playSfx("click"); deepGrowthM.mutate(args); },
+    onDeepMainline: (args: DeepMainlineArgs) => { playSfx("click"); deepMainlineM.mutate(args); },
+    onFinale: (args: FinaleArgs) => { playSfx("click"); finaleM.mutate(args); },
+    onSectLegacy: (args: SectLegacyArgs) => { playSfx("click"); sectLegacyM.mutate(args); },
+    onSectGroup: (args: SectGroupArgs) => { playSfx("click"); sectGroupM.mutate(args); },
+    onSectGrowth: (args: SectGrowthArgs) => { playSfx("click"); sectGrowthM.mutate(args); },
+    onSocialLife: (args: SocialLifeArgs) => { playSfx("click"); socialLifeM.mutate(args); },
+    onSocialRoutes: (args: SocialRoutesArgs) => { playSfx("click"); socialRoutesM.mutate(args); },
+    onSocialBonds: (args: SocialBondsArgs) => { playSfx("click"); socialBondsM.mutate(args); },
+    onSocialLegacy: (args: SocialLegacyArgs) => { playSfx("click"); socialLegacyM.mutate(args); },
+    onSocialDynamics: (args: SocialDynamicsArgs) => { playSfx("click"); socialDynamicsM.mutate(args); },
+    onSocialCircle: (args: SocialCircleArgs) => { playSfx("click"); socialCircleM.mutate(args); },
+    onEconomyAssets: (args: EconomyAssetsArgs) => { playSfx("click"); economyAssetsM.mutate(args); },
+    onCaveRealm: (args: CaveRealmArgs) => { playSfx("click"); caveRealmM.mutate(args); },
+    onTradeBank: (args: TradeBankArgs) => { playSfx("click"); tradeBankM.mutate(args); },
+    onMarketHall: (args: MarketHallArgs) => { playSfx("click"); marketHallM.mutate(args); },
+    onSubCurrency: (args: SubCurrencyArgs) => { playSfx("click"); subCurrencyM.mutate(args); },
+    onCombatBuild: (args: CombatBuildArgs) => { playSfx("click"); combatBuildM.mutate(args); },
+    onCombatAdvance: (args: CombatAdvanceArgs) => { playSfx("click"); combatAdvanceM.mutate(args); },
+    onCombatFate: (args: CombatFateArgs) => { playSfx("click"); combatFateM.mutate(args); },
+    onCombatFinale: (args: CombatFinaleArgs) => { playSfx("click"); combatFinaleM.mutate(args); },
+    onExploreFrontier: (args: ExploreFrontierArgs) => { playSfx("click"); exploreFrontierM.mutate(args); },
+    onCraftGuild: (args: CraftGuildArgs) => { playSfx("click"); craftGuildM.mutate(args); },
+    onCraftPaths: (args: CraftPathsArgs) => { playSfx("click"); craftPathsM.mutate(args); },
+    onCraftDepth: (args: CraftDepthArgs) => { playSfx("click"); craftDepthM.mutate(args); },
+    onStoryArc: (args: StoryArcArgs) => { playSfx("click"); storyArcM.mutate(args); },
+    onStoryArc2: (args: StoryArc2Args) => { playSfx("click"); storyArc2M.mutate(args); },
+    onStoryArc3: (args: StoryArc3Args) => { playSfx("click"); storyArc3M.mutate(args); },
+    onSectTurncoat: (args: SectTurncoatArgs) => { playSfx("click"); sectTurncoatM.mutate(args); },
+    onSettleRoutes: (args: SettleRoutesArgs) => { playSfx("click"); settleRoutesM.mutate(args); },
+    onBloodline: (args: BloodlineArgs) => { playSfx("click"); bloodlineM.mutate(args); },
+    onHeirRelay: (args: HeirRelayArgs) => { playSfx("click"); heirRelayM.mutate(args); },
+    onInheritChoice: (args: InheritChoiceArgs) => { playSfx("click"); inheritChoiceM.mutate(args); },
+    onDeviationKit: (args: DeviationKitArgs) => { playSfx("click"); deviationKitM.mutate(args); },
+    onRestoreSnapshot: () => { playSfx("click"); restoreSnapshotM.mutate(); },
+    onDiscipleCraft: (args: DiscipleCraftArgs) => { playSfx("click"); discipleCraftM.mutate(args); },
+    onDeathTalk: (target: string) => { playSfx("click"); deathTalkM.mutate(target); },
+    onSectActivity: (args: SectActivityArgs) => { playSfx("click"); sectActivityM.mutate(args); },
+    onSectWar: (args: SectWarArgs) => { playSfx("click"); sectWarM.mutate(args); },
+    onBirthSect: (sectId: string) => { playSfx("click"); birthSectM.mutate(sectId); },
+    onDiscipleDispatch: (args: DiscipleDispatchArgs) => { playSfx("click"); dispatchM.mutate(args); },
+    onSectSpecial: () => { playSfx("click"); sectSpecialM.mutate(); },
     onSetPlan: (steps: { kind: ActKind; count: number }[]) => planM.mutate(steps),
     onRunPlan: () => runPlanM.mutate(),
     onClearPlan: () => clearPlanM.mutate(),
-    onFight: (id: string) => { playSfx("fight-draw"); fightM.mutate(id); },
+    onFight: (id: string, prep?: { satchel?: ("heal" | "cult")[]; needle?: boolean }) => { playSfx("fight-draw"); fightM.mutate(prep ? { enemyId: id, ...prep } : { enemyId: id }); },
+    onSpar: (id: string) => { playSfx("fight-draw"); sparM.mutate(id); },
+    onStance: (on: boolean) => { playSfx("click"); stanceM.mutate(on); },
+    onDungeon: (kind: DungeonKind) => { playSfx(kind === "fight" ? "fight-draw" : "click"); dungeonM.mutate(kind); },
+    onDuel: (kind: DuelKind, args?: { enemyId?: string; choice?: "fame" | "feud" }) => { playSfx(kind === "fight" ? "fight-draw" : "click"); duelM.mutate(args ? { kind, ...args } : { kind }); },
     onChallengeBoss: () => bossM.mutate(),
     onEconomy: (kind: EconomyKind) => { playSfx("click"); economyM.mutate(kind); },
     onSocial: (kind: SocialKind, relationId?: string) => { playSfx("click"); socialM.mutate(relationId ? { kind, relationId } : { kind }); },
@@ -396,8 +671,17 @@ export function App() {
     onCommission: (kind: CommissionKind, commissionId: string) => { playSfx("click"); commissionM.mutate({ kind, commissionId }); },
     onQuest: (kind: QuestKind, questId: string, optionId?: string) => { playSfx("click"); questM.mutate(optionId ? { kind, questId, optionId } : { kind, questId }); },
     onRoundGoal: (kind: RoundGoalKind, goalId?: string) => goalM.mutate(goalId ? { kind, goalId } : { kind }),
+    onRegretTodo: (index: number) => { playSfx("click"); regretTodoM.mutate(index); },
+    onCraftSignin: (kind: "stones" | "ore") => { playSfx("click"); craftSigninM.mutate(kind); },
     onTimedEvent: (kind: TimedEventKind, timedId: string) => timedM.mutate({ kind, timedId }),
     onBeastPrep: (kind: BeastPrepKind) => beastPrepM.mutate(kind),
+    onLivelihood: (a: LivelihoodArgs) => { playSfx("click"); livelihoodM.mutate(a); },
+    onHerbGarden: (a: HerbGardenArgs) => { playSfx("click"); herbGardenM.mutate(a); },
+    onCraftPost: (postId: string) => { playSfx("click"); craftPostM.mutate(postId); },
+    onMortalWork: () => { playSfx("click"); mortalWorkM.mutate(); },
+    onOfficialDuty: (kind: OfficialKind, postId?: string) => { playSfx("click"); officialDutyM.mutate(postId ? { kind, postId } : { kind }); },
+    onTaskHall: (kind: TaskHallKind, taskId: string) => { playSfx("click"); taskHallM.mutate({ kind, taskId }); },
+    onGatherCraft: (kind: GatherCraftKind, recipeId?: string) => { playSfx("click"); gatherCraftM.mutate(recipeId ? { kind, recipeId } : { kind }); },
   } : null;
   const settledCount = state ? TREE.filter((n) => state.settings[n.key].confirmed).length : 0;
 
@@ -559,7 +843,9 @@ export function App() {
             onExportSave={async () => (await api.exportSave({})).json}
             onImportSave={async (json) => { apply(await api.importSave({ json })); }}
             onResetAll={() => resetM.mutate(undefined, { onSuccess: () => { setEnteredGame(false); setView("menu"); } })} resetting={resetM.isPending} resetFailed={resetM.isError}
-            onClearResetError={() => resetM.reset()} />
+            onClearResetError={() => resetM.reset()}
+            onListSaveSlots={async () => (await api.listSaveSlots({})).slots}
+            onSaveSlots={async (kind, slot) => { await saveSlotsM.mutateAsync({ kind, slot }); }} />
         )}
 
         {/* U-624 退出游戏（游戏内入口）：各页顶部回主菜单。
@@ -578,7 +864,8 @@ export function App() {
             <GameBoard {...boardProps} />
           ) : (
             <Creation state={state} creating={createM.isPending} drawing={drawM.isPending}
-              onDraw={onDrawStable} onChoice={onChoice} onTalents={onTalents}
+              onDraw={onDrawStable} onChoice={onChoice} onTalents={onTalents} onSelectPack={(packId) => packM.mutate(packId)}
+              onBirthSect={(sectId) => birthSectM.mutate(sectId)}
               onAllocatePoints={(attr, delta) => allocateM.mutate({ attr, delta })}
               onBuyBoon={(boonId) => buyBoonM.mutate(boonId)}
               onResetDraw={() => resetDrawM.mutate()}
