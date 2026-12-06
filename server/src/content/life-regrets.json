@@ -1,0 +1,38 @@
+{
+  "relationBondGoal": 40,
+  "rewardTiers": [
+    {
+      "legacy": 4,
+      "minRatio": 1,
+      "shards": 1
+    },
+    {
+      "legacy": 2,
+      "minRatio": 0.6,
+      "shards": 0
+    },
+    {
+      "legacy": 1,
+      "minRatio": 0.01,
+      "shards": 0
+    }
+  ],
+  "shardGoal": 2,
+  "todoRewards": {
+    "realm": {
+      "cultivation": 30
+    },
+    "technique": {
+      "cultivation": 20
+    },
+    "cache": {
+      "stones": 40
+    },
+    "shards": {
+      "stones": 25
+    },
+    "relation": {
+      "stones": 20
+    }
+  }
+}

@@ -1,21 +1,26 @@
-import { spaceQueryClient } from "./platform-client";
+import { spaceQueryClient } from "@hatch/space-sdk/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./theme.css";
 
-const rootEl = document.querySelector<HTMLElement>("[data-app-root]");
+const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {
   throw new Error("missing generated space root element");
 }
 
-// 独立版入口：QueryClient 来自本地 platform-client（与托管版共享
-// 同一份保守默认值）；外层 div 只是 React 挂载点，无宿主壳层样式依赖。
+// If you edit this file: keep `<QueryClientProvider client={spaceQueryClient}>`
+// wrapping the app (every space shares the SDK's QueryClient), and keep
+// BOTH the `hatch-space-root` class AND the `data-hatch-space-root`
+// attribute on the outer div. The SDK styles select on
+// `.hatch-space-root[data-hatch-space-root]` to apply mobile safe-area
+// insets (notches, gesture bars, etc.), correct viewport sizing, and the
+// hosting header/chrome offsets — dropping either breaks layout silently.
 createRoot(rootEl).render(
   <StrictMode>
     <QueryClientProvider client={spaceQueryClient}>
-      <div>
+      <div className="hatch-space-root" data-hatch-space-root>
         <App />
       </div>
     </QueryClientProvider>

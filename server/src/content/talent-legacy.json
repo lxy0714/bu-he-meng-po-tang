@@ -1,0 +1,1 @@
+{"daoFruitPerLife":1,"fixRequireMarks":6,"lottery":{"marksPerDraw":3,"tierWeights":[{"tier":"blue","weight":60},{"tier":"purple","weight":30},{"tier":"gold","weight":10}]},"scorePoolTiers":{"A":["purple","purple","blue"],"B":["purple","blue","blue"],"C":["blue","blue","blue"],"S":["gold","purple","purple"]}}

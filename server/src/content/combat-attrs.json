@@ -1,0 +1,13 @@
+{
+  "lingCultCap": 40,
+  "lingCultPer": 500,
+  "masteredAtkBonus": 4,
+  "realmPerAttr": {
+    "atk": 6,
+    "def": 5,
+    "ling": 6,
+    "spd": 3
+  },
+  "spdFortunePct": 40,
+  "techniqueLingPct": 20
+}

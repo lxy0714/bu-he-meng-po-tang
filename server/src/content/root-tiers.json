@@ -1,0 +1,36 @@
+{
+  "tiers": [
+    {
+      "id": "mortal",
+      "label": "凡骨",
+      "desc": "灵气绝缘、或驳杂近无——无灵根与废灵根都在此列，是这方天地里绝大多数人的起点。废灵根所处的位置，正是这一档的最底处。",
+      "rootIds": [
+        "noroot",
+        "waste"
+      ]
+    },
+    {
+      "id": "martial",
+      "label": "武骨",
+      "desc": "单属性灵根纯净可用，是宗门招收弟子的主力档位——金、木、水、火、土，五行各有所长。",
+      "rootIds": [
+        "gold",
+        "wood",
+        "water",
+        "fire",
+        "earth"
+      ]
+    },
+    {
+      "id": "immortal",
+      "label": "仙骨",
+      "desc": "变异灵根、先天道体与万中无一的天灵根——天生站在大多数人一辈子望不见的地方。",
+      "rootIds": [
+        "thunder",
+        "ice",
+        "swordbody",
+        "heaven"
+      ]
+    }
+  ]
+}

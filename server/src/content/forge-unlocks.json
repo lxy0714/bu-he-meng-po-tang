@@ -1,0 +1,54 @@
+{
+  "entries": [
+    {
+      "realmIdx": 0,
+      "tierIds": [
+        "ore_iron"
+      ]
+    },
+    {
+      "realmIdx": 1,
+      "tierIds": [
+        "ore_coldiron"
+      ]
+    },
+    {
+      "realmIdx": 2,
+      "tierIds": [
+        "ore_redcopper"
+      ]
+    },
+    {
+      "realmIdx": 3,
+      "tierIds": [
+        "ore_darkiron"
+      ]
+    },
+    {
+      "realmIdx": 4,
+      "tierIds": [
+        "ore_starfall"
+      ]
+    },
+    {
+      "realmIdx": 5,
+      "tierIds": [
+        "ore_taiyi"
+      ]
+    },
+    {
+      "realmIdx": 6,
+      "tierIds": [
+        "ore_chaos"
+      ]
+    },
+    {
+      "realmIdx": 7,
+      "tierIds": []
+    },
+    {
+      "realmIdx": 8,
+      "tierIds": []
+    }
+  ]
+}
