@@ -1,9 +1,16 @@
 // 轮回修仙跑团 — 游戏动作：在世的修炼/突破/探索/事件抉择/旅行/宗门/
 // 遗藏/承世玉/预设路线。从 actions.ts 原样拆分，规则未动。
 
-import { defineAction, z } from "./platform";
+import { defineAction, z } from "@hatch/space-sdk";
 import {
-CALAMITY_CHAIN, calamityCultivationFor, calamityDcFor, calamityRingById, calamityWatchCultivationFor, DAILY_EVENTS, DAOYUN_BEAD, ERA_EVENTS, GAMBLE_NODES, JADE_PER_LAYER, MINDSETS, SECT_RANKS, SHOP, CRAFT_SKILLS, GRID_CELL_LABELS, RAMPAGE_EVENT_DEF, RESONANCE, RESONANCE_ENCOUNTER_DEFS, CACHE_CLUE_TIER_MAX, CAVE_ENCOUNTERS, CORPSE_REBIRTH, RETROCOGNITION, FORMS, HERITAGE_CONTEST, HUNT_BEASTS, LEGENDS, STRONGHOLDS, WONDERS, SPIRIT_TREASURES, BLUFF_ENCOUNTERS, bluffDcFor, bluffSectBonusFor, bluffSkinById, annualEventById, artifactById, cacheClueAt, cacheClueTierOf, cacheDigDcFor, cacheNoticeChancePct, caveEncounterDcFor, caveSkinById, combatDc, corpseChancePctFor, corpseIdentityById, daoyunSealCapFor, destinyById, enemyById, exploreTuningFor, forgeCandidatesFor, forgeTierByTier, formEventById, formEventDcFor, gambleNodeById, gridChapterFor, gridFallbackEventById, heritageZoneAt, huntBeastById, huntSpeciesAt, immortalFateById, isRandomExploreEventId, legendById, locById, mindsetEventById, mindsetEventDcFor, mindsetPoolForLife, mindsetTierForLife, perilChancePctForSteps, perilFightDcFor, perilZoneAt, randomExploreEventById, randomExploreGrantFor, randomExploreModeById, realmUnlockById, relicExploreDcFor, relicSiteAt, relicTreasureLabel, RELIC_SITES, resonanceEventById, secretRealmAt, sectGrantForRank, sectRankById, shopPrice, spiritTreasureById, spiritTreasureDcFor, strongholdDcFor, strongholdSiteAt, techById, techLayerText, travelMonthsTo, treasureById, tribulationFor, wonderById,
+AFFECTION, ATTRITION, CALAMITY_CHAIN, calamityCultivationFor, calamityDcFor, calamityRingById, calamityWatchCultivationFor, COMBAT_ARTS, DAILY_EVENTS, DAOYUN_BEAD, ENEMIES, ERA_EVENTS, GAMBLE_NODES, JADE_PER_LAYER, MINDSETS, SECT_RANKS, SHOP, CRAFT_SKILLS, GRID_CELL_LABELS, RAMPAGE_EVENT_DEF, RESONANCE, RESONANCE_ENCOUNTER_DEFS, CACHE_CLUE_TIER_MAX, CAVE_ENCOUNTERS, CORPSE_REBIRTH, RETROCOGNITION, FORMS, HERITAGE_CONTEST, HUNT_BEASTS, LEGENDS, STRONGHOLDS, WONDERS, SPIRIT_TREASURES, BLUFF_ENCOUNTERS, bluffDcFor, bluffSectBonusFor, bluffSkinById, annualEventById, artifactById, cacheClueAt, cacheClueTierOf, cacheDigDcFor, cacheNoticeChancePct, caveEncounterDcFor, caveSkinById, combatDc, corpseChancePctFor, corpseIdentityById, daoyunSealCapFor, enemyById, exploreTuningFor, forgeCandidatesFor, forgeTierByTier, formEventById, formEventDcFor, gambleNodeById, gridChapterFor, gridFallbackEventById, heritageZoneAt, huntBeastById, huntSpeciesAt, immortalFateById, isRandomExploreEventId, legendById, locById, realmTraitById, mindsetEventById, mindsetEventDcFor, mindsetPoolForLife, mindsetTierForLife, perilChancePctForSteps, perilFightDcFor, perilZoneAt, randomExploreEventById, randomExploreGrantFor, randomExploreModeById, realmUnlockById, relicExploreDcFor, relicSiteAt, relicTreasureLabel, RELIC_SITES, resonanceEventById, secretRealmAt, sectGrantForRank, sectRankById, SECT_ADMISSION, SECT_ARCHIVE, SECT_SHELTER, SECT_ESTATE, admissionForRoot, shopPrice, spiritTreasureById, spiritTreasureDcFor, strongholdDcFor, strongholdSiteAt, techById, techLayerText, travelMonthsTo, treasureById, tribulationFor, wonderById,
+CALAMITY_DODGE, CRAFT_LINKS, DEVIATION, dodgeDcFor, dodgeSkinById, FORGE, SWEEP, sweepDcFor, timeCostMonths,
+exileDemoteSteps,
+REVIVAL_PATHS, daoInsightDcDown,
+EXPLORE_FRONTIER, passageNodeById,
+CRAFT_GUILD,
+CRAFT_DEPTH,
+MEMORY_ANCHORS,
 type ActionPointKey,
 type CraftKind,
 type DailyCommissionDef,
@@ -11,14 +18,25 @@ type GambleNodeDef,
 } from "./data";
 import { ATTR_NAME, EVENTS, eventCostBlockReason, formatEffectGains, formatEventCost, loopDcFor, loopMultiplier, scaleEffectForLoop, type Effect, type EventDef, type EventOptionDef } from "./events";
 import {
-addRelation, advanceActionMonths, advanceExploreDepth, advanceMonths, advanceTravelMonths, advanceYears, activeArtifactFx, applyEffects, applyEventCost, artifactGate, attrOf, bumpCommissions, bumpGroupCount, bumpQuests, bumpTimedEvents, checkDeath, completeDailyCommission, craftBonusFor, craftLevelFor, craftProficiencyOf, craftUsesFor, craftYieldPctOf, dailyObjectiveText, dailyPendingHere, decayMult, drawEventFromDeck, eventBonusFor, exploreDepthStepsOf, finishRouteStep, forgeGateFor, grantArtifact, hasRelationKind, lifespanMonthsOf, loadState, monthsOfYears, oreCountFor, removeArtifactBonus,
-artifactGrantOutcomeText, ascendAfterBreakthrough, backfireChanceFor, bluffFoeEnemy, breakthroughCheckParams, breakthroughPillBlockReason, cacheClueText, concludeTribulation, dealGridBoard, deductSelfBuriedItem, drawGridEvent, drawRandomExploreEvent, ensureDailyBoard, entryUnlockedFor, eraDcClampModifier, eraKindOf, exploreDepthTierOf, fateCheckBonus, fateCultivatePct, fateRestHealPct, formDefOf, gainTechniqueProficiency, heritageRivalEnemy, huntArtLearned, huntBeastEnemy, huntCultivatePct, huntRestHealPct, immortalFateDefOf, isMajorBreakthroughNext, isNoRoot, locUnlocked, maybeDropArtifact, maybeDropOre, maybeDropTechniquePage, maybeFindSealedEgg, maybeHiddenDiscovery, maybeSecretRealmBoss, maybeSecretRealmSlot, notePendingEventBlock, noteSecretRealmPrelude, presentGridEvent, pushLog, realmText, realmsFor, relicSiteStateOf, resetExploreDepth, resonanceDisorderActive, resonanceStateOf, resolveFight, retroGateUnlocked, rngForNext, rollCheck, saveState, selfBuriedItemCount, selfBuriedItemDef, calamityChainOf, calamityRingOf, settleArtifactGrant, settleBeastTide, settleBluffEncounter, settleCalamityJoin, settleCalamityWatch, settleCaveEncounter, settleCorpseTake, settleMindsetEvent, settleRetroTake, settleFormEvent, settleHeritageChoice, settleHeritageContestFight, settleHuntFight, settleLegendWitness, settleRandomExploreGrant, settleRelicProbe, settleSecretRealmBossFight, settleSelfBuriedFight, settleSignInHere, settleSpiritTreasureView, settleStrongholdFound, settleTribulationFight, settleWonderFuse, shuffledEventDeck, spendActionPoints, startRoute, syncArtifactGate, techEffectiveBonusPctOf, threshold, weekKeyOf, wonderCultivatePct, wonderDefOf,
+addRelation, advanceActionMonths, advanceExploreDepth, advanceMonths, advanceTravelMonths, travelMonthsFor, advanceYears, activeArtifactFx, applyEffects, applyEventCost, artifactGate, attrOf, bumpCommissions, bumpGroupCount, bumpHallTasks, bumpQuests, bumpTimedEvents, checkDeath, clampLifeCultGain, customArtBonusPctOf, completeDailyCommission, craftBonusFor, craftLevelFor, craftProficiencyOf, craftSynergyCultPct, craftTimeYieldPctOf, craftUsesFor, craftYieldPctOf, accrueTriStrain, scheduleFocusPctOf, triLineYieldPctOf, unlockCultPctOf, openerCultPctOf, tameCultPctOf, noteGrowthPathXp, checkCraftRouteEndpoint, craftRouteCultPctOf, growthPathPctOf, noteDualTrackCultivate, dailyObjectiveText, dailyPendingHere, decayMult, drawEventFromDeck, eventBonusFor, exploreDepthStepsOf, finishRouteStep, forgeGateFor, grantArtifact, lifespanMonthsOf, loadState, maybeAdvanceCraftSignin, maybeGrantStipend, monthsOfYears, noteRelationInteraction, noteSpending, oreCountFor, partnerCultivatePctOf, removeArtifactBonus, socialLegacyCultivatePctOf,
+artifactGrantOutcomeText, aspirationSchoolDefOf, ascendAfterBreakthrough, backfireChanceFor, bluffFoeEnemy, breakthroughCheckParams, breakthroughPillBlockReason, bumpExploreCount, cacheClueText, concludeTribulation, dealGridBoard, deductSelfBuriedItem, drawGridEvent, drawRandomExploreEvent, ensureDailyBoard, entryUnlockedFor, eraDcClampModifier, eraKindOf, exploreDepthTierOf, effectiveJadeLayers, fateCheckBonus, fateCultivatePct, fateRestHealPct, schoolRestHealPct, formDefOf, gainTechniqueProficiency, heritageRivalEnemy, huntArtLearned, huntBeastEnemy, huntCultivatePct, huntRestHealPct, immortalFateDefOf, isMajorBreakthroughNext, isNoRoot, locUnlocked, maybeDropArtifact, maybeDropOre, maybeDropTechniquePage, maybeFindSealedEgg, maybeFindLostItem, maybeRestoreWangqing, maybeFindBlueprint, maybeBlueprintResonance, maybeFindDaoScroll, maybeFindRevivalSoil, gainDemonTendency, maybePresentRootLoss, applyRootLoss, manorCultivatePct, cultivationZonesOf, applyCultivationZones, starCultivatePct, permPoolCultivatePct, gainTribulationPower, maybeHiddenDiscovery, maybeOfferDuel, maybeSecretRealmBoss, maybeSecretRealmSlot, notePendingEventBlock, noteSecretRealmPrelude, perilNoteDiscountOf, postureAmbushMult, presentGridEvent, pushLog, realmText, realmsFor, recordTravelDiary, realmTraitCultivatePct, realmTraitDefOf, relicSiteStateOf, resetExploreDepth, resonanceDisorderActive, resonanceStateOf, resolveFight, retroGateUnlocked, rngForNext, rollCheck, saveState, selfBuriedItemCount, selfBuriedItemDef, calamityChainOf, calamityRingOf, settleArtifactGrant, settleBeastTide, settleBluffEncounter, settleCalamityJoin, settleCalamityWatch, settleCaveEncounter, settleCorpseTake, settleDodgeCalamity, settleMindsetEvent, settleRetroTake, settleFormEvent, settleHeritageChoice, settleHeritageContestFight, settleHuntFight, settleLegendWitness, settleRandomExploreGrant, settleRelicProbe, settleSecretRealmBossFight, settleSelfBuriedFight, settleDeathCacheFight, deathCacheItemsText, settleSignInHere, settleSpiritTreasureView, settleStrongholdFound, settleTribulationFight, settleWonderFuse, shuffledEventDeck, spendActionPoints, startRoute, syncArtifactGate, techEffectiveBonusPctOf, threshold, weekKeyOf, wonderCultivatePct, wonderDefOf,
+deviationInjured, SAVE_ID,
 type Character, type DaoyunBead, type GameState, type PendingEvent, type PendingLoop, type PendingOption, type SelfBuriedTreasure
 } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
-import { rangeTable, uniformTable, weighted } from "./rng";
-import { breakthroughPityModifier, breakthroughPityReduction, formatModifierTrace } from "./dice";
+import { SeededRng, makeSeed, rangeTable, uniformTable, weighted } from "./rng";
+import { breakthroughPityModifier, breakthroughPityReduction, daoInsightModifier, formatModifierTrace, pastInsightModifier } from "./dice";
 import { BREAKTHROUGH_CHECK, SKILL_CHECKS, ambushDcFor, ambushOptionDcFor, fateTierBump } from "./checks";
+import { dispatchEventHooks, executeMacros, macroConditionHolds } from "./narrative";
+
+// 第 61 批 U-551 条件分支：带 ifMacro 的选项按当前叙事变量求值，
+// 条件不成立的在本待决事件里不呈现（变量即状态的分支面）。全被
+// 过滤光时保留原选项列——条件宏写错也不许把事件卡成死局（宏语
+// 法本身已在内容加载期校验，此处只是运行期兜底）。
+function visibleEventOptions(state: GameState, c: Character, ev: EventDef): EventOptionDef[] {
+  const filtered = ev.options.filter((o) => !o.ifMacro || macroConditionHolds(state, c, o.ifMacro));
+  return filtered.length > 0 ? filtered : ev.options;
+}
 
 // U-417：境界解锁拦截文案——与客户端锁定态呈现同一口径（明示
 // 「X 境解锁」），服务端拦截时记进编年史 hint，不静默失败。
@@ -138,12 +156,22 @@ function presentDrawnEvent(state: GameState, c: Character, ev: EventDef, dailyDe
     ...(ev.trio ? { trio: true } : {}),
     ...(ev.dual ? { dual: true } : {}),
     ...(ev.moral ? { moral: true } : {}),
-    options: ev.options.map((o) => {
-      const base = { label: o.label, hint: o.hint, attr: o.attr, dc: o.dc };
+    options: visibleEventOptions(state, c, ev).map((o) => {
+      // U-582：lineId 按事件定义里的原始序号落定（o 是定义里的
+      // 原对象引用，indexOf 精确定位；过滤后的待决序号不作数）。
+      const base = { label: o.label, hint: o.hint, attr: o.attr, dc: o.dc, lineId: `ev.${ev.id}.opt${ev.options.indexOf(o)}.label` };
       const withLoop = o.loop ? { ...base, loop: true } : base;
-      if (!o.cost) return withLoop;
+      // 第 61 批 U-551/U-585：叙事宏与副作用钩子随待决选项复制
+      // （chooseOption 结算后执行/分发）；无声明的选项不带这两
+      // 个字段，形状与此前逐字一致。
+      const withNarrative = {
+        ...withLoop,
+        ...(o.macros ? { macros: o.macros } : {}),
+        ...(o.hooks ? { hooks: o.hooks } : {}),
+      };
+      if (!o.cost) return withNarrative;
       const blocked = eventCostBlockReason(c, o.cost);
-      return { ...withLoop, cost: o.cost, ...(blocked ? { costBlocked: blocked } : {}) };
+      return { ...withNarrative, cost: o.cost, ...(blocked ? { costBlocked: blocked } : {}) };
     }),
   };
   // Q34 补充口径·探索机缘档位：这桩机缘的品阶（以最高选项难度
@@ -185,6 +213,18 @@ function presentDrawnEvent(state: GameState, c: Character, ev: EventDef, dailyDe
     c.pendingEvent.era = { kind: "ruins" };
     c.pendingEvent.desc += ` 🗿 遗迹开启：这一世古迹接连出世，际遇比平日险上一档（难度 +${ERA_EVENTS.ruinsExploreDcStep}），成事的灵石/修为回报按 ×${ERA_EVENTS.multiplier} 放大。`;
     pushLog(state, c.lifeNo, "event", `🗿 遗迹开启：「${ev.title}」难度 +${ERA_EVENTS.ruinsExploreDcStep}（遗迹守卫与禁制苏醒），成事回报 ×${ERA_EVENTS.multiplier}。`);
+  }
+  // 第 50 批 U-449：险地手记挂钩——曾在此地陨落过，手记里
+  // 的地形与敌手情报让这一世的际遇好过几分：选项难度按手
+  // 记条数折算降低（记在待决选项里，与机缘档位/纵深/时代
+  // 上调同口径，所见即所用，dc 0 的必成选项不降）；无手记
+  // 时整段不进、摆事件逐字不变。死亡成本一字未改，只加信
+  // 息保留。
+  const perilDiscount = perilNoteDiscountOf(state, c.locationId);
+  if (perilDiscount > 0 && c.pendingEvent) {
+    for (const o of c.pendingEvent.options) if (o.dc > 0) o.dc = Math.max(1, o.dc - perilDiscount);
+    c.pendingEvent.desc += ` 📓 探索手记：你曾在「${locById(c.locationId)?.name ?? c.locationId}」陨落过 ${state.perilNotes?.[c.locationId] ?? 0} 世——手记里的地形与敌手情报还在，这一桩际遇的难度已按手记降低 ${perilDiscount} 点。`;
+    pushLog(state, c.lifeNo, "event", `📓 探索手记：「${ev.title}」难度按手记 −${perilDiscount}（往世试错换来的情报）。`);
   }
   // U-390：日常委托触发的事件，描述前缀委托简报（玩家一眼知道这
   // 是今日委托、办妥有何额外兑付）；事件本体与选项一字未动。
@@ -445,7 +485,9 @@ function maybePresentHunt(state: GameState): boolean {
 // Base)/150 ≈ 45.3%，气运再高也刷不出正期望（期望验算与加载
 // 自检在 content.ts 的 GAMBLE_NODES 注释/自检段）。
 function gambleDcFor(c: Character): number {
-  return GAMBLE_NODES.winDcBase + attrOf(c, "fortune") + c.jadeLayers * JADE_PER_LAYER + fateCheckBonus(c, "explore");
+  // 第 24 批 U-105：器具取低——赌博节点判定的承世玉加成同走
+  // effectiveJadeLayers（与 rollCheck 同源，不另开一套口径）。
+  return GAMBLE_NODES.winDcBase + attrOf(c, "fortune") + effectiveJadeLayers(c) * JADE_PER_LAYER + fateCheckBonus(c, "explore");
 }
 
 // 探索时按配置概率（chancePct，种子流 explore:gamble）以一处高
@@ -960,6 +1002,40 @@ function maybePresentMindsetEvent(state: GameState): boolean {
   return true;
 }
 
+// ---------- 第 50 批 U-452 Passage 图谱事件（试点） ----------
+//
+// 事件写成「节点 + 出边」的有向图（配置表 explore-frontier
+// .json 的 passage 节）：探索时以低概率把本步普通事件替换
+// 为图谱起点节点，选项即出边——选哪条边就走到哪个节点，
+// 新增节点只加配置不改主流程（先试点一图三节点，再推广）。
+// 呈现位在心态际遇之后、开辟据点之前（与前十四者同一呈现
+// 位、互不占用）；正在走图（passageNode 非空）时不再呈现
+// 新图。结算走 chooseOption 的 passage: 专属分支。
+function presentPassageNode(state: GameState, nodeId: string): void {
+  const c = state.character;
+  if (!c) return;
+  const node = passageNodeById(nodeId);
+  if (!node) { c.passageNode = ""; return; }
+  c.passageNode = node.id;
+  c.pendingEvent = {
+    id: `passage:${node.id}`,
+    title: node.title,
+    art: "temple",
+    desc: `${node.text}\n【图谱事件 · 节点「${node.title}」】这桩际遇是一张有向图：你选的每一步都通向下一个节点，路是自己走出来的。`,
+    options: node.options.map((o) => ({ label: o.label, hint: `${ATTR_NAME[o.attr as keyof typeof ATTR_NAME] ?? o.attr}检定 · 走向下一节点`, attr: o.attr, dc: o.dc })),
+  };
+}
+function maybePresentPassage(state: GameState): boolean {
+  const c = state.character;
+  if (!c || c.dead || c.pendingEvent) return false;
+  if (c.passageNode) return false;
+  if (!rngForNext(state, "explore:passage").chance(EXPLORE_FRONTIER.passage.chancePct / 100)) return false;
+  presentPassageNode(state, EXPLORE_FRONTIER.passage.startId);
+  if (!c.pendingEvent) return false;
+  pushLog(state, c.lifeNo, "event", `🗺️ 图谱事件：你在「${locById(c.locationId)?.name ?? c.locationId}」踏进了一桩成图的际遇——节点与出边都已写定，走哪条边由你（呈现概率 ${EXPLORE_FRONTIER.passage.chancePct}%）。`);
+  return true;
+}
+
 // ---------- U-436 开辟新灵脉/新绿洲据点 ----------
 
 // 在荒漠/边荒类地点（配置表 strongholds.json 的 sites：沉沙古
@@ -1057,11 +1133,64 @@ function maybePresentBluffEncounter(state: GameState): boolean {
   return true;
 }
 
+// U-441 避劫事件（按已递交草稿口径）：呈现链末位——借势落
+// 空后、密度/路线之前，按配置概率（calamity-dodge.json，
+// chancePct）掷一次呈现骰（种子流 explore:dodge），命中则
+// 自劫皮池等权抽一皮（种子流 explore:dodge-skin）摆成「避
+// 劫」待决事件：二选——运转身法躲劫（一次 Q34 探索判定、
+// 机缘，难度按境界斜率算定摆在待决选项里）或硬扛过去（不
+// 掷骰）。呈现本身不消耗月份/行动点/资源；结算见
+// chooseOption 的 U-441 专属分支（躲过得固定档奖励、失败
+// 或硬扛只受轻伤、绝不致死）。未掷中时不进此支，流程与改
+// 前逐字一致。
+function maybePresentDodgeCalamity(state: GameState): boolean {
+  const c = state.character;
+  if (!c || c.dead || c.pendingEvent) return false;
+  if (!rngForNext(state, "explore:dodge").chance(CALAMITY_DODGE.chancePct / 100)) return false;
+  const skin = weighted(rngForNext(state, "explore:dodge-skin"), CALAMITY_DODGE.skins.map((s) => ({ value: s, commonality: 1 })));
+  if (!skin) return false;
+  const dc = dodgeDcFor(c.realmIdx);
+  const locName = locById(c.locationId)?.name ?? c.locationId;
+  c.pendingEvent = {
+    id: `dodge:${skin.id}`,
+    title: `避劫 · ${skin.name}`,
+    art: skin.art,
+    desc: `${skin.desc}\n【避劫】这一劫不是冲着你的命来的——躲过去，天道按例给躲劫的人一份固定档的压惊赏（灵石 / 矿石材料 / 前世线索碎片，其一，档位固定）；躲不过或硬扛，都只受些轻伤（气血折损 ${CALAMITY_DODGE.failHpLoss}、至少留 1 点），绝不取命、不涉轮回。`,
+    dodge: { skinId: skin.id },
+    options: [
+      { label: "运转身法，避开这一劫", hint: `机缘检定 · 躲过得固定档奖励（灵石 ${CALAMITY_DODGE.rewardStones} / 矿石 ×${CALAMITY_DODGE.rewardOreCount} / 前世线索 +${CALAMITY_DODGE.rewardShard} 其一）；没躲过只受轻伤（气血 −${CALAMITY_DODGE.failHpLoss}、不致死）`, attr: "fortune", dc },
+      { label: "硬扛过去", hint: `不掷骰 · 同样只受轻伤（气血 −${CALAMITY_DODGE.failHpLoss}、至少留 1 点、不致死），无奖励`, attr: "body", dc: 0 },
+    ],
+  };
+  pushLog(state, c.lifeNo, "event", `🌩️ 避劫：在「${locName}」撞上「${skin.name}」——躲，还是扛？（呈现概率 ${CALAMITY_DODGE.chancePct}%）`);
+  return true;
+}
+
 // 执行一步无事件行动（修炼/休整/副职），返回一句小结；不可执行时返回 null。
 // U-384：行动结算后有概率被经营日常随机事件打断（见 maybeTriggerDailyEvent）。
 function doSimpleAction(state: GameState, kind: string): string | null {
   const c = state.character;
   if (!c || c.dead || c.pendingEvent || c.pendingImmortalFate) return null;
+  // 第 59 批 U-601：带伤不可修炼——疗伤期内只记明示日志、
+  // 不耗行动点/月份（与 U-470 练习守卫同口径，预设路线据
+  // 此停步）；休整不在此拦（休整即疗伤）。
+  if (kind === "cultivate" && deviationInjured(c)) {
+    pushLog(state, c.lifeNo, "hint", `🩹 带伤难修：走火入魔的伤还没好（还须静养 ${(c.deviationInjuryUntil ?? 0) - c.totalMonths} 个月）——先休整一次闭关疗伤，或等伤期过去，再谈修炼。`);
+    return null;
+  }
+  // U-470：功法练习的前置守卫须在扣行动点之前判——未学功法或不
+  // 在洞府（听涛洞府）时只记一条明示日志、不耗行动点/月份（练
+  // 习与地点绑定：在家练习才涨，外出不涨）。
+  if (kind === "practice") {
+    if (!c.techniqueId) {
+      pushLog(state, c.lifeNo, "hint", "📖 练习无从下手：尚未学得任何功法——先在际遇中寻一门功法残页学了，再来洞府里反复练习。");
+      return null;
+    }
+    if (c.locationId !== "cave") {
+      pushLog(state, c.lifeNo, "hint", "📖 功法练习须在家中静室：请先前往听涛洞府，在洞府里反复练习才涨精通（外出练习不计）。");
+      return null;
+    }
+  }
   // U-409：行动点在动作开始时扣除（修炼 20 / 副职 12 / 休整 0，
   // 配置表 action-points.json）——点数不足时 spendActionPoints
   // 已记明示原因、本步不执行（返回 null，预设路线据此停步，
@@ -1082,20 +1211,44 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     let gain = rngForNext(state, "cultivate").int(14, 30) + Math.floor(attrOf(c, noRoot ? "body" : "sense") / 2) + locBonus;
     if (c.talentIds.includes("t_diligent")) gain = Math.floor(gain * 1.25);
     // Q18：有道侣同修，阴阳调和，修炼收益 +12%。
-    if (hasRelationKind(c, "partner")) gain = Math.floor(gain * 1.12);
+    // 第 35 批 U-221：道侣加成改按情谊档位表结算（social-life
+    // .json partner.cultivateTiers：情谊越高加成越高；最低档
+    // 12% 与 Q18 旧口径逐字一致，无道侣为 0 不进此乘）。
+    const partnerPct = partnerCultivatePctOf(c);
+    if (partnerPct) gain = Math.floor(gain * (1 + partnerPct / 100));
+    // 第 38 批：同参绑定加成与复活执念惩罚（socialLegacyCulti-
+    // vatePctOf：同参按情谊分档给正加成、执念未了结按配置给
+    // 负加成），与道侣加成分开记账、同一乘法口径；皆无时为
+    // 0、不进此乘、逐字不变。日志注记在下方结算文案处随
+    // legacyPct 一并明示。
+    const legacyPct = socialLegacyCultivatePctOf(c);
+    if (legacyPct) gain = Math.floor(gain * (1 + legacyPct / 100));
     const tech = techById(c.techniqueId);
     // U-612：功法加成按有效值结算——已精通的功法在基础 bonusPct
     // 上按配置表精通档步长上升一档（techEffectiveBonusPctOf）；
     // 未精通时有效值 = 基础值，与改前逐字一致。
     if (tech) gain = Math.floor(gain * (1 + techEffectiveBonusPctOf(c, tech) / 100));
-    const destiny = destinyById(c.destinyId);
-    if (destiny?.cultPct) gain = Math.floor(gain * (1 + destiny.cultPct / 100));
-    // U-617：聚灵类法宝（聚灵幡/悟道蒲团）修炼收益按配置百分比
-    // 放大（与命格 cultPct 同口径叠乘）；聚灵阵盘的 cavePct 只在
-    // 听涛洞府内起效。封存期间不生效（activeArtifactFx 把关）。
-    const cultFx = activeArtifactFx(state, c);
-    if (cultFx?.cultPct) gain = Math.floor(gain * (1 + cultFx.cultPct / 100));
-    if (cultFx?.cavePct && c.locationId === "cave") gain = Math.floor(gain * (1 + cultFx.cavePct / 100));
+    // 第 57 批 U-148：自创绝技的修炼加成与功法加成同口径叠
+    // 乘（绝技是独立于功法槽的自创之学；无绝技时为 0、逐字
+    // 不变）。
+    const artPct = customArtBonusPctOf(c);
+    if (artPct) gain = Math.floor(gain * (1 + artPct / 100));
+    // 第 28 批 U-133 本命法宝乘区：命格 cultPct（法则区）、
+    // 本命法宝 cultPct（本命法宝区，U-617）、聚灵阵盘 cavePct
+    // （洞天福地区、在洞府时，U-617），连同下方仙命 / 境界特
+    // 性（法则区）与家族庄园福荫 / 宗门宝地（洞天福地区，
+    // U-136），自本批起统一收进四条独立乘区结算——区内来源
+    // 相加封顶、区间相乘独立取整（cultivationZonesOf /
+    // applyCultivationZones，成员归属与防稀释口径见 state.ts
+    // 与 sect-estate.json）。此前它们在本链上逐个叠乘，乘区
+    // 重整后同区来源不再层层 compounding；各来源的日志注记
+    // 仍逐项明示（fateCultPct / traitCultPct / manorPct 三个
+    // 只读量保留供下方 resonanceNote 对账，数值与乘区同源）。
+    const zones = cultivationZonesOf(state, c);
+    gain = applyCultivationZones(gain, zones);
+    const fateCultPct = fateCultivatePct(c);
+    const traitCultPct = realmTraitCultivatePct(c);
+    const manorPct = manorCultivatePct(state);
     // U-416：四象共鸣时修炼收益按配置 +5%（与命格 / 法宝同口径
     // 叠乘）；灵力紊乱生效期间按配置 −10%（debuff 只折修炼收
     // 益、不碰其他结算）。状态在本次修炼结算前按当前四维实时
@@ -1106,10 +1259,24 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     if (resonanceKind === "resonance") gain = Math.floor(gain * (1 + RESONANCE.resonanceCultivateBonusPct / 100));
     const disorderOn = resonanceDisorderActive(c);
     if (disorderOn) gain = Math.floor(gain * (1 - RESONANCE.disorderCultivatePenaltyPct / 100));
-    // U-419：修炼类仙命——修炼收益按配置百分比放大（与命格/
-    // 法宝 cultPct 同口径叠乘），日志里明示（见下方 fateNote）。
-    const fateCultPct = fateCultivatePct(c);
-    if (fateCultPct) gain = Math.floor(gain * (1 + fateCultPct / 100));
+    // U-419 修炼类仙命与第 24 批 U-115 境界特性（修炼通道）
+    // 自第 28 批 U-133 起入法则乘区结算（见上方乘区段），此
+    // 处不再单独叠乘；日志注记仍在下方 resonanceNote 逐项明
+    // 示。U-113：跌落重修的恢复加成同样作用于修炼主通道
+    // （与 applyEffects 口径一致，未追回前生效）。
+    const fallenActive = !!c.fallenRebirth && c.realmIdx < c.fallenRebirth.fromRealmIdx;
+    if (fallenActive) gain = Math.floor(gain * (1 + ATTRITION.fallen.recoverBonusPct / 100));
+    // 第 25 批 U-121：根基感悟重修加速——修为尽失后未追回前按
+    // 配置放大（与跌落重修同口径叠乘、分开记账）；U-108/U-118
+    // 家族庄园福荫自第 28 批 U-133 起入洞天福地乘区结算（见
+    // 上方乘区段），此处不再单独叠乘。
+    const rootActive = !!c.rootInsight && !c.rootInsight.surpassed && c.realmIdx < c.rootInsight.peakRealmIdx;
+    if (rootActive) gain = Math.floor(gain * (1 + ATTRITION.rootInsight.recultivateBonusPct / 100));
+    // 第 26 批 U-111/U-125：星蕴修行诸星与永久属性池灵力的
+    // 修炼加成（与庄园福荫同口径叠乘、分开记账）；两者皆 0
+    // 时逐字不变。
+    const batch26CultPct = starCultivatePct(c) + permPoolCultivatePct(c);
+    if (batch26CultPct) gain = Math.floor(gain * (1 + batch26CultPct / 100));
     // U-429：奇物体质——融入奇物后修炼收益按配置 +10% 放大
     // （与仙命 cultivatePct 分开记账、同口径叠乘：各自独立
     // 一乘、谁也不吃谁的口径，见 content.ts 的 WondersDef 膨
@@ -1124,6 +1291,23 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     // 致。日志里明示（见下方 resonanceNote 的 huntNote）。
     const huntCultPct = huntCultivatePct(c);
     if (huntCultPct) gain = Math.floor(gain * (1 + huntCultPct / 100));
+    // U-462（第 10 批）：副职总等级联动——四门副职等级之和达阈值
+    // 时修炼收益按 craft-links.json 的 synergyTiers 放大（与命格/
+    // 法宝同口径叠乘），副职练得越杂、根基越厚。未达首档时为 0、
+    // 与改前逐字一致。日志里明示（见下方 resonanceNote）。
+    const synergyPct = craftSynergyCultPct(c);
+    if (synergyPct) gain = Math.floor(gain * (1 + synergyPct / 100));
+    // 第 51 批 U-455/U-465：副职产出解锁的修炼加成（领取后
+    // 生效）与本年日程「修炼功法」专注加成同口径叠乘、分开
+    // 记账；两者皆 0 时逐字不变。日志明示（guildNote）。
+    // 第 53 批 U-493/U-485：先经营达标的修炼提速与御兽重点
+    // 培养加成同口径并入这一乘、分开记账；皆 0 时逐字不变。
+    const guildCultPct = unlockCultPctOf(c) + scheduleFocusPctOf(c, "cultivate") + openerCultPctOf(c) + tameCultPctOf(state)
+      // 第 66 批 U-456 / U-469：副职独立路线的修炼代价与成
+      // 长路径体修擅长/其余修正同口径并入这一乘（未选时皆
+      // 0、逐字不变；日志注记见 resonanceNote 的补充段）。
+      + craftRouteCultPctOf(c) + growthPathPctOf(c, "cultivate");
+    if (guildCultPct) gain = Math.floor(gain * (1 + guildCultPct / 100));
     // U-439：灵气潮汐——本世修炼修为收益按时代倍率 ×1.5
     // 放大（倍率链末端专属一乘、该步 floor 取整，与仙命/
     // 奇物/宝术分开记账；无灵根的炼体同走本链、同样吃这
@@ -1133,7 +1317,9 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     if (eraTide) gain = Math.floor(gain * ERA_EVENTS.multiplier);
     gain += sectRankById(c.sectRankId)?.cultivateBonus ?? 0;
     const mult = decayMult(c.groupCounts[locById(c.locationId)?.group ?? ""] ?? 0);
-    const finalGain = Math.max(1, Math.floor(gain * mult));
+    // 第 19 批 U-070：修炼入账同样过每世修为上限钳制（直写路
+    // 径与 applyEffects 同口，钳后值即日志与小结所报之数）。
+    const finalGain = clampLifeCultGain(state, c, Math.max(1, Math.floor(gain * mult)));
     c.cultivation += finalGain; c.totalCultivation += finalGain;
     // U-608：修炼耗时按细时钟配置表（cultivate，草稿 12 月 = 一年，节奏与改前一致）。
     advanceActionMonths(state, "cultivate");
@@ -1151,10 +1337,13 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     // 体魄入道；数值与衰减注记口径与引气路径一致。
     // U-416：共鸣加成 / 紊乱惩罚的日志注记（数值已在上方结算，
     // 此处只作文案明示，玩家对账可见）。
-    const resonanceNote = `${resonanceKind === "resonance" ? `（四象共鸣：修炼收益 +${RESONANCE.resonanceCultivateBonusPct}%）` : ""}${disorderOn ? `（灵力紊乱未消：修炼收益 −${RESONANCE.disorderCultivatePenaltyPct}%）` : ""}${fateCultPct ? `（仙命「${immortalFateDefOf(c)?.name ?? ""}」：修炼收益 +${fateCultPct}%）` : ""}${wonderPct ? `（奇物「${wonderDefOf(c)?.name ?? ""}」·${wonderDefOf(c)?.constitution ?? ""}：修炼收益 +${wonderPct}%）` : ""}${huntCultPct ? `（宝术加持：修炼收益 +${huntCultPct}%）` : ""}${eraTide ? `（灵气潮汐：修炼收益 ×${ERA_EVENTS.multiplier}）` : ""}`;
+    const resonanceNote = `${resonanceKind === "resonance" ? `（四象共鸣：修炼收益 +${RESONANCE.resonanceCultivateBonusPct}%）` : ""}${disorderOn ? `（灵力紊乱未消：修炼收益 −${RESONANCE.disorderCultivatePenaltyPct}%）` : ""}${fateCultPct ? `（仙命「${immortalFateDefOf(c)?.name ?? ""}」：修炼收益 +${fateCultPct}%）` : ""}${traitCultPct ? `（境界特性「${realmTraitDefOf(c)?.name ?? ""}」：修炼收益 +${traitCultPct}%）` : ""}${fallenActive ? `（跌落重修：追回前世境界中，修炼收益 +${ATTRITION.fallen.recoverBonusPct}%）` : ""}${rootActive ? `（根基感悟：重修追回 ${c.rootInsight?.peakRealmName ?? ""} 中，修炼收益 +${ATTRITION.rootInsight.recultivateBonusPct}%）` : ""}${manorPct ? `（家族庄园福荫：修炼收益 +${manorPct}%）` : ""}${wonderPct ? `（奇物「${wonderDefOf(c)?.name ?? ""}」·${wonderDefOf(c)?.constitution ?? ""}：修炼收益 +${wonderPct}%）` : ""}${huntCultPct ? `（宝术加持：修炼收益 +${huntCultPct}%）` : ""}${synergyPct ? `（副职联动：四门副职总等级已成气候，修炼收益 +${synergyPct}%）` : ""}${(unlockCultPctOf(c) + scheduleFocusPctOf(c, "cultivate")) ? `（副职行会：产出解锁与日程专注，修炼收益 +${unlockCultPctOf(c) + scheduleFocusPctOf(c, "cultivate")}%）` : ""}${openerCultPctOf(c) ? `（先经营达标：根基已成，修炼收益 +${openerCultPctOf(c)}%）` : ""}${tameCultPctOf(state) ? `（御兽重点培养：修炼收益 +${tameCultPctOf(state)}%）` : ""}${eraTide ? `（灵气潮汐：修炼收益 ×${ERA_EVENTS.multiplier}）` : ""}`;
+    // 第 66 批 U-497：双轨本境进度随修炼入账（未选轨道时
+    // 注记为空串、日志逐字不变）。
+    const trackNote = noteDualTrackCultivate(c);
     pushLog(state, c.lifeNo, "cultivate", noRoot
-      ? `炼体一年，锤炼筋骨、气血搬运，修为 +${finalGain}${mult < 1 ? `（本周同类收益衰减至 ${Math.round(mult * 100)}%）` : ""}${resonanceNote}。无灵根引气无门，修为全凭体魄打熬。${profNote}`
-      : `闭关修炼一年，修为 +${finalGain}${mult < 1 ? `（本周同类收益衰减至 ${Math.round(mult * 100)}%）` : ""}${resonanceNote}。${profNote}`);
+      ? `炼体一年，锤炼筋骨、气血搬运，修为 +${finalGain}${mult < 1 ? `（本周同类收益衰减至 ${Math.round(mult * 100)}%）` : ""}${resonanceNote}。无灵根引气无门，修为全凭体魄打熬。${profNote}${trackNote}`
+      : `闭关修炼一年，修为 +${finalGain}${mult < 1 ? `（本周同类收益衰减至 ${Math.round(mult * 100)}%）` : ""}${resonanceNote}。${profNote}${trackNote}`);
     checkDeath(state, noRoot ? "炼体时寿元耗尽" : "修炼时寿元耗尽");
     // U-407：修炼一回，推进连环任务当前阶段的「修炼」目标（无灵
     // 根的炼体同为修炼动作、同一口径；陨落时 bumpQuests 自行跳过）。
@@ -1177,16 +1366,50 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     // 100%），日志明示；未学此类宝术时为 0、逐字不变。
     const huntHealPct = huntRestHealPct(c);
     if (huntHealPct) healPct = Math.min(1, healPct + huntHealPct / 100);
+    // 第 29 批 U-144：驻地家园——休整回复再加配置百分点（同
+    // 通道叠加、同样封顶 100%）；未建家园时为 0、逐字不变。
+    const homeHealPct = (c.grounds?.home ?? 0) > 0 ? SECT_ESTATE.grounds.homeRestHealBonusPct : 0;
+    if (homeHealPct) healPct = Math.min(1, healPct + homeHealPct / 100);
+    // 第 30 批 U-159：体修流派——横练筋骨、气血绵长，休整回
+    // 复再加配置百分点（同通道叠加、同样封顶 100%）；非体修
+    // 流派时为 0、逐字不变。
+    const schoolHealPct = schoolRestHealPct(c);
+    if (schoolHealPct) healPct = Math.min(1, healPct + schoolHealPct / 100);
     const before = c.hp;
+    // 第 59 批 U-601：带伤休整 = 闭关疗伤——本次休整后伤
+    // 势痊愈（疗伤期清除），日志明示；无伤时逐字不变。
+    const healingWound = deviationInjured(c);
+    if (healingWound) c.deviationInjuryUntil = 0;
     c.hp = Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * healPct));
     c.mp = c.maxMp;
     // U-608：休整耗时按细时钟配置表（rest，草稿 1 月）。
     advanceActionMonths(state, "rest");
-    c.cultivation += 6; c.totalCultivation += 6;
+    // 第 51 批 U-454：休整调息消解三线劳损（每月消解配置
+    // 点数；劳损本就是副职操劳攒下的，歇够了自然散去）。
+    if ((c.triStrain ?? 0) > 0) c.triStrain = Math.max(0, (c.triStrain ?? 0) - CRAFT_GUILD.triLine.restStrainPerMonth);
+    // 第 19 批 U-070：休整的调息入账同样过每世修为上限钳制。
+    const restGain = clampLifeCultGain(state, c, 6);
+    c.cultivation += restGain; c.totalCultivation += restGain;
     const healed = c.hp - before;
-    pushLog(state, c.lifeNo, "rest", `休整一月，气血恢复 ${healed} 点，灵力充盈，静坐调息修为 +6。${fateHealPct ? `（仙命「${immortalFateDefOf(c)?.name ?? ""}」：休整回血 +${fateHealPct}%）` : ""}${huntHealPct ? `（宝术加持：休整回血 +${huntHealPct}%）` : ""}`);
+    pushLog(state, c.lifeNo, "rest", `休整一月，气血恢复 ${healed} 点，灵力充盈，静坐调息修为 +${restGain}。${healingWound ? "闭关疗伤：走火入魔留下的伤势已经痊愈，可以重新修炼与冲关了。" : ""}${fateHealPct ? `（仙命「${immortalFateDefOf(c)?.name ?? ""}」：休整回血 +${fateHealPct}%）` : ""}${huntHealPct ? `（宝术加持：休整回血 +${huntHealPct}%）` : ""}${homeHealPct ? `（驻地家园：休整回血 +${homeHealPct}%）` : ""}${schoolHealPct ? `（体修流派：休整回血 +${schoolHealPct}%）` : ""}`);
     checkDeath(state, "休整时寿元耗尽");
-    summary = `休整一月，气血 +${healed}，修为 +6`;
+    summary = `休整一月，气血 +${healed}，修为 +${restGain}`;
+  }
+
+  if (kind === "practice") {
+    // U-470：洞府练习——走 U-612 预留的「练」路径（gainTechnique-
+    // Proficiency 的 practice 来源，涨幅查 technique-mastery.json
+    // 的 practiceGain），攒满总点数即精通（精通档口径与 U-612 一
+    // 致：有效修炼加成沿 bonusPct 档位上升一档）。耗时与行动点按
+    // 副职档（craft：12 点 / 6 月），与四门副职同为经营类行动。
+    const tech = techById(c.techniqueId);
+    const profGain = gainTechniqueProficiency(state, "practice");
+    advanceActionMonths(state, "craft");
+    if (tech && profGain) {
+      pushLog(state, c.lifeNo, "cultivate", `📖 洞府练习：在听涛洞府静室里把《${tech.name}》从头到尾又走了 ${profGain.gained} 点${profGain.relearned ? `（知识图鉴重学加成：基础 +${profGain.baseGain} 点）` : ""}——${techLayerText(tech, profGain.after)}${profGain.mastered ? "（已精通）" : ""}。练习只在家中计，外出奔波不涨分毫。`);
+    }
+    checkDeath(state, "练习时寿元耗尽");
+    summary = tech ? `洞府练习《${tech.name}》` : "洞府练习";
   }
 
   const cfg = CRAFT_CFG[kind];
@@ -1197,7 +1420,11 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     // 系数与判定链不动，副职天赋的 +12 固定加成（craftBonusFor）
     // 照旧。掷骰用「本次使用之前」的等级：这一回练完才涨熟练度。
     const levelBefore = craftLevelFor(c, kind);
-    const roll = rollCheck(state, c, cfg.attr, cfg.dc, craftBonusFor(c, kind), [], "normal", { system: "craft", craftLevel: levelBefore });
+    // U-457（第 10 批）：洞府与副职互为支撑——身处听涛洞府时，副
+    // 职判定按洞府聚灵阵等级得额外加成（每级 +caveCraftBonusPer-
+    // Level，查 craft-links.json）；不在洞府时为 0、逐字不变。
+    const caveCraftBonus = c.locationId === "cave" ? c.caveLevel * CRAFT_LINKS.caveCraftBonusPerLevel : 0;
+    const roll = rollCheck(state, c, cfg.attr, cfg.dc, craftBonusFor(c, kind) + caveCraftBonus, [], "normal", { system: "craft", craftLevel: levelBefore });
     const success = roll.success;
     // U-617：副职类法宝（丹炉/铸锤/灵锄/钓竿）——成功收益的灵石与
     // 修为按配置百分比放大；craftKind 限定的只对对应副职，失败结算
@@ -1212,10 +1439,20 @@ function doSimpleAction(state: GameState, kind: string): string | null {
       // U-482：破限产量加成——当前熟练度等级解锁的产量加成（配置
       // 表 breakthroughs.yieldPct）同样放大成功收益的灵石与修为，
       // 与法宝 craftPct 叠乘；只放大既有产出，不新造产出种类。
-      const yieldPct = craftYieldPctOf(c, kind);
+      // U-495（第 10 批）：专研年数的时间品阶加成同口径相加后一
+      // 并放大（熬年头熬出来的成色，与按次破限分开记账）。
+      const yieldPct = craftYieldPctOf(c, kind) + craftTimeYieldPctOf(c, kind);
       if (yieldPct > 0) {
         const m = 1 + yieldPct / 100;
         okEff = { ...okEff, ...(okEff.stones && okEff.stones > 0 ? { stones: Math.floor(okEff.stones * m) } : {}), ...(okEff.cult && okEff.cult > 0 ? { cult: Math.floor(okEff.cult * m) } : {}) };
+      }
+      // 第 51 批 U-454/U-465：三线牵制修正（劳损/资源透支/
+      // 寿元将尽打折、高境反哺加成）与日程「炼丹炼器」专注
+      // 加成同口径叠乘进成功收益；修正为 0 时逐字不变。
+      const triPct = triLineYieldPctOf(state, c) + scheduleFocusPctOf(c, "craft");
+      if (triPct) {
+        const m = 1 + triPct / 100;
+        okEff = { ...okEff, ...(okEff.stones && okEff.stones > 0 ? { stones: Math.max(0, Math.floor(okEff.stones * m)) } : {}), ...(okEff.cult && okEff.cult > 0 ? { cult: Math.max(0, Math.floor(okEff.cult * m)) } : {}) };
       }
     }
     applyEffects(state, success ? okEff : cfg.fail, { decayed: success });
@@ -1225,6 +1462,38 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     // 独立计数，互不影响。
     const usesBefore = craftUsesFor(c, kind);
     c.craftUses[kind] = usesBefore + 1;
+    // 第 66 批 U-469 / U-456：成长路径经验（炼丹/炼器两路
+    // 认副职实操）与副职独立路线终点结算同点挂钩（未选路
+    // 线/擅长时不动作、逐字不变）。
+    if (kind === "alchemy") noteGrowthPathXp(state, "alchemy", 1);
+    if (kind === "forge") noteGrowthPathXp(state, "forge", 1);
+    checkCraftRouteEndpoint(state);
+    // 第 51 批 U-454：副职实操累积三线劳损（成败都算操劳，
+    // 与熟练度同口径；劳损越过门槛后成功收益打折，见上方
+    // triLineYieldPctOf；休整按月消解）。
+    accrueTriStrain(c);
+    // U-495（第 10 批）：本世首次使用这门副职的月份落账（专研年
+    // 数的起算点；只记第一次，之后不覆盖）。
+    if (!c.craftFirstMonth) c.craftFirstMonth = {};
+    if (typeof c.craftFirstMonth[kind] !== "number") c.craftFirstMonth[kind] = c.totalMonths;
+    // U-457（第 10 批）：副职产出反哺洞府——在洞府内副职成功一
+    // 次，洞府灵气 +1；攒满门槛则聚灵阵升一级（已满 3 级时换一
+    // 笔修为），攒进度清零重攒。失败不攒、不在洞府不攒。
+    if (success && c.locationId === "cave") {
+      c.caveAura = (typeof c.caveAura === "number" && Number.isFinite(c.caveAura) ? c.caveAura : 0) + 1;
+      if (c.caveAura >= CRAFT_LINKS.caveAuraThreshold) {
+        c.caveAura = 0;
+        if (c.caveLevel < 3) {
+          c.caveLevel += 1;
+          pushLog(state, c.lifeNo, "shop", `🏯 洞府反哺：这些时日在洞府里营生不断，产出灵气攒满 ${CRAFT_LINKS.caveAuraThreshold} 份，听涛洞府聚灵阵自行升至 ${c.caveLevel} 级（副职产出反哺洞府，免了灵石升级费）。`);
+        } else {
+          // 第 19 批 U-070：洞府反哺入账同样过每世修为上限钳制。
+          const auraGain = clampLifeCultGain(state, c, CRAFT_LINKS.caveAuraFullCultivation);
+          c.cultivation += auraGain; c.totalCultivation += auraGain;
+          pushLog(state, c.lifeNo, "shop", `🏯 洞府反哺：聚灵阵已满级，攒满的洞府灵气回流自身，修为 +${auraGain}。`);
+        }
+      }
+    }
     const profAfter = craftProficiencyOf(c, kind);
     const levelAfter = craftLevelFor(c, kind);
     const kindDef = CRAFT_SKILLS.kinds[kind as CraftKind];
@@ -1241,10 +1510,16 @@ function doSimpleAction(state: GameState, kind: string): string | null {
     // U-388：在本地点做一回副职，推进「副职」类委托进度（成败都算
     // 出过力，与委托文案「帮工」口径一致；既有结算数值不变）。
     bumpCommissions(state, "craft", c.locationId);
+    // U-471：同一回副职同样推进任务大厅对应门类的任务（成败都算）。
+    bumpHallTasks(state, "craft", kind);
     // U-389：同一回副职同样推进「副职」类限时帖进度（口径与委托一致）。
     bumpTimedEvents(state, "craft", c.locationId);
     // U-407：同一回副职同样推进连环任务当前阶段的「副职」目标。
     bumpQuests(state, "craft", { locationId: c.locationId });
+    // U-302：本月首次完成副职 → 签到保底灵石（每月一次，见 state.ts）。
+    maybeGrantStipend(state);
+    // U-481：同一落定月记一签、续连续签到档（与保底同挂点，见 state.ts）。
+    maybeAdvanceCraftSignin(state);
     summary = `${cfg.label}${success ? "成功" : "失败"} · 熟练度 ${profAfter}${levelAfter > levelBefore ? ` · 破限 Lv${levelAfter}` : ""}`;
   }
   // U-416：修炼这一步结算完毕后，灵力失衡有概率引来灵力暴走
@@ -1275,8 +1550,8 @@ function executeQuickPlan(state: GameState): void {
 
 export const playActions = {
   act: defineAction({
-    description: "执行一项日常行动：修炼、突破、探索（踏上 U-381 分叉路线，寻仇/遗藏仍优先触发；探索时当前地点埋有未拾的封印之蛋会按配置概率随机现身、拾取记入跨世收集进度，集齐门槛换一条只提示地点的前世遗藏线索，U-393；优先触发落空后、踏上路线之前先按当前地点的事件密度掷一次，未命中为安静一步——只记一条无事发生的日志、耗时照常、无奖励无惩罚，U-399）、休整、炼丹炼器、灵田劳作或垂钓（四门副职各自累计熟练度、破限解锁产量加成且熟练度等级决定副职判定骰面下限，U-482）；经营/休整类行动（修炼/休整/副职）结算后按配置概率（U-384）可能被一桩现有事件池的随机变故打断，摆成待决事件走既有抉择结算；路线进行中须先选节点或收程，本动作不受理；属性共鸣/失衡（U-416）：四维配比实时判定四象共鸣/平稳/灵力失衡（只读现有四维、不新增属性）——共鸣时修炼收益按配置 +5%（日志可见）、探索按配置概率把本程普通探索替换为共鸣奇遇（3 桩专属小事件），失衡时修炼/探索结算后按配置概率触发灵力暴走待决事件（结算见 chooseOption 的 U-416 专属分支）；U-418 探索纵深：每次地点探索落定后连探步数 +1（同一地点连续探索，换地点/轮回重置），步数分浅层（1–2 步）/中层（3–5 步）/深层（6 步起）三档（配置表 explore-depth.json）——越深，路线战斗敌手与本地点际遇（牌堆事件/寻仇）的判定难度越强、通用探索回报（际遇正向灵石/修为、路线斗法缴获、寻仇缴获）倍率越高；不作用于 U-401 秘境固定槽/Boss、U-399 隐藏发现与残页/拾矿/法宝掉落尾巴，随机探索/翻格不计纵深；U-420 高危区域致命探索：身处高危地点（配置表 peril-zones.json：万兽山脉/北境雪原/蓬莱洞天/镇魔关/黄泉鬼域，与 U-400 地点门槛并存、不拆锁）时，秘境两支落空后按配置概率（基础 4% + 纵深档上浮）以一桩致命际遇替换本步普通事件——摆成待决事件、正文明示致命风险、恒含无损撤退选项，迎战判定与横死结算见 chooseOption 的 U-420 专属分支；非高危地点不掷此骰、流程逐字不变；U-421 高风险探索节点：秘境两支与致命际遇落空后按配置概率（gamble-nodes.json，5%）以一处高风险节点（血祭坛/赌石摊/残破赌局）替换本步普通事件——摆成待决事件走既有弹窗，玩家选抵押类型（气血/灵石）与档位（当前量的 10%/25%/50%，50% 硬上限）后一次 Q34 探索 d80 定输赢，也可不赌无损离开；本世呈现至多 3 次（呈现即计数），未掷中或次数已满时不掷此骰、流程逐字不变；U-425 遗府探秘：身处遗府地点（配置表 relic-sites.json：古刹/听涛洞府/沉沙古城）且该遗府本世未探过时，秘境/致命际遇/赌博节点落空后按配置概率（18%）以一桩「遗府探秘」待决事件替换本步普通事件——每处遗府每世限探一次（探秘判定掷出即计次、成败均算，探后本世不再呈现，轮回重置），结算见 chooseOption 的 U-425 专属分支；非遗府地点、已探过或未掷中时不掷此骰、流程逐字不变；U-426 前人洞府奇遇：遗府探秘落空后按配置低概率（cave-encounters.json，4%）以一桩「洞府奇遇」待决事件替换本步普通事件——全图随机呈现（不钉地点）、洞府皮三选一（无名古洞/沉潭遗龛/断崖石室），事件内一次 Q34 探索 d80 判定：成功得前人遗物（既有高价值奖励通道：该档法宝/稀有丹药/该档材料其一）并记一条前人因果入跨世因果清单，失败无奖无因果；每世得因果达配置上限（3 次）后本世不再呈现，结算见 chooseOption 的 U-426 专属分支；未掷中或已达上限时不掷此骰、流程逐字不变；U-427 非人形态专属事件：非人世（灵体/灵兽/灵植，形态在降生时按配置概率掷定、只管本世）在洞府奇遇落空后按配置概率（forms.json，15%）自本形态专属事件子池抽一桩以「形态际遇」替换本步普通事件——摆成待决事件走既有弹窗，行事过一次 Q34 探索 d80（检定属性随事件、灵体偏神识/灵兽偏战力/灵植偏机缘），成功按配置奖励走既有通道、失败无奖无惩，也可转身离开无损；人形世恒不掷此骰（守卫先看形态），非本形态的事件永不呈现，结算见 chooseOption 的 U-427 专属分支；U-428 险地传承争夺：身处高危五区（配置表 heritage-contest.json，与 U-420 名单对齐）且已达元婴（U-417 解锁表 peril_heritage）时，秘境两支与致命际遇落空后按配置低概率（5%）以一桩「传承争夺」待决事件替换本步普通事件——呈现不计次、可退避（退避不 consuming），一旦应战则计入每世一次（heritageState），与一名敌对修士走 Q34 斗法链对抗，胜者二选一夺传承（天阶功法九秘 / 帝兵级法宝），败则传承被夺走、本世不再出现（只留叙事与一条因果）；未达元婴、非高危区或本世已应战过时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-428 专属分支；U-429 奇物改命：本世未融入奇物时，形态际遇落空后按配置低概率（wonders.json，4%）以一桩「奇物现世」待决事件替换本步普通事件——融入即本世永久生效（修炼收益 +10%，走既有修炼结算通道、与仙命 cultivatePct 分开记账叠乘，角色页常驻体质标示），放弃不计、奇物消散本世仍可再遇；已融入后本世不再呈现（每世限融一件、融入后不可取出、轮回清空），结算见 chooseOption 的 U-429 专属分支；U-442 观摩灵宝：本世尚有未观摩的灵宝时，奇物现世落空后按配置低概率（spirit-treasures.json，4%）以一桩「灵宝现世」待决事件替换本步普通事件——灵宝池 4 件（诛仙剑阵/太极图/盘古幡/混沌钟），呈现时自本世未观摩子池等权抽一，不设境界门槛、不新增地点；每件每世只可观摩一次（观摩判定掷出即计次、成败均算，轮回重置），四件皆观摩后本世不再呈现，结算见 chooseOption 的 U-442 专属分支；U-430 猎杀夺宝：身处太古遗种出没地（配置表 hunt-beasts.json，出没地皆为高危五区）且已达元婴（U-417 解锁表 hunt_treasure，与 U-428 同档）时，传承争夺落空后按配置低概率（6%）以一桩「猎杀」待决事件替换本步普通事件——呈现不计次、可退避，迎战走 Q34 斗法链：胜则夺宝骨（稀有材料、既有材料通道入行囊）并学得对应宝术（本世被动、同种只学一次），败则受伤不致死；猎杀可重复呈现，已学宝术的遗种再现权重降为 25%；未达元婴、本地点无遗种出没或未掷中时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-430 专属分支；U-431 跨世旁观大事件：第二世起（有过前世）时，奇物现世落空后按配置低概率（legends.json，3%）以一桩「旁观大事件」待决事件替换本步普通事件——以前世旁观者之身见证一则传说（传说池 6 则：衔烛之龙/涅槃之凤/鲲鹏击水/建木天梯/望舒御月/归墟吞海），旁观只做见证与抉择记录、不参战不掷骰，两个见证抉择选定即记录；每则传说全存档只可被见证一次（见证集跨世存档），见证后写入编年史并成为后世世界背景（轮回历史页「见闻录」与降生页背景引用回响）；第一世、传说全见证完或未掷中时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-431 专属分支；U-432 借尸转生：未持有借尸凭据时，旁观大事件落空后按配置概率（corpse-rebirth.json：任意地点基础 3%，古战场类地点镇魔关/沉沙古城/黄泉鬼域 7–8%）以一桩「借尸凭据现世」待决事件替换本步普通事件——凭据两档（无主尸身：借之转生则下一世出身落中档；逝者身份：具名身份、姓名/出身固定 + 起始灵石小额附带），事件内可取可弃（收下即凭据落盘、本世内持有并跨死亡保留到轮回结算，不取无得失、本世仍可再遇）；已持有凭据（单槽）时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-432 专属分支；U-434 轮回心态：累计轮回达档后（心态表 mindsets.json：第 3 世起「试探」、第 10 世起「掀翻」，基础档「谨言慎行」无专属池），回溯之机落空后按配置概率（12%）以一桩「心态际遇」待决事件替换本步普通事件——自已解锁心态子池（累计解锁：试探池 6 桩 + 掀翻池 6 桩）等权抽一，摆成待决事件走既有弹窗，行事过一次 Q34 探索 d80（难度 = 事件基准 + 境界斜率，心态档位不进判定公式），成功按配置奖励走既有通道、失败无奖无惩，也可收手离开无损；谨言慎行档（1–2 世）子池为空、连骰都不掷，未解锁档事件绝不出现，结算见 chooseOption 的 U-434 专属分支；U-437 借势/虚张声势：开辟据点落空后按配置概率（bluff-encounters.json，5%）以一桩「借势虚张」待决事件替换本步普通事件——全图随机呈现（不钉地点）、三个皮等权抽一（山匪拦路/别派弟子挑衅/妖修压境），无任何境界/宗门/地点门槛（未入宗门、宗门声望为 0 照常呈现）、无每世次数上限、呈现不计数、呈现本身不消耗月份/行动点/任何资源；弹窗三选固定（借势唬人/硬扛开打/转身退走），结算见 chooseOption 的 U-437 专属分支；未掷中时不掷此骰、流程逐字不变；U-439 时代事件：本世若是灵气潮汐世，修炼收益按时代倍率 ×1.5 放大（倍率链末端专属一乘、与仙命/奇物/宝术分开记账、日志明示），突破难度在 breakthroughCheckParams 按配置下调一档、突破失败走火入魔概率 ×1.5（封顶 0.3，与风险预览同源 backfireChanceFor）；遗迹开启世的时代挂钩在摆事件（presentDrawnEvent）与结算（chooseOption）两点，本动作流程不变；平世无任何变化；U-440 量劫链：本世当环尚未结算时，观摩灵宝落空后按配置概率（calamity-chain.json，6%）以一桩「量劫临世」待决事件替换本步普通事件——本世所处环由跨世链进度决定（四环固定顺序：龙汉初劫/巫妖量劫/封神之战/西游量劫，每世一环、四世一周期、轮回不清零），每世最多呈现一次，呈现本身不消耗月份/行动点/资源，弹窗二选（参与量劫/旁观其变），结算见 chooseOption 的 U-440 专属分支；本世当环已结算或未掷中时不掷此骰、流程逐字不变。",
-    request: z.object({ kind: z.enum(["cultivate", "breakthrough", "explore", "rest", "alchemy", "forge", "farm", "fish"]) }),
+    description: "执行一项日常行动：修炼、突破、探索（踏上 U-381 分叉路线，寻仇/遗藏仍优先触发；探索时当前地点埋有未拾的封印之蛋会按配置概率随机现身、拾取记入跨世收集进度，集齐门槛换一条只提示地点的前世遗藏线索，U-393；优先触发落空后、踏上路线之前先按当前地点的事件密度掷一次，未命中为安静一步——只记一条无事发生的日志、耗时照常、无奖励无惩罚，U-399）、休整、炼丹炼器、灵田劳作或垂钓（四门副职各自累计熟练度、破限解锁产量加成且熟练度等级决定副职判定骰面下限，U-482）；经营/休整类行动（修炼/休整/副职）结算后按配置概率（U-384）可能被一桩现有事件池的随机变故打断，摆成待决事件走既有抉择结算；路线进行中须先选节点或收程，本动作不受理；属性共鸣/失衡（U-416）：四维配比实时判定四象共鸣/平稳/灵力失衡（只读现有四维、不新增属性）——共鸣时修炼收益按配置 +5%（日志可见）、探索按配置概率把本程普通探索替换为共鸣奇遇（3 桩专属小事件），失衡时修炼/探索结算后按配置概率触发灵力暴走待决事件（结算见 chooseOption 的 U-416 专属分支）；U-418 探索纵深：每次地点探索落定后连探步数 +1（同一地点连续探索，换地点/轮回重置），步数分浅层（1–2 步）/中层（3–5 步）/深层（6 步起）三档（配置表 explore-depth.json）——越深，路线战斗敌手与本地点际遇（牌堆事件/寻仇）的判定难度越强、通用探索回报（际遇正向灵石/修为、路线斗法缴获、寻仇缴获）倍率越高；不作用于 U-401 秘境固定槽/Boss、U-399 隐藏发现与残页/拾矿/法宝掉落尾巴，随机探索/翻格不计纵深；U-420 高危区域致命探索：身处高危地点（配置表 peril-zones.json：万兽山脉/北境雪原/蓬莱洞天/镇魔关/黄泉鬼域，与 U-400 地点门槛并存、不拆锁）时，秘境两支落空后按配置概率（基础 4% + 纵深档上浮）以一桩致命际遇替换本步普通事件——摆成待决事件、正文明示致命风险、恒含无损撤退选项，迎战判定与横死结算见 chooseOption 的 U-420 专属分支；非高危地点不掷此骰、流程逐字不变；U-421 高风险探索节点：秘境两支与致命际遇落空后按配置概率（gamble-nodes.json，5%）以一处高风险节点（血祭坛/赌石摊/残破赌局）替换本步普通事件——摆成待决事件走既有弹窗，玩家选抵押类型（气血/灵石）与档位（当前量的 10%/25%/50%，50% 硬上限）后一次 Q34 探索 d80 定输赢，也可不赌无损离开；本世呈现至多 3 次（呈现即计数），未掷中或次数已满时不掷此骰、流程逐字不变；U-425 遗府探秘：身处遗府地点（配置表 relic-sites.json：古刹/听涛洞府/沉沙古城）且该遗府本世未探过时，秘境/致命际遇/赌博节点落空后按配置概率（18%）以一桩「遗府探秘」待决事件替换本步普通事件——每处遗府每世限探一次（探秘判定掷出即计次、成败均算，探后本世不再呈现，轮回重置），结算见 chooseOption 的 U-425 专属分支；非遗府地点、已探过或未掷中时不掷此骰、流程逐字不变；U-426 前人洞府奇遇：遗府探秘落空后按配置低概率（cave-encounters.json，4%）以一桩「洞府奇遇」待决事件替换本步普通事件——全图随机呈现（不钉地点）、洞府皮三选一（无名古洞/沉潭遗龛/断崖石室），事件内一次 Q34 探索 d80 判定：成功得前人遗物（既有高价值奖励通道：该档法宝/稀有丹药/该档材料其一）并记一条前人因果入跨世因果清单，失败无奖无因果；每世得因果达配置上限（3 次）后本世不再呈现，结算见 chooseOption 的 U-426 专属分支；未掷中或已达上限时不掷此骰、流程逐字不变；U-427 非人形态专属事件：非人世（灵体/灵兽/灵植，形态在降生时按配置概率掷定、只管本世）在洞府奇遇落空后按配置概率（forms.json，15%）自本形态专属事件子池抽一桩以「形态际遇」替换本步普通事件——摆成待决事件走既有弹窗，行事过一次 Q34 探索 d80（检定属性随事件、灵体偏神识/灵兽偏战力/灵植偏机缘），成功按配置奖励走既有通道、失败无奖无惩，也可转身离开无损；人形世恒不掷此骰（守卫先看形态），非本形态的事件永不呈现，结算见 chooseOption 的 U-427 专属分支；U-428 险地传承争夺：身处高危五区（配置表 heritage-contest.json，与 U-420 名单对齐）且已达元婴（U-417 解锁表 peril_heritage）时，秘境两支与致命际遇落空后按配置低概率（5%）以一桩「传承争夺」待决事件替换本步普通事件——呈现不计次、可退避（退避不 consuming），一旦应战则计入每世一次（heritageState），与一名敌对修士走 Q34 斗法链对抗，胜者二选一夺传承（天阶功法九秘 / 帝兵级法宝），败则传承被夺走、本世不再出现（只留叙事与一条因果）；未达元婴、非高危区或本世已应战过时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-428 专属分支；U-429 奇物改命：本世未融入奇物时，形态际遇落空后按配置低概率（wonders.json，4%）以一桩「奇物现世」待决事件替换本步普通事件——融入即本世永久生效（修炼收益 +10%，走既有修炼结算通道、与仙命 cultivatePct 分开记账叠乘，角色页常驻体质标示），放弃不计、奇物消散本世仍可再遇；已融入后本世不再呈现（每世限融一件、融入后不可取出、轮回清空），结算见 chooseOption 的 U-429 专属分支；U-442 观摩灵宝：本世尚有未观摩的灵宝时，奇物现世落空后按配置低概率（spirit-treasures.json，4%）以一桩「灵宝现世」待决事件替换本步普通事件——灵宝池 4 件（诛仙剑阵/太极图/盘古幡/混沌钟），呈现时自本世未观摩子池等权抽一，不设境界门槛、不新增地点；每件每世只可观摩一次（观摩判定掷出即计次、成败均算，轮回重置），四件皆观摩后本世不再呈现，结算见 chooseOption 的 U-442 专属分支；U-430 猎杀夺宝：身处太古遗种出没地（配置表 hunt-beasts.json，出没地皆为高危五区）且已达元婴（U-417 解锁表 hunt_treasure，与 U-428 同档）时，传承争夺落空后按配置低概率（6%）以一桩「猎杀」待决事件替换本步普通事件——呈现不计次、可退避，迎战走 Q34 斗法链：胜则夺宝骨（稀有材料、既有材料通道入行囊）并学得对应宝术（本世被动、同种只学一次），败则受伤不致死；猎杀可重复呈现，已学宝术的遗种再现权重降为 25%；未达元婴、本地点无遗种出没或未掷中时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-430 专属分支；U-431 跨世旁观大事件：第二世起（有过前世）时，奇物现世落空后按配置低概率（legends.json，3%）以一桩「旁观大事件」待决事件替换本步普通事件——以前世旁观者之身见证一则传说（传说池 6 则：衔烛之龙/涅槃之凤/鲲鹏击水/建木天梯/望舒御月/归墟吞海），旁观只做见证与抉择记录、不参战不掷骰，两个见证抉择选定即记录；每则传说全存档只可被见证一次（见证集跨世存档），见证后写入编年史并成为后世世界背景（轮回历史页「见闻录」与降生页背景引用回响）；第一世、传说全见证完或未掷中时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-431 专属分支；U-432 借尸转生：未持有借尸凭据时，旁观大事件落空后按配置概率（corpse-rebirth.json：任意地点基础 3%，古战场类地点镇魔关/沉沙古城/黄泉鬼域 7–8%）以一桩「借尸凭据现世」待决事件替换本步普通事件——凭据两档（无主尸身：借之转生则下一世出身落中档；逝者身份：具名身份、姓名/出身固定 + 起始灵石小额附带），事件内可取可弃（收下即凭据落盘、本世内持有并跨死亡保留到轮回结算，不取无得失、本世仍可再遇）；已持有凭据（单槽）时不掷此骰、流程逐字不变，结算见 chooseOption 的 U-432 专属分支；U-434 轮回心态：累计轮回达档后（心态表 mindsets.json：第 3 世起「试探」、第 10 世起「掀翻」，基础档「谨言慎行」无专属池），回溯之机落空后按配置概率（12%）以一桩「心态际遇」待决事件替换本步普通事件——自已解锁心态子池（累计解锁：试探池 6 桩 + 掀翻池 6 桩）等权抽一，摆成待决事件走既有弹窗，行事过一次 Q34 探索 d80（难度 = 事件基准 + 境界斜率，心态档位不进判定公式），成功按配置奖励走既有通道、失败无奖无惩，也可收手离开无损；谨言慎行档（1–2 世）子池为空、连骰都不掷，未解锁档事件绝不出现，结算见 chooseOption 的 U-434 专属分支；U-437 借势/虚张声势：开辟据点落空后按配置概率（bluff-encounters.json，5%）以一桩「借势虚张」待决事件替换本步普通事件——全图随机呈现（不钉地点）、三个皮等权抽一（山匪拦路/别派弟子挑衅/妖修压境），无任何境界/宗门/地点门槛（未入宗门、宗门声望为 0 照常呈现）、无每世次数上限、呈现不计数、呈现本身不消耗月份/行动点/任何资源；弹窗三选固定（借势唬人/硬扛开打/转身退走），结算见 chooseOption 的 U-437 专属分支；未掷中时不掷此骰、流程逐字不变；U-439 时代事件：本世若是灵气潮汐世，修炼收益按时代倍率 ×1.5 放大（倍率链末端专属一乘、与仙命/奇物/宝术分开记账、日志明示），突破难度在 breakthroughCheckParams 按配置下调一档、突破失败走火入魔概率 ×1.5（封顶 0.3，与风险预览同源 backfireChanceFor）；遗迹开启世的时代挂钩在摆事件（presentDrawnEvent）与结算（chooseOption）两点，本动作流程不变；平世无任何变化；U-440 量劫链：本世当环尚未结算时，观摩灵宝落空后按配置概率（calamity-chain.json，6%）以一桩「量劫临世」待决事件替换本步普通事件——本世所处环由跨世链进度决定（四环固定顺序：龙汉初劫/巫妖量劫/封神之战/西游量劫，每世一环、四世一周期、轮回不清零），每世最多呈现一次，呈现本身不消耗月份/行动点/资源，弹窗二选（参与量劫/旁观其变），结算见 chooseOption 的 U-440 专属分支；本世当环已结算或未掷中时不掷此骰、流程逐字不变；U-441 避劫事件：借势落空后按配置概率（calamity-dodge.json，8%）以一桩「避劫」待决事件替换本步普通事件——居呈现链最末位（密度/路线之前）、呈现不消耗月份/行动点/资源，弹窗二选（运转身法躲劫一次 Q34 探索判定 / 硬扛不掷骰），结算见 chooseOption 的 U-441 专属分支；未掷中时不掷此骰、流程逐字不变；U-386 同地点收益衰减四档：本周（现实周、与组计数同一 weekKey 周期）在同一地点结算的探索际遇次数决定本地点际遇收益保留比例（第 1 次 100%、第 2 次 60%、第 3 次 35%、第 4 次起 15%，配置表 yield-decay.json），只作用于际遇的正向灵石/修为收益（chooseOption 主分支与加圈分支的结算口径），不改事件触发概率、不作用于与地点无关的奖励（委托/限时帖/连环任务/补给/刷图等）；第 25 批 U-117 蓝图：探索落定后同层掷「得蓝图」（未得蓝图按配置概率拾得一卷、跨世记 found）与「蓝图共鸣」（已解锁且本世未遇合的蓝图按配置概率现世：法宝走认主通道、功法走收录口），不占待决事件槽位；U-121 根骨窥伺：境界达门槛且根基感悟未在身、本世未护骨成功时按配置概率摆成待决事件（护骨迎战/舍骨保命，结算见 chooseOption 的 U-121 专属分支），未掷中或守卫不合时不掷骰、流程逐字不变。",
+    request: z.object({ kind: z.enum(["cultivate", "breakthrough", "explore", "rest", "alchemy", "forge", "farm", "fish", "practice"]), trial: z.enum(["perfect", "good", "poor"]).optional() }),
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
       const state = await loadState(ctx);
@@ -1286,7 +1561,7 @@ export const playActions = {
 
       // 每周收益衰减：新的一周重置各组计数（参考《百世成仙》100/60/35/15%）。
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
 
       if ((c.pendingEvent || c.tribulation || c.pendingImmortalFate) && args.kind !== "explore") {
         // 2026-11-18 自测修复：待决事件拦截不再静默，明示先处理待决事件。
@@ -1302,12 +1577,22 @@ export const playActions = {
       // 结算互相穿插。
       if (c.route) return toResponse(state);
 
-      if (args.kind === "cultivate" || args.kind === "rest" || args.kind === "alchemy" || args.kind === "forge" || args.kind === "farm" || args.kind === "fish") {
+      if (args.kind === "cultivate" || args.kind === "rest" || args.kind === "alchemy" || args.kind === "forge" || args.kind === "farm" || args.kind === "fish" || args.kind === "practice") {
         doSimpleAction(state, args.kind);
       }
 
       if (args.kind === "breakthrough") {
         const need = threshold(c.realmIdx, c.stageIdx);
+        // 第 59 批 U-601：带伤不可冲关——疗伤期内（轻度走火
+        // 入魔/定魂符救回后）只记明示日志、不扣行动点、不
+        // 掷骰；休整一次闭关疗伤或静养满期后再来。此拦放在
+        // 修为不足的静默返回之前：带伤者修为多半也被散去大
+        // 半，若排其后，玩家只会撞上无声无息的没反应。
+        if (deviationInjured(c)) {
+          pushLog(state, c.lifeNo, "hint", `🩹 带伤难冲关：走火入魔的伤还没好（还须静养 ${(c.deviationInjuryUntil ?? 0) - c.totalMonths} 个月）——先休整一次闭关疗伤，或等伤期过去，再谈突破。`);
+          await saveState(ctx, state);
+          return toResponse(state);
+        }
         if (c.cultivation < need || c.pendingEvent) return toResponse(state);
         // U-414：大境界突破的持丹门槛——下一步是大境界突破（境
         // 界序号递增）且丹药囊无破境丹时拦下并明示原因（缺丹 +
@@ -1347,7 +1632,15 @@ export const playActions = {
         // 破境助力同一构成，不动难度与骰面）；判定的是「下一次」
         // 突破——本次若是大突破，新仙命在渡劫胜后才选定，不回
         // 头影响本次判定。
-        const roll = rollCheck(state, c, BREAKTHROUGH_CHECK.attr, dc, btParams.extraBonus, [breakthroughPityModifier(c)], "normal", { system: "breakthrough" });
+        // 第 20 批 U-120/U-097：道境感悟（按档减难度、不消耗）
+        // 与前世感悟（一次性、掷骰后消耗）同走 modifier 链——
+        // 与突破预览（breakthroughPreviewFor）挂同一组 modifier，
+        // 预览与实掷同源；两者皆无时与改前逐字不变。
+        const insightDown = daoInsightDcDown(c.daoInsight ?? 0);
+        const btModifiers = [breakthroughPityModifier(c)];
+        if (insightDown > 0) btModifiers.push(daoInsightModifier(insightDown));
+        if ((c.pastInsightCharges ?? 0) > 0) btModifiers.push(pastInsightModifier(c, REVIVAL_PATHS.pastInsightBreakDcDown));
+        const roll = rollCheck(state, c, BREAKTHROUGH_CHECK.attr, dc, btParams.extraBonus, btModifiers, "normal", { system: "breakthrough" });
         dc = roll.dc;
         const success = roll.success;
         c.lastRoll = { label: "突破", dice: roll.dice, bonus: roll.bonus, total: roll.total, dc, success, text: success ? "灵光贯通，境界松动！" : "关窍如铁，突破失败。", detail: roll.detail };
@@ -1396,13 +1689,72 @@ export const playActions = {
           // 走火已触发且持有已认主的该宝时才掷，15% 概率逐字不变。
           const shielded = backfire && !!brkFx?.backfireShieldChance && rngForNext(state, "breakthrough:shield").chance(brkFx.backfireShieldChance);
           if (backfire && !shielded) {
-            c.hp = 0;
-            pushLog(state, c.lifeNo, "breakthrough", `突破失败，灵气逆冲经脉——走火入魔！判定明细：${roll.detail.text}${formatModifierTrace(roll.detail.modifierTrace) ? `（${formatModifierTrace(roll.detail.modifierTrace)}）` : ""}。`);
+            // 第 59 批 U-601：走火入魔分轻重——分级掷骰走只读
+            // 快照种子（存档 id + 世号 + 累计月份），不取全局
+            // rngSeq、不挤动既有随机序列。轻度（1 − heavy-
+            // ChancePct）：重伤 + 修为折损 + 疗伤期，不死；
+            // 重度：仍按 Q12 魂飞魄散——但 U-602 持有定魂符
+            // 时自动消耗一张抢救（每次走火限救一次）：不
+            // 死、只损修为并落疗伤期。
+            const sevRng = new SeededRng(makeSeed(SAVE_ID, c.lifeNo, "breakthrough:deviation-severity", c.totalMonths));
+            const heavy = sevRng.next() * 100 < DEVIATION.heavyChancePct;
+            // 疗伤期自本回突破耗时走完之后起算（不被突破自
+            // 身的 6 个月吃掉），与日志「接下来 N 个月」同口径。
+            const injuryUntil = c.totalMonths + timeCostMonths("breakthrough") + DEVIATION.injuryMonths;
+            if (!heavy) {
+              const hpLoss = Math.floor(c.maxHp * DEVIATION.lightHpLossPct / 100);
+              c.hp = Math.max(1, c.hp - hpLoss);
+              const cultLoss = Math.floor(c.cultivation * DEVIATION.lightCultivationLossPct / 100);
+              c.cultivation -= cultLoss;
+              c.deviationInjuryUntil = injuryUntil;
+              pushLog(state, c.lifeNo, "breakthrough", `突破失败，灵气逆冲经脉——走火入魔（轻度）！判定明细：${roll.detail.text}${formatModifierTrace(roll.detail.modifierTrace) ? `（${formatModifierTrace(roll.detail.modifierTrace)}）` : ""}。这一回魔念只擦着经脉过去：气血 −${hpLoss}、修为折损 ${cultLoss} 点，重伤在身——接下来 ${DEVIATION.injuryMonths} 个月不可修炼、不可再冲关，须闭关疗伤（休整一次即可静养痊愈）。`);
+              gainDemonTendency(state, ATTRITION.demon.backfireSurviveGain, `轻度走火入魔，活了下来——你在鬼门关前与心魔照了一面，入魔倾向 +${ATTRITION.demon.backfireSurviveGain}`);
+            } else if ((c.soulTalismans ?? 0) > 0) {
+              c.soulTalismans = (c.soulTalismans ?? 0) - 1;
+              c.hp = Math.max(1, Math.floor(c.maxHp * DEVIATION.talisman.rescueHpPct / 100));
+              const cultLoss = Math.floor(c.cultivation * DEVIATION.talisman.rescueCultivationLossPct / 100);
+              c.cultivation -= cultLoss;
+              c.deviationInjuryUntil = injuryUntil;
+              pushLog(state, c.lifeNo, "breakthrough", `突破失败，灵气逆冲经脉——走火入魔（重度）！判定明细：${roll.detail.text}${formatModifierTrace(roll.detail.modifierTrace) ? `（${formatModifierTrace(roll.detail.modifierTrace)}）` : ""}。魂影将散之际，怀中「${DEVIATION.talisman.name}」自行燃起——符光裹住残魂，把你从魂飞魄散的边上抢了回来（定魂符 −1，余 ${c.soulTalismans} 张）：气血只余 ${c.hp} 点、修为折损 ${cultLoss} 点，重伤在身，须闭关疗伤（${DEVIATION.injuryMonths} 个月内不可修炼/突破，休整一次即痊愈）。`);
+              gainDemonTendency(state, ATTRITION.demon.backfireSurviveGain, `重度走火入魔被定魂符抢下——你在鬼门关前与心魔照了一面，入魔倾向 +${ATTRITION.demon.backfireSurviveGain}`);
+            } else {
+              c.hp = 0;
+              pushLog(state, c.lifeNo, "breakthrough", `突破失败，灵气逆冲经脉——走火入魔！判定明细：${roll.detail.text}${formatModifierTrace(roll.detail.modifierTrace) ? `（${formatModifierTrace(roll.detail.modifierTrace)}）` : ""}。`);
+            }
           } else {
             c.hp = Math.max(1, c.hp - BREAKTHROUGH_CHECK.failHpLoss); c.cultivation = Math.floor(c.cultivation / 2);
             pushLog(state, c.lifeNo, "breakthrough", `突破失败，经脉受损，修为折半。判定明细：${roll.detail.text}${formatModifierTrace(roll.detail.modifierTrace) ? `（${formatModifierTrace(roll.detail.modifierTrace)}）` : ""}。已连败 ${c.breakFails} 次，下次突破难度 −${breakthroughPityReduction(c.breakFails)}（保底）。${shielded ? "混元渡劫伞在头顶张开，替你挡下了走火入魔那一劫——只余经脉受损。" : ""}`);
+            // 第 27 批 U-129：走火被挡下、活下来——那一瞬与心
+            // 魔照过面，入魔倾向按配置入账（确定性加分）。
+            if (shielded) gainDemonTendency(state, ATTRITION.demon.backfireSurviveGain, `走火入魔将发未发、被法宝挡下——你在鬼门关前与心魔照了一面，入魔倾向 +${ATTRITION.demon.backfireSurviveGain}`);
           }
         }
+        // 第 26 批 U-110：突破小游戏（客户端心神考验：时机/
+        // 蓄力/多段命中）的结算——只在大境界突破且客户端带
+        // 回成绩时生效：判定阈值与骰面一字未动，小游戏只定
+        // 奖惩：完美且判定通过 → 寿元大增（配置年数）；失
+        // 手（poor）→ 走火前功尽弃：本境积攒修为尽散 + 气
+        // 血按配置比例受损（不致死、不走死亡流程）。走火入
+        // 魔已陨落（hp=0）时不再叠加。成绩为 good 时无奖无
+        // 惩、与未玩小游戏逐字一致。
+        if (majorNext && args.trial && c.hp > 0) {
+          if (args.trial === "perfect" && success) {
+            c.lifespan += ATTRITION.trial.perfectLifespanYears;
+            pushLog(state, c.lifeNo, "breakthrough", `🎯 心神考验 · 完美：三段蓄力皆落在金痕正中，心神与关窍严丝合缝——这一场突破走得圆满，寿元上限 +${ATTRITION.trial.perfectLifespanYears} 年（现 ${c.lifespan} 年）。小游戏只定奖惩：判定仍是那一颗 d100，过的终究是你自己的道。`);
+          } else if (args.trial === "perfect") {
+            pushLog(state, c.lifeNo, "breakthrough", "🎯 心神考验 · 完美：三段蓄力皆中金痕，心神无懈可击——可关窍终究没开。考验赢了，判定没过：完美只在判定通过时兑现寿元，这一场，权当把心磨得更亮了。");
+          } else if (args.trial === "poor") {
+            const lostCult = c.cultivation;
+            c.cultivation = 0;
+            const hpLoss = Math.floor(c.maxHp * ATTRITION.trial.poorHpLossPct / 100);
+            c.hp = Math.max(1, c.hp - hpLoss);
+            pushLog(state, c.lifeNo, "breakthrough", `🎯 心神考验 · 失手：蓄力三段皆偏，心神先乱、灵气跟着逆冲——走火！本境积攒的修为 ${lostCult} 点前功尽弃、尽数散去，气血 −${hpLoss}（走火不致死，命还在，路还得重走）。小游戏只定奖惩：判定阈值一字未动，乱的是心，不是规矩。`);
+          }
+        }
+        // 第 21 批 U-091：一次突破尝试（无论成败、是否入渡
+        // 劫）就是一回历劫——劫力按配置入账（走火入魔当场陨
+        // 落者气血已归零、不入账：魂飞魄散，劫力无从保起）。
+        if (c.hp > 0) gainTribulationPower(state, MEMORY_ANCHORS.tribulationPower.gains.breakthrough, "冲关突破");
         // U-608：突破耗时按细时钟配置表（breakthrough，配置表定 6 月）。
         advanceActionMonths(state, "breakthrough");
         checkDeath(state, "突破时走火入魔");
@@ -1428,6 +1780,8 @@ export const playActions = {
         // 档位挂钩；安静一步同样计数（步数只认「探索了」这件事，
         // 不认结果）。随机探索/翻格不绑地点，不计纵深。
         advanceExploreDepth(state);
+        // U-471：这一步探索落定，推进任务大厅的「探索」类任务。
+        bumpHallTasks(state, "explore");
         // U-416：灵力失衡时，本次探索先按配置概率掷一次灵力暴走
         // ——暴走摆成待决事件后，本程其余探索分支（遗藏 / 秘境 /
         // 密度 / 路线）本就以 !c.pendingEvent 为前提、自然让位；
@@ -1440,11 +1794,26 @@ export const playActions = {
         // 事件槽位，发生在寻仇/遗藏/路线三支之前，不改三支的触发
         // 与结算规则；本地点无蛋或蛋已拾得时不掷骰、不留痕。
         maybeFindSealedEgg(state);
+        // 第 21 批 U-083：每世失物——本世失物藏在当前地点时，
+        // 按配置概率在探索中现身、找回拼回一段前世身份（与封
+        // 印之蛋同层：不占待决事件槽位、不改其余探索分支；不
+        // 在藏处或已找回时不掷骰、不留痕，见 state.ts 的
+        // maybeFindLostItem）。
+        maybeFindLostItem(state);
+        // 第 23 批 U-098：忘情水触景——当前地点正是本世一处
+        // 触景地时，封印的记忆当场恢复一段（与失物同层：不
+        // 占待决事件槽位；不在触景地或已尽复时不留痕，见
+        // state.ts 的 maybeRestoreWangqing）。
+        maybeRestoreWangqing(state);
         // Q18：仇怨够深的仇敌会主动寻仇——探索时三成概率被堵个正着。
         // U-416 补守卫：灵力暴走刚摆成待决事件时寻仇不再抢槽（旧
         // 路径下进入本段时待决恒为空，此守卫不改既有行为）。
+        // U-187 宗门庇护：已入宗门者，仇敌忌惮宗门巡逻，寻仇概
+        // 率按配置倍率下调（三成 → 一成五）；未入宗门时倍率不适
+        // 用、概率逐字不变。掷骰仍是同一条种子流、同一次调用。
         const nemesis = c.relations.find((r) => r.kind === "enemy" && r.bond >= 30);
-        if (!c.pendingEvent && nemesis && rngForNext(state, "explore:ambush").chance(0.3)) {
+        const ambushChance = (c.sectRankId ? 0.3 * SECT_SHELTER.ambushChanceMult : 0.3) * postureAmbushMult(c);
+        if (!c.pendingEvent && nemesis && rngForNext(state, "explore:ambush").chance(ambushChance)) {
           // U-563：寻仇难度公式出自检定配置表（checks.ts 的 AMBUSH_CHECK）。
           const dc = ambushDcFor(c.realmIdx, nemesis.bond);
           // U-418：纵深档非浅层时，寻仇三选项难度同按探索上浮
@@ -1590,6 +1959,10 @@ export const playActions = {
             // 件），本次探索到此为止；谨言慎行档（1–2 世，子
             // 池为空，守卫先算池、连骰都不掷）或未掷中时不进
             // 此支，流程与改前逐字一致。
+          } else if (maybePresentPassage(state)) {
+            // 第 50 批 U-452：图谱事件已摆成待决事件（替换本
+            // 步普通事件），本次探索到此为止；正在走图或未
+            // 掷中时不进此支，流程与改前逐字一致。
           } else if (maybePresentStronghold(state)) {
             // U-436：开辟据点已摆成待决事件（替换本步普通事
             // 件），本次探索到此为止；非边荒三地（守卫先看地
@@ -1601,6 +1974,12 @@ export const playActions = {
             // 支，流程与改前逐字一致。借势无任何门槛（不查
             // 境界/宗门/地点、无每世上限），居呈现链末位，
             // 不改变任何邻居的概率与次序。
+          } else if (maybePresentDodgeCalamity(state)) {
+            // U-441：避劫事件已摆成待决事件（替换本步普通
+            // 事件），本次探索到此为止；未掷中时不进此支，
+            // 流程与改前逐字一致。避劫居呈现链最末位（借势
+            // 之后、密度/路线之前），不改变任何邻居的概率
+            // 与次序。
           } else {
           // U-399 探索事件密度：寻仇/遗藏/线索三支优先触发都落空
           // 后、踏上路线之前，先按当前地点的事件密度（配置表
@@ -1643,6 +2022,29 @@ export const playActions = {
           }
           }
         }
+        // 第 25 批 U-117/U-121 探索附带钩子（置于探索分支最末
+        // 尾、本动作其后再无掷骰——共享种子序号不被挤动，既有
+        // 探索序列逐字不变）：蓝图两支先掷「得蓝图」（池中尚
+        // 有未得蓝图时按配置概率拾得一卷、跨世记 found），再
+        // 掷「蓝图共鸣」（已解锁且本世未遇合的蓝图按配置概率
+        // 现世遇合发宝/授法）；根骨窥伺（U-121）境界达门槛、
+        // 感悟未在身、本世未护骨成功且本步未摆出其他待决事件
+        // /未踏路线时，按配置概率摆成待决事件（护骨迎战/舍
+        // 骨保命）。三支都不占既有分支的触发位、无可掷时不留
+        // 痕（见 state.ts 的 maybeFindBlueprint / maybeBlue-
+        // printResonance / maybePresentRootLoss）。
+        maybeFindBlueprint(state);
+        maybeBlueprintResonance(state);
+        maybePresentRootLoss(state);
+        // 第 26 批 U-127 探索附带钩子（置于全部分支最末尾、
+        // 其后再无掷骰，既有序列逐字不变）：道经残卷拾得
+        // （持有未满上限时按配置概率拾一卷、跨世随魂保留，
+        // 见 state.ts 的 maybeFindDaoScroll）。
+        maybeFindDaoScroll(state);
+        // 第 27 批 U-100 探索附带钩子（同置最末尾、其后再无
+        // 掷骰）：息壤拾得（本世持有未满上限时按配置概率拾
+        // 一份，见 state.ts 的 maybeFindRevivalSoil）。
+        maybeFindRevivalSoil(state);
       }
 
       await saveState(ctx, state);
@@ -1705,6 +2107,33 @@ export const playActions = {
     },
   }),
 
+  chooseRealmTrait: defineAction({
+    description: "选定境界特性（U-115）：大境界突破渡劫成功、正式升境后与仙命同时摆出的三选一——从已抽定的候选中选定一条（traitId 必须在候选内，否则不受理、状态不动），选定即生效并替换上一境的特性，直至下次大境界突破；无代价、不耗月份与行动点；寿元类特性（延龄）选定当刻把寿元上限加上；待选未选定前其他动作按待决口径一律拦截（排在仙命待选之后），不存在无出口状态。",
+    request: z.object({ traitId: z.string().min(1).max(64) }),
+    response: stateResponse,
+    async handler(ctx, args): Promise<StateResponse> {
+      const state = await loadState(ctx);
+      const c = state.character;
+      if (!c || c.dead || !c.pendingRealmTraits) return toResponse(state);
+      const pending = c.pendingRealmTraits;
+      if (!pending.options.includes(args.traitId)) return toResponse(state);
+      const def = realmTraitById(args.traitId);
+      if (!def) return toResponse(state);
+      const prev = realmTraitDefOf(c);
+      c.realmTraitId = def.id;
+      c.pendingRealmTraits = null;
+      pushLog(state, c.lifeNo, "breakthrough", `🌿 境界特性选定：你择了「${def.name}」——${def.effectText}。${prev && prev.id !== def.id ? `上一境的特性「${prev.name}」就此更替。` : ""}此特性随身生效，直至下次大境界突破时更替（与仙命并行、各自独立）。`);
+      // U-115：寿元类特性选定当刻落定（一次性加寿元上限，
+      // 不随更替收回——延龄是踏入新境那一刻命火旺了一分）。
+      if (def.channel === "lifespanYears") {
+        c.lifespan += def.value;
+        pushLog(state, c.lifeNo, "breakthrough", `特性「${def.name}」当下生效：寿元上限 +${def.value} 年（现有 ${c.lifespan} 年）。`);
+      }
+      await saveState(ctx, state);
+      return toResponse(state);
+    },
+  }),
+
   randomExplore: defineAction({
     description: "随机探索（U-402）：远征/探秘/试炼塔三类通用随机探索，不绑定任何地点——点入即一次探索行动，耗时与地点探索同为 3 个月（细时钟 explore 键），从该类独立事件子池（每类 8 桩）抽一桩摆成待决事件，走既有 chooseOption 结算（Q34 探索 d80、U-377 代价选项照常、难度按机缘档位随境界缩放）；产出只有普通资源（远征偏灵石、探秘附赠矿石/残页/丹药等已有材料、试炼塔偏修为），不给传承点、不掉法宝；与地点探索互不干扰：不掷地点密度、不占隐藏埋点、不动 U-401 三界秘境槽位，结算不挂地点掉落尾巴；待决事件未决或路线进行中时不受理。U-417 境界解锁：试炼塔筑基解锁（解锁表 realm-unlocks.json 的 random_tower 行），未解锁时服务端拦截并明示原因、不扣行动点不耗时；远征/探秘为炼气基础盘，无门槛。",
     request: z.object({ mode: z.enum(["expedition", "delve", "tower"]) }),
@@ -1736,6 +2165,50 @@ export const playActions = {
       advanceActionMonths(state, "explore");
       pushLog(state, c.lifeNo, "event", `随机探索 · ${mode.label}：这一程不问目的地，只循着心意走——耗时 3 个月。`);
       presentDrawnEvent(state, c, ev);
+      await saveState(ctx, state);
+      return toResponse(state);
+    },
+  }),
+
+  sweep: defineAction({
+    description: "刷图收菜（U-387）：碎片化刷图——在当前地点快速刷一轮收罗天材地宝，耗时 1 个月（配置表 sweep.json）、不耗行动点，一次 Q34 探索判定（机缘，难度按境界斜率下调）定收获：成功按种子三选一收天材地宝（灵石小额 / 矿石材料入行囊 / 丹药入丹药囊），失败空手而归、无伤无惩；刷图本身不设衰减（衰减由 U-386 单独管探索际遇收益）、不掷地点密度、不占事件牌堆、不推进地点口径的委托/限时帖/连环任务/单轮目标进度；待决事件未决、渡劫/仙命待选或路线进行中时不受理。",
+    request: z.object({}),
+    response: stateResponse,
+    async handler(ctx): Promise<StateResponse> {
+      const state = await loadState(ctx);
+      const c = state.character;
+      if (!c || c.dead) return toResponse(state);
+      // 待决未决 / 路线进行中不受理（与随机探索同口径，明示原因）。
+      if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
+      if (c.route) return toResponse(state);
+      const locName = locById(c.locationId)?.name ?? c.locationId;
+      const dc = sweepDcFor(c.realmIdx);
+      const roll = rollCheck(state, c, "fortune", dc, fateCheckBonus(c, "explore"), [], "normal", { system: "explore" });
+      if (roll.success) {
+        const pick = rngForNext(state, "sweep:reward").int(0, 2);
+        let gain = "";
+        if (pick === 0) {
+          applyEffects(state, { stones: SWEEP.rewardStones });
+          gain = `灵石 +${SWEEP.rewardStones}`;
+        } else if (pick === 1) {
+          const tier = weighted(rngForNext(state, "sweep:ore-tier"), FORGE.tiers.map((t) => ({ value: t, commonality: t.dropWeight })));
+          if (tier) {
+            c.ores[tier.id] = oreCountFor(c, tier.id) + SWEEP.rewardOreCount;
+            gain = `${tier.tier}阶矿石「${tier.name}」×${SWEEP.rewardOreCount}（已入行囊，现有 ${c.ores[tier.id]} 块）`;
+          }
+        } else {
+          const pillKey = rngForNext(state, "sweep:pill").int(0, 1) === 0 ? "heal" : "cult";
+          c.pills[pillKey] += 1;
+          gain = `「${SHOP[pillKey].name}」×1（已入丹药囊）`;
+        }
+        c.lastRoll = { label: `刷图收菜·${locName}`, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: true, text: `在「${locName}」刷了一轮图，收罗到 ${gain}。`, detail: roll.detail };
+        pushLog(state, c.lifeNo, "treasure", `🧺 刷图收菜（判定明细：${roll.detail.text}）：在「${locName}」快进快出一轮，收罗到 ${gain}。刷图不设衰减、耗时 ${SWEEP.months} 个月。`);
+      } else {
+        c.lastRoll = { label: `刷图收菜·${locName}`, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: false, text: `在「${locName}」刷了一轮图，妖也斩了、草也翻了，就是没收罗到像样的天材地宝——空手而归，无伤无惩。`, detail: roll.detail };
+        pushLog(state, c.lifeNo, "event_fail", `🧺 刷图收菜（判定明细：${roll.detail.text}）：在「${locName}」刷了一轮图，空手而归——无伤无惩，耗时 ${SWEEP.months} 个月。`);
+      }
+      advanceMonths(state, SWEEP.months);
+      checkDeath(state, "刷图时寿元耗尽");
       await saveState(ctx, state);
       return toResponse(state);
     },
@@ -1846,7 +2319,7 @@ export const playActions = {
   }),
 
   sect: defineAction({
-    description: "宗门系统：在青云山门拜入宗门、接宗门差事攒贡献、凭贡献与境界晋升、领取月俸（Q14）；晋升到配置位阶时宗门另赐一件法宝（U-620 宗门赐宝，赋予走 U-618 门槛口径）；差事同属经营日常，结算后按配置概率（U-384）可能被一桩现有事件池的随机变故打断。",
+    description: "宗门系统：在青云山门拜入宗门、接宗门差事攒贡献、凭贡献与境界晋升、领取月俸（Q14）；晋升到配置位阶时宗门另赐一件法宝（U-620 宗门赐宝，赋予走 U-618 门槛口径）；差事同属经营日常，结算后按配置概率（U-384）可能被一桩现有事件池的随机变故打断。拜入位阶按灵根查准入表（U-174：天灵根直入内门、废/无灵根先入杂役），前世有高品质遗藏时准入上提一阶（U-184）；杂役熬满十年另记一笔资历贡献（U-185）。",
     request: z.object({ kind: z.enum(["join", "chore", "promote", "stipend"]) }),
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
@@ -1855,8 +2328,27 @@ export const playActions = {
       if (!c || c.dead) return toResponse(state);
       if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
       const rank = sectRankById(c.sectRankId);
+
+      // U-185 熬资历：杂役满十年（120 个月）未转外门时，宗门记
+      // 一笔资历贡献（每世一次，记在 groupCounts 防重复）——不靠
+      // 天赋、靠资历叩门。在本动作任何分支之前结算，日志先行。
+      if (rank?.id === "menial" && c.totalMonths - (c.sectJoinedTotalMonths ?? 0) >= 120 && !c.groupCounts["menialDecade"]) {
+        c.groupCounts["menialDecade"] = 1;
+        c.sectContrib += 10;
+        pushLog(state, c.lifeNo, "sect", "十年杂役，一日不曾懈怠——管事长老在你的名册上添了一笔：资历贡献 +10。熬资历这条路，宗门认。");
+      }
+
+      // 第 57 批 U-181：卧底期间原宗门事务冻结——差事、晋
+      // 升、月俸一律不可接（明面上你只是个告假下山的弟子）；
+      // 卧底差事走 sectTurncoat 的 coverWork。无卧底时逐字
+      // 不变。
+      if (c.undercover && args.kind !== "join") {
+        pushLog(state, c.lifeNo, "hint", `你正以卧底身份潜伏在「${c.undercover.sectName}」——原宗门的差事、晋升与月俸在卧底期间一律冻结，先把卧底差事办了（宗门去留面板）。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
 
       if (args.kind === "join") {
         if (c.sectRankId) {
@@ -1864,8 +2356,88 @@ export const playActions = {
         } else if (c.locationId !== "sect") {
           pushLog(state, c.lifeNo, "hint", "拜入宗门要在青云山门进行——先启程前往青云山门。");
         } else {
-          c.sectRankId = "outer";
-          pushLog(state, c.lifeNo, "sect", "在青云山门测灵台前登记造册，正式拜入宗门，成为外门弟子——从此有月俸、有差事、也有晋升之路。");
+          // U-174 宗门准入与灵根挂钩：起始位阶按灵根查准入表
+          // （sect-admission.json：天灵根直入内门、特殊体质与
+          // 单灵根入外门、废/无灵根先入杂役）；表里查不到的灵
+          // 根按外门兜底（与本项之前的入口径逐字一致）。
+          const adm = admissionForRoot(c.rootId);
+          let rankId = adm?.rankId ?? "outer";
+          // U-184 遗藏—宗门准入联动：前世遗藏里有高品质遗藏
+          // （legacyCost ≥ 配置门槛）时，山门看在隔世家底的份
+          // 上把准入位阶沿位阶序上提一阶，至多提到内门（真传
+          // /长老仍须凭贡献与境界晋升）；遗藏本身分毫不动，
+          // 仍按既有规则去原地探索取回。
+          let cacheNote = "";
+          const richCache = state.buried.some((b) => b.buriedLife < c.lifeNo && (treasureById(b.treasureId)?.legacyCost ?? 0) >= SECT_ADMISSION.cacheBumpMinLegacyCost);
+          if (richCache) {
+            const order = SECT_RANKS.map((r) => r.id);
+            const idx = order.indexOf(rankId);
+            const innerIdx = order.indexOf("inner");
+            if (idx >= 0 && idx < innerIdx) {
+              rankId = order[idx + 1] ?? rankId;
+              cacheNote = `——${SECT_ADMISSION.cacheBumpNote}，定阶${sectRankById(rankId)?.name ?? rankId}`;
+            }
+          }
+          // 第 34 批 U-210：宗门地位随轮回爬升——隔世名册里
+          // 记着你历世的最高位阶：拜入当刻按位阶折算初始宗
+          // 门贡献与宗门声望（声望封顶读会战上限），位阶达
+          // 配置门槛时定阶再上提一阶（封顶配置阶、与 U-184
+          // 遗藏上提叠加后仍不越封顶）。无跨世记录时逐字不变。
+          let legacyNote = "";
+          const legacy = state.sectLegacy;
+          if (legacy?.rankId && legacy.rankIdx > 0) {
+            const slCfg = SECT_ESTATE.statusLegacy;
+            const order = SECT_RANKS.map((r) => r.id);
+            if (legacy.rankIdx >= slCfg.bumpMinRankIdx) {
+              const idx = order.indexOf(rankId);
+              if (idx >= 0 && idx < slCfg.bumpCapRankIdx) {
+                rankId = order[idx + 1] ?? rankId;
+                legacyNote = `、隔世资历定阶再上提一阶`;
+              }
+            }
+            const contribGain = slCfg.contribPerRankIdx * legacy.rankIdx;
+            const prestigeGain = slCfg.prestigePerRankIdx * legacy.rankIdx;
+            if (contribGain > 0) c.sectContrib += contribGain;
+            if (prestigeGain > 0 && c.sectEvents) {
+              c.sectEvents.sectPrestige = Math.min(SECT_ESTATE.wars.sectWar.prestigeCap, c.sectEvents.sectPrestige + prestigeGain);
+            }
+            legacyNote += `——隔世名册认你前世做到${sectRankById(legacy.rankId)?.name ?? legacy.rankId}：初始宗门贡献 +${contribGain}、宗门声望 +${prestigeGain}（地位随轮回爬升，资历不随一世清零）`;
+          }
+          // 第 57 批 U-164：叛出/被逐的惩罚记录在此兑现——
+          // 跨世档案里每条记录让本次定阶降一阶（封顶配置、
+          // 不低于位阶表首阶），与 U-184 遗藏上提 / U-210 隔
+          // 世资历上提叠加后统一落定；无记录时逐字不变。同
+          // 时解冻此前被冻结的本门功法（重新入了门，封印自
+          // 解——冻结名单随之清空）。
+          const exileSteps = exileDemoteSteps(state.betrayalRecords ?? 0);
+          let exileNote = "";
+          if (exileSteps > 0) {
+            const order = SECT_RANKS.map((r) => r.id);
+            const idx = order.indexOf(rankId);
+            if (idx > 0) {
+              rankId = order[Math.max(0, idx - exileSteps)] ?? rankId;
+              exileNote = `——档案里记着你 ${state.betrayalRecords} 条叛出/被逐的旧账：按规矩，定阶降 ${exileSteps} 阶`;
+            }
+          }
+          if ((c.sectFrozenTechs ?? []).length > 0) {
+            c.sectFrozenTechs = [];
+            exileNote += "；先前被冻结的本门功法随重新入门解冻，进阶之路重开";
+          }
+          c.sectRankId = rankId;
+          c.sectJoinedTotalMonths = c.totalMonths;
+          const rankName = sectRankById(rankId)?.name ?? rankId;
+          pushLog(state, c.lifeNo, "sect", `在青云山门测灵台前登记造册：${adm?.note ?? "按例登记"}，正式拜入青云宗，成为${rankName}${cacheNote}${legacyNote}${exileNote}——从此有差事、有晋升之路${rankId === "menial" ? "；杂役暂无月俸，攒够贡献晋升外门后才有" : "、有月俸"}。`);
+          // 第 31 批 U-161：开局志向定的正是青云时，流派打法
+          // 在拜入当刻按志向自动落定（志向映射的流派即本世
+          // 打法，不必再走 U-159 的入宗选派；志向是他宗时不
+          // 自动落派，选派仍走流派区、但只能选志向所定一派）。
+          if (c.birthSectId === "qingyun" && !c.sectSchoolId) {
+            const aspSchool = aspirationSchoolDefOf(c);
+            if (aspSchool) {
+              c.sectSchoolId = aspSchool.id;
+              pushLog(state, c.lifeNo, "sect", `🧭 志向落派：你开局立的志向正是青云——拜入当刻，流派按志向自动落定为「${aspSchool.name}」（开局定宗门、入宗定流派，本世锁定）。`);
+            }
+          }
         }
       }
 
@@ -1878,7 +2450,11 @@ export const playActions = {
         if (!spendActionPoints(state, "sectChore")) { await saveState(ctx, state); return toResponse(state); }
         const dbl = c.talentIds.includes("t_sect") ? 2 : 1;
         // Q34：宗门差事系统骰面 d50（下限随宗门位阶、上限随体魄）。
-        const roll = rollCheck(state, c, SKILL_CHECKS.sectChore.attr, SKILL_CHECKS.sectChore.dc, 0, [], "normal", { system: "sect" });
+        // 第 30 批 U-160：青云门派路线·技能倾向——护道差事是
+        // 本门所长，差事判定按档案 routeChoreBonus 加成（只进
+        // 加成通道、不改骰面与阈值；本动作只对在宗弟子开放，
+        // 故恒生效）。
+        const roll = rollCheck(state, c, SKILL_CHECKS.sectChore.attr, SKILL_CHECKS.sectChore.dc, SECT_ARCHIVE.routeChoreBonus, [], "normal", { system: "sect" });
         // U-617：宗门类法宝（青云功勋令）——差事贡献（成功与辛苦
         // 贡献同口径）按配置百分比放大；无此 fx 时倍率恒为 1、逐字不变。
         const sectFx = activeArtifactFx(state, c);
@@ -1910,6 +2486,10 @@ export const playActions = {
         bumpTimedEvents(state, "sectChore", c.locationId);
         // U-407：同一回差事同样推进连环任务当前阶段的「差事」目标。
         bumpQuests(state, "sectChore", { locationId: c.locationId });
+        // U-302：宗门差事（杂役）同属签到保底的「营生完成」口径。
+        maybeGrantStipend(state);
+        // U-481：宗门差事同属副职签到的「营生落定」口径。
+        maybeAdvanceCraftSignin(state);
         // U-384：宗门差事同属经营日常，结算后同样按概率触发随机事件。
         maybeTriggerDailyEvent(state);
       }
@@ -1948,15 +2528,23 @@ export const playActions = {
       if (args.kind === "stipend") {
         if (!rank) {
           pushLog(state, c.lifeNo, "hint", "尚未拜入宗门，没有月俸可领。");
+        } else if (rank.stipend <= 0) {
+          // U-174/U-185：杂役位阶月俸为 0（配置表）——明示无俸，
+          // 不消耗本世领取标记，晋升外门后仍可正常领。
+          pushLog(state, c.lifeNo, "hint", "杂役弟子没有月俸——先接差事攒贡献，晋升外门弟子后每月俸自会发下。");
         } else {
           const lastKey = `stipend:${c.lifeNo}`;
           if (c.groupCounts[lastKey]) {
             pushLog(state, c.lifeNo, "hint", "本世月俸已经领过了。");
           } else {
             c.groupCounts[lastKey] = 1;
-            const amount = rank.stipend * (c.talentIds.includes("t_sect") ? 2 : 1);
+            // 第 31 批 U-175：位阶特权·月俸加成——真传起按位
+            // 阶表 stipendBonusPct 增发（与栋梁天赋翻倍分开
+            // 记账、各自取整）。
+            const privPct = rank.stipendBonusPct ?? 0;
+            const amount = Math.floor(rank.stipend * (c.talentIds.includes("t_sect") ? 2 : 1) * (1 + privPct / 100));
             c.stones += amount;
-            pushLog(state, c.lifeNo, "sect", `领取${rank.name}月俸：灵石 +${amount}${c.talentIds.includes("t_sect") ? "（宗门栋梁，翻倍）" : ""}。`);
+            pushLog(state, c.lifeNo, "sect", `领取${rank.name}月俸：灵石 +${amount}${c.talentIds.includes("t_sect") ? "（宗门栋梁，翻倍）" : ""}${privPct ? `（位阶特权：月俸 +${privPct}%）` : ""}。`);
           }
         }
       }
@@ -1967,7 +2555,7 @@ export const playActions = {
   }),
 
   chooseOption: defineAction({
-    description: "在当前事件中选择一个选项：带代价的选项（U-377 模板）先复核可付性并精确扣代价（付不起则不结算），再按 Q34 探索骰 d80[下限~上限]+修正 vs 难度（难度以待决选项为准，含机缘档位上调）检定并结算成败；带 loop 标记的选项（U-378 见好就收模板）成功后进入「继续加圈/见好就收」抉择待决事件，加圈按配置比例同涨难度与收益、撤退按累计收获结算；U-381 路线商店卡（route:shop）按 Q17 同价买丹或离开，结算后推进路线一层，路线事件结算完毕同样推进一层；日常委托（U-390）触发的事件掷骰成功即办妥，当场额外结清日常奖励（稀有材料/前世线索），失败不结、委托仍可再触发；年度事件（U-410，待决事件带 annual 标记）同走本链结算，了结后补记「第 N 年 · 年度事件了结」日志并跳过地点口径的结算尾巴（不绑地点），排队中的年度事件在本次落盘时紧接着补呈现；共鸣奇遇（U-416，待决事件带 resonance 标记）同走本链结算并跳过地点尾巴，灵力暴走走 U-416 专属分支：同链判定结算，但气血损失钳制不致死、绝不调 checkDeath（不触发死亡/轮回/走火入魔死亡口径/记忆规则），结算后留下灵力紊乱 debuff（持续配置月数、修炼收益按配置打折、到期自动消散）；U-418：带 depth 快照的待决事件（纵深路线事件/寻仇、摆出时已按档上浮难度）掷骰成功时，正向灵石/修为收益按快照倍率放大（加圈圈数结算同口径），日志留痕可对账；U-420：带 peril 标记的致命际遇走专属分支——撤退不掷骰无损离开，迎战走 Q34 斗法链 d20（难度以待决选项为准），胜发配置缴获、败则气血归零并以横死死因走既有 checkDeath（记忆保留按横死口径基础 0%，封顶规则不动），不另造死亡系统；U-421：带 gamble 标记的高风险节点走专属两段分支——第一段选抵押类型（气血/灵石）或无损离开，选定后摆出选注事件（注额按当刻当前量以配置档位 10%/25%/50% 算定）；第二段选注结算：先按当前量复核注额 ≤ 一半硬上限（超限拒绝不结算、事件仍待决），再一次 Q34 探索 d80 定输赢（难度摆注时按相对差距算定、胜率 ≈45.3%），赢按注 ×1.2 精确发奖（押灵石赢灵石、押气血赢修为，注不扣），输注当场扣去（灵石直扣、气血钳制留 1 点不致死、绝不调 checkDeath），抵押与赔付不吃天赋修正与地点衰减（防刷钱期望 ≈ −0.3%/注，验算与自检在配置表）；U-425：带 relic 标记的遗府探秘走专属分支——暂且退去不掷骰不计次无损离开，深入探秘走一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已按境界斜率算定）：判定掷出即计次（该遗府本世封府、轮回重置），失败无奖只留叙事与日志，成功按判定档位二选一发奖——胜势（归一化）≥ 配置门槛为高档，得功法传承（按 U-401 典籍口径保底学会一门该遗府品阶未学功法，全学会/无灵根不可学时折传承点）；未及门槛为低档，得仙缘珍宝（走配置通道：现成稀有丹药或该档法宝，不新造物品体系）；U-426：带 cave 标记的洞府奇遇走专属分支——绕道而行不掷骰无得失离开，伸手取物走一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已按境界斜率算定）：失败无奖无因果只留叙事，成功得前人遗物（既有高价值奖励通道种子三选一：该档法宝/稀有丹药/该档材料，不新造物品）并同时记一条前人因果入跨世因果清单（活条目：对象=洞府前辈名号、缘由=因果池文案、性质=恩/债/仇池抽定；记入当刻按性质走既有业力通道落账、后续结算沿既有因果系统规则），本世得因果计数 +1（达配置上限后奇遇本世不再呈现）；U-427：带 form 标记的形态际遇走专属分支——转身离开不掷骰无得失，行事走一次 Q34 探索 d80（难度以待决选项为准、摆出时已按境界斜率算定）：成功按配置奖励走既有 applyEffects 通道（灵石/修为/业力），失败无奖无惩只留叙事；结算前复核角色当前形态与待决形态一致，对不上按事件失效收卡（人形世绝不结算形态奖励）；U-428：带 heritage 标记的险地传承争夺走专属两段分支——第一段呈现（id heritage:<地点>）退避不掷骰、无损、不计次（heritageState 不动），迎战先置 heritageState=contested（应战即计入每世一次）再走 settleHeritageContestFight：战斗本体 resolveFight（Q34 斗法链，争夺者强度按当前境界标定、略高于同档普通敌手）以 nonLethal 口径调用——败北伤害钳制气血最低 1 点、不调 checkDeath，绝不触发死亡/轮回/走火入魔链；胜则摆出第二段二选一待决事件（id heritage-choice:<地点>），选定后 settleHeritageChoice 落定 heritageState=won——取九秘走既有功法系统（学会天阶功法、录入知识图鉴；无灵根学不了按 U-627 硬分流折配置传承点），取帝兵走既有 settleArtifactGrant（槽空认主、U-618 门槛封存/解封，帝兵门槛为全池最高档；槽占按配置折作灵石）；败则 heritageState=lost，传承被对方夺走、本世不再呈现，只记一条「仇」因果与叙事、不额外重罚。结算前复核解锁（元婴）、本世状态与争夺区，构造请求一律按事件失效收卡；U-430：带 hunt 标记的猎杀夺宝走专属分支——退避不掷骰、无损、不计次（遗种还会在此地再现，猎杀可重复呈现、无每世一次闸门），迎战走 settleHuntFight：战斗本体 resolveFight（Q34 斗法链，遗种强度按当前境界标定）以 nonLethal 口径调用——败北伤害按斗法公式结算但钳制气血最低 1 点、不调 checkDeath，绝不致死（与 U-420 致命际遇区分）；胜则宝骨 +1 走既有材料通道入行囊（ores[boneId]），且该种宝术未学过时当场学得（huntArts 追加，本世被动：斗法判定/修炼收益/休整回复三条既有修正通道、与仙命分开记账，斗法向加成自下一场斗法起生效——以战养战），已学过时只得宝骨、不重复学；败则无宝无术、只留伤势与叙事。结算前复核解锁（元婴）、遗种出没地与待决标记，构造请求一律按事件失效收卡；U-431：带 legend 标记的旁观大事件走专属分支——两个见证抉择皆不掷骰、无斗法、无代价，选定即见证落定：见证记录追加进跨世见证集（witnessedLegends，只增不删、每则传说全存档至多一次），双写编年史（见证记录 + 世界背景回响句），带小额感悟收益的抉择按配置走既有 applyEffects 通道（修为/灵石/业力，一则一得、红线在配置自检锁死），纯叙事抉择不发分毫；不产出记忆碎片；结算前复核待决标记与未见证状态，构造请求一律按事件失效收卡；U-432：带 corpse 标记的借尸凭据现世走专属分支——不取离开不掷骰、无得失、不计（凭据留在原地、本世仍可再遇），收下凭据走 settleCorpseTake：无判定无代价、凭据落盘进 GameState 单槽（两档：无主尸身只记档位、逝者身份快照具名身份的姓名/出身/起始灵石附带），本世内持有、跨死亡保留到轮回结算（结算时的借尸选项与落定见 prepareReincarnation / selectCorpseRebirth / reincarnate）；结算前复核待决标记、身份引用与未持有状态，构造请求一律按事件失效收卡；U-433：带 retro 标记的回溯之机现世走专属分支——任它散去不掷骰、无得失、不计（碎片散回时光、本世仍可再遇），收下走 settleRetroTake：无判定无代价、回溯机会 +1 记入 retroChances（上限 = 配置 maxChances 3 次、满额不再呈现）；结算前复核待决标记与未满状态，构造请求一律按事件失效收卡。发动回溯本体是社交动作 retrocognize，不在本动作；U-435 金手指门闩：未解锁（第一世未满十六岁）时回溯之机绝不呈现（呈现守卫第一条连骰都不掷），构造摆出的待决事件结算前复核门闩、未解锁按事件失效收卡；U-436：带 stronghold 标记的开辟据点走专属分支——暂且放弃不掷骰、无得失、不计（灵脉留在原地、本世仍可再遇），开辟走 settleStrongholdFound：一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已按地点基准 + 境界斜率算定）定成败——成功据点落盘进角色 strongholds（名对取呈现快照，上限 = 配置 maxStrongholds 3 处），此后每跨一年由 settleStrongholdYear 按配置产出（灵石定额 + 随机矿石、走既有通道逐处入账记日志）；失败只留叙事与日志，不开辟、无产出、无额外重罚。结算前复核适用地点、角色所在地与据点上限，构造请求一律按事件失效收卡；U-437：带 bluff 标记的借势/虚张声势走专属分支——三选固定：转身退走不掷骰、零代价、状态零变化；硬扛开打直接走 Q34 斗法链（对手按皮与玩家境界配档，nonLethal 钳制不致死、败北气血最低 1 点、绝不调 checkDeath），胜 = 解围、无额外声望变动，缴获照斗法链既定口径；借势唬人走一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已随境界标定），宗门声望（既有 sectContrib 字段，不新设字段/货币）按配置换算（每 10 点 +1、封顶 +5）走判定修正链（modifier、标签「宗门声望」）算进修正并在判定明细留痕——成功无伤解围（气血分毫不动）、宗门声望 +2 经 applyReputation 同口径落账并明示；失败先落宗门声望 −3（下限 0）并记判定明细，再在同一次结算内自动转入同一场战斗（nonLethal 同口径），结果文案两段都交代。借势无门槛，结算前只复核待决标记与皮，构造请求一律按事件失效收卡。；U-438：带 beast 标记的百年妖兽之乱走专属分支——妖潮预警（kind=warning）单选项选定即了结（预警记账与备战窗口在推演排队时已落定）；妖兽之乱本体（kind=tide）三选固定：出城迎击走既有斗法链对潮头大妖（敌手按当前境界配档、nonLethal 钳制不致死、绝不调 checkDeath）、固守待援走一次探索判定、疏散凡人无判定（保声望弃资源）；备战难度修正（备战次数 × −2、封顶 −6）走判定修正链叠加迎击斗法与固守探索的难度并在判定明细留痕；成败结算只走既有 sectContrib 声望通道（成功 +5/灵石 +60，失败 −5/灵石 −40 扣到 0/气血 −30 钳到至少留 1、dead 恒 false），落定时 handledCycle 记账、本轮备战计数清零、本周期不再重复触发。结算前只复核待决标记与周期，构造请求一律按事件失效收卡。；U-439：带 era 快照的待决事件（遗迹开启世经 presentDrawnEvent 摆出的牌堆际遇，选项难度已在摆出时按配置上调一档）判定走时代钳制（eraDcClampModifier：有效难度高于本场骰面上限 −1 时钳到上限 −1，钳制进判定明细 modifierTrace，绝不出现必败），成功时正向灵石/修为按时代倍率 ×1.5 与法宝/纵深倍率同点叠加（各自取整、结算日志留痕）；见好就收加圈圈数经 loopDecisionEvent 逐圈携带 era 快照、同口径钳制与放大；无快照时逐字不变。；U-442：带 spirit 标记的观摩灵宝走专属分支——转身离开不掷骰、无得失、不计（灵宝还在陈列地、本世仍可再遇），凝神观摩走 settleSpiritTreasureView：判定掷出即计次（该件记入本世已观摩清单 spiritViewed、成败均算、本世不再呈现、轮回重置），一次探索判定（机缘检定，难度以待决选项为准、摆出时已按灵宝档位与玩家境界的相对差距算定，结算过难度钳制——有效难度 ≤ 本场骰面上限 −1，绝不数学必败）：成功顿悟——当前已学功法（修习中 + 本世留有进度记录的）里未修满者随机一门 +1 层（层数口径与既有功法层数系统一致、修满即精通并同步知识图鉴），已学功法全部满层（或一门未学）时折作一次修炼量的修为（配置表定值、走既有修为通道）；失败无惩罚、无得失，只记一次观摩经历（判定明细与编年史留痕）。观摩只是顿悟：不获得灵宝本体、不新增法宝、不动传承点。结算前复核待决标记与未观摩状态，构造请求一律按事件失效收卡。；U-440：带 calamity 标记的量劫临世走专属分支——二选固定：参与量劫走 settleCalamityJoin（选定即本世当环结算，一次 Q34 探索判定，难度以待决选项为准、摆出时已按环档位与玩家境界的相对差距算定，结算过难度钳制——有效难度 ≤ 本场骰面上限 −1，绝不数学必败：成功传承点 +2 并按境界给一笔修为，失败仅气血折损、钳到至少留 1、dead 恒 false、绝不调 checkDeath），旁观其变走 settleCalamityWatch（无判定、无风险，修为为参与得成的一半、无传承点，编年史记「旁观」）；结算前复核待决标记、当环与未结算状态，构造请求一律按事件失效收卡。",
+    description: "在当前事件中选择一个选项：带代价的选项（U-377 模板）先复核可付性并精确扣代价（付不起则不结算），再按 Q34 探索骰 d80[下限~上限]+修正 vs 难度（难度以待决选项为准，含机缘档位上调）检定并结算成败；带 loop 标记的选项（U-378 见好就收模板）成功后进入「继续加圈/见好就收」抉择待决事件，加圈按配置比例同涨难度与收益、撤退按累计收获结算；U-381 路线商店卡（route:shop）按 Q17 同价买丹或离开，结算后推进路线一层，路线事件结算完毕同样推进一层；日常委托（U-390）触发的事件掷骰成功即办妥，当场额外结清日常奖励（稀有材料/前世线索），失败不结、委托仍可再触发；年度事件（U-410，待决事件带 annual 标记）同走本链结算，了结后补记「第 N 年 · 年度事件了结」日志并跳过地点口径的结算尾巴（不绑地点），排队中的年度事件在本次落盘时紧接着补呈现；共鸣奇遇（U-416，待决事件带 resonance 标记）同走本链结算并跳过地点尾巴，灵力暴走走 U-416 专属分支：同链判定结算，但气血损失钳制不致死、绝不调 checkDeath（不触发死亡/轮回/走火入魔死亡口径/记忆规则），结算后留下灵力紊乱 debuff（持续配置月数、修炼收益按配置打折、到期自动消散）；U-418：带 depth 快照的待决事件（纵深路线事件/寻仇、摆出时已按档上浮难度）掷骰成功时，正向灵石/修为收益按快照倍率放大（加圈圈数结算同口径），日志留痕可对账；U-420：带 peril 标记的致命际遇走专属分支——撤退不掷骰无损离开，迎战走 Q34 斗法链 d20（难度以待决选项为准），胜发配置缴获、败则气血归零并以横死死因走既有 checkDeath（记忆保留按横死口径基础 0%，封顶规则不动），不另造死亡系统；U-421：带 gamble 标记的高风险节点走专属两段分支——第一段选抵押类型（气血/灵石）或无损离开，选定后摆出选注事件（注额按当刻当前量以配置档位 10%/25%/50% 算定）；第二段选注结算：先按当前量复核注额 ≤ 一半硬上限（超限拒绝不结算、事件仍待决），再一次 Q34 探索 d80 定输赢（难度摆注时按相对差距算定、胜率 ≈45.3%），赢按注 ×1.2 精确发奖（押灵石赢灵石、押气血赢修为，注不扣），输注当场扣去（灵石直扣、气血钳制留 1 点不致死、绝不调 checkDeath），抵押与赔付不吃天赋修正与地点衰减（防刷钱期望 ≈ −0.3%/注，验算与自检在配置表）；U-425：带 relic 标记的遗府探秘走专属分支——暂且退去不掷骰不计次无损离开，深入探秘走一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已按境界斜率算定）：判定掷出即计次（该遗府本世封府、轮回重置），失败无奖只留叙事与日志，成功按判定档位二选一发奖——胜势（归一化）≥ 配置门槛为高档，得功法传承（按 U-401 典籍口径保底学会一门该遗府品阶未学功法，全学会/无灵根不可学时折传承点）；未及门槛为低档，得仙缘珍宝（走配置通道：现成稀有丹药或该档法宝，不新造物品体系）；U-426：带 cave 标记的洞府奇遇走专属分支——绕道而行不掷骰无得失离开，伸手取物走一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已按境界斜率算定）：失败无奖无因果只留叙事，成功得前人遗物（既有高价值奖励通道种子三选一：该档法宝/稀有丹药/该档材料，不新造物品）并同时记一条前人因果入跨世因果清单（活条目：对象=洞府前辈名号、缘由=因果池文案、性质=恩/债/仇池抽定；记入当刻按性质走既有业力通道落账、后续结算沿既有因果系统规则），本世得因果计数 +1（达配置上限后奇遇本世不再呈现）；U-427：带 form 标记的形态际遇走专属分支——转身离开不掷骰无得失，行事走一次 Q34 探索 d80（难度以待决选项为准、摆出时已按境界斜率算定）：成功按配置奖励走既有 applyEffects 通道（灵石/修为/业力），失败无奖无惩只留叙事；结算前复核角色当前形态与待决形态一致，对不上按事件失效收卡（人形世绝不结算形态奖励）；U-428：带 heritage 标记的险地传承争夺走专属两段分支——第一段呈现（id heritage:<地点>）退避不掷骰、无损、不计次（heritageState 不动），迎战先置 heritageState=contested（应战即计入每世一次）再走 settleHeritageContestFight：战斗本体 resolveFight（Q34 斗法链，争夺者强度按当前境界标定、略高于同档普通敌手）以 nonLethal 口径调用——败北伤害钳制气血最低 1 点、不调 checkDeath，绝不触发死亡/轮回/走火入魔链；胜则摆出第二段二选一待决事件（id heritage-choice:<地点>），选定后 settleHeritageChoice 落定 heritageState=won——取九秘走既有功法系统（学会天阶功法、录入知识图鉴；无灵根学不了按 U-627 硬分流折配置传承点），取帝兵走既有 settleArtifactGrant（槽空认主、U-618 门槛封存/解封，帝兵门槛为全池最高档；槽占按配置折作灵石）；败则 heritageState=lost，传承被对方夺走、本世不再呈现，只记一条「仇」因果与叙事、不额外重罚。结算前复核解锁（元婴）、本世状态与争夺区，构造请求一律按事件失效收卡；U-430：带 hunt 标记的猎杀夺宝走专属分支——退避不掷骰、无损、不计次（遗种还会在此地再现，猎杀可重复呈现、无每世一次闸门），迎战走 settleHuntFight：战斗本体 resolveFight（Q34 斗法链，遗种强度按当前境界标定）以 nonLethal 口径调用——败北伤害按斗法公式结算但钳制气血最低 1 点、不调 checkDeath，绝不致死（与 U-420 致命际遇区分）；胜则宝骨 +1 走既有材料通道入行囊（ores[boneId]），且该种宝术未学过时当场学得（huntArts 追加，本世被动：斗法判定/修炼收益/休整回复三条既有修正通道、与仙命分开记账，斗法向加成自下一场斗法起生效——以战养战），已学过时只得宝骨、不重复学；败则无宝无术、只留伤势与叙事。结算前复核解锁（元婴）、遗种出没地与待决标记，构造请求一律按事件失效收卡；U-431：带 legend 标记的旁观大事件走专属分支——两个见证抉择皆不掷骰、无斗法、无代价，选定即见证落定：见证记录追加进跨世见证集（witnessedLegends，只增不删、每则传说全存档至多一次），双写编年史（见证记录 + 世界背景回响句），带小额感悟收益的抉择按配置走既有 applyEffects 通道（修为/灵石/业力，一则一得、红线在配置自检锁死），纯叙事抉择不发分毫；不产出记忆碎片；结算前复核待决标记与未见证状态，构造请求一律按事件失效收卡；U-432：带 corpse 标记的借尸凭据现世走专属分支——不取离开不掷骰、无得失、不计（凭据留在原地、本世仍可再遇），收下凭据走 settleCorpseTake：无判定无代价、凭据落盘进 GameState 单槽（两档：无主尸身只记档位、逝者身份快照具名身份的姓名/出身/起始灵石附带），本世内持有、跨死亡保留到轮回结算（结算时的借尸选项与落定见 prepareReincarnation / selectCorpseRebirth / reincarnate）；结算前复核待决标记、身份引用与未持有状态，构造请求一律按事件失效收卡；U-433：带 retro 标记的回溯之机现世走专属分支——任它散去不掷骰、无得失、不计（碎片散回时光、本世仍可再遇），收下走 settleRetroTake：无判定无代价、回溯机会 +1 记入 retroChances（上限 = 配置 maxChances 3 次、满额不再呈现）；结算前复核待决标记与未满状态，构造请求一律按事件失效收卡。发动回溯本体是社交动作 retrocognize，不在本动作；U-435 金手指门闩：未解锁（第一世未满十六岁）时回溯之机绝不呈现（呈现守卫第一条连骰都不掷），构造摆出的待决事件结算前复核门闩、未解锁按事件失效收卡；U-436：带 stronghold 标记的开辟据点走专属分支——暂且放弃不掷骰、无得失、不计（灵脉留在原地、本世仍可再遇），开辟走 settleStrongholdFound：一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已按地点基准 + 境界斜率算定）定成败——成功据点落盘进角色 strongholds（名对取呈现快照，上限 = 配置 maxStrongholds 3 处），此后每跨一年由 settleStrongholdYear 按配置产出（灵石定额 + 随机矿石、走既有通道逐处入账记日志）；失败只留叙事与日志，不开辟、无产出、无额外重罚。结算前复核适用地点、角色所在地与据点上限，构造请求一律按事件失效收卡；U-437：带 bluff 标记的借势/虚张声势走专属分支——三选固定：转身退走不掷骰、零代价、状态零变化；硬扛开打直接走 Q34 斗法链（对手按皮与玩家境界配档，nonLethal 钳制不致死、败北气血最低 1 点、绝不调 checkDeath），胜 = 解围、无额外声望变动，缴获照斗法链既定口径；借势唬人走一次 Q34 探索 d80（机缘检定，难度以待决选项为准、摆出时已随境界标定），宗门声望（既有 sectContrib 字段，不新设字段/货币）按配置换算（每 10 点 +1、封顶 +5）走判定修正链（modifier、标签「宗门声望」）算进修正并在判定明细留痕——成功无伤解围（气血分毫不动）、宗门声望 +2 经 applyReputation 同口径落账并明示；失败先落宗门声望 −3（下限 0）并记判定明细，再在同一次结算内自动转入同一场战斗（nonLethal 同口径），结果文案两段都交代。借势无门槛，结算前只复核待决标记与皮，构造请求一律按事件失效收卡。；U-438：带 beast 标记的百年妖兽之乱走专属分支——妖潮预警（kind=warning）单选项选定即了结（预警记账与备战窗口在推演排队时已落定）；妖兽之乱本体（kind=tide）三选固定：出城迎击走既有斗法链对潮头大妖（敌手按当前境界配档、nonLethal 钳制不致死、绝不调 checkDeath）、固守待援走一次探索判定、疏散凡人无判定（保声望弃资源）；备战难度修正（备战次数 × −2、封顶 −6）走判定修正链叠加迎击斗法与固守探索的难度并在判定明细留痕；成败结算只走既有 sectContrib 声望通道（成功 +5/灵石 +60，失败 −5/灵石 −40 扣到 0/气血 −30 钳到至少留 1、dead 恒 false），落定时 handledCycle 记账、本轮备战计数清零、本周期不再重复触发。结算前只复核待决标记与周期，构造请求一律按事件失效收卡。；U-439：带 era 快照的待决事件（遗迹开启世经 presentDrawnEvent 摆出的牌堆际遇，选项难度已在摆出时按配置上调一档）判定走时代钳制（eraDcClampModifier：有效难度高于本场骰面上限 −1 时钳到上限 −1，钳制进判定明细 modifierTrace，绝不出现必败），成功时正向灵石/修为按时代倍率 ×1.5 与法宝/纵深倍率同点叠加（各自取整、结算日志留痕）；见好就收加圈圈数经 loopDecisionEvent 逐圈携带 era 快照、同口径钳制与放大；无快照时逐字不变。；U-442：带 spirit 标记的观摩灵宝走专属分支——转身离开不掷骰、无得失、不计（灵宝还在陈列地、本世仍可再遇），凝神观摩走 settleSpiritTreasureView：判定掷出即计次（该件记入本世已观摩清单 spiritViewed、成败均算、本世不再呈现、轮回重置），一次探索判定（机缘检定，难度以待决选项为准、摆出时已按灵宝档位与玩家境界的相对差距算定，结算过难度钳制——有效难度 ≤ 本场骰面上限 −1，绝不数学必败）：成功顿悟——当前已学功法（修习中 + 本世留有进度记录的）里未修满者随机一门 +1 层（层数口径与既有功法层数系统一致、修满即精通并同步知识图鉴），已学功法全部满层（或一门未学）时折作一次修炼量的修为（配置表定值、走既有修为通道）；失败无惩罚、无得失，只记一次观摩经历（判定明细与编年史留痕）。观摩只是顿悟：不获得灵宝本体、不新增法宝、不动传承点。结算前复核待决标记与未观摩状态，构造请求一律按事件失效收卡。；U-440：带 calamity 标记的量劫临世走专属分支——二选固定：参与量劫走 settleCalamityJoin（选定即本世当环结算，一次 Q34 探索判定，难度以待决选项为准、摆出时已按环档位与玩家境界的相对差距算定，结算过难度钳制——有效难度 ≤ 本场骰面上限 −1，绝不数学必败：成功传承点 +2 并按境界给一笔修为，失败仅气血折损、钳到至少留 1、dead 恒 false、绝不调 checkDeath），旁观其变走 settleCalamityWatch（无判定、无风险，修为为参与得成的一半、无传承点，编年史记「旁观」）；结算前复核待决标记、当环与未结算状态，构造请求一律按事件失效收卡。；U-441：带 dodge 标记的避劫事件走专属分支——运转身法躲劫走 settleDodgeCalamity 判定支（一次 Q34 探索判定、难度以待决选项为准：躲过得固定档奖励——灵石/矿石/前世线索碎片种子三选一，失败只受轻伤），硬扛不掷骰、同样的轻伤、无奖励；两支气血均钳到至少留 1、dead 恒 false、绝不调 checkDeath；结算前复核待决标记与劫皮，构造请求一律按事件失效收卡。；U-386：地点际遇（牌堆事件，含路线事件/日常触发/U-384 变故）的主分支与加圈分支结算改走地点探索衰减——正向灵石/修为按本周在当前地点已结算的探索次数查四档表（100/60/35/15%）折算，结算后该地点计数 +1；模式/年度/翻格/共鸣事件不绑地点、仍走既有组级衰减口径不变。；U-398：地点际遇抉择结算落定时记一条游历日记（事件名/地点/所选抉择/成败，跨世保留、封顶 240 条），只记轻量条目、不重复编年史全文。；第 25 批 U-121：带 rootLoss 标记的根骨窥伺走专属分支——护骨迎战一次 Q34 体魄判定（胜：夺回灵石、本世不再窥伺；败：根骨被夺），舍骨保命不掷骰；两支败/舍皆修为尽失、境界跌回炼气、根基感悟落定（未追回前重修 +50%、追回后本世突破 +6，配置表 attrition.json），不致死、不调 checkDeath。",
     request: z.object({ optionIdx: z.number().int().min(0).max(5) }),
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
@@ -2003,6 +2591,35 @@ export const playActions = {
         }
         c.pendingEvent = null;
         finishRouteStep(state, c);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+
+      // U-366 胜后抉择（斗法动作获胜后摆出，带 posture 标记）：
+      // 两选项皆不掷骰、选定即落定——立威：宗门声望（既有
+      // sectContrib 通道）+ 灵石；结仇：敌手记入本世结仇名册
+      // （feuds，再战难度按配置上浮）+ 一份战利灵石。二者不可
+      // 兼得。结算前复核标记与敌手仍在名册，对不上按事件失效
+      // 收卡（与各专属分支同口径）。
+      if (pending.posture) {
+        const foe = ENEMIES.find((e) => e.id === pending.posture?.enemyId);
+        if (!foe) { c.pendingEvent = null; await saveState(ctx, state); return toResponse(state); }
+        if (args.optionIdx === 0) {
+          c.sectContrib += COMBAT_ARTS.posture.fameSect;
+          applyEffects(state, { stones: COMBAT_ARTS.posture.fameStones });
+          c.lastRoll = { label: "胜后抉择 · 立威", dice: 0, bonus: 0, total: 0, dc: 0, success: true, text: `你收剑而立、声传四野——这一战的威名立住了：宗门声望 +${COMBAT_ARTS.posture.fameSect}、灵石 +${COMBAT_ARTS.posture.fameStones}。` };
+          pushLog(state, c.lifeNo, "fight", `🏳️ 胜后立威：败者 ${foe.name} 退走，你的威名随之传开——宗门声望 +${COMBAT_ARTS.posture.fameSect}、灵石 +${COMBAT_ARTS.posture.fameStones}。`);
+        } else if (args.optionIdx === 1) {
+          if (!Array.isArray(c.feuds)) c.feuds = [];
+          const already = c.feuds.includes(foe.id);
+          if (!already) c.feuds.push(foe.id);
+          applyEffects(state, { stones: COMBAT_ARTS.posture.feudStones });
+          c.lastRoll = { label: "胜后抉择 · 结仇", dice: 0, bonus: 0, total: 0, dc: 0, success: true, text: `你放 ${foe.name} 离去，梁子就此结下——卷走战利灵石 +${COMBAT_ARTS.posture.feudStones}；它已记入本世结仇名册，再战时含恨更难缠（难度 +${COMBAT_ARTS.posture.feudDcBonus}）。` };
+          pushLog(state, c.lifeNo, "fight", `🩸 胜后结仇：你放 ${foe.name} 离去、卷走战利灵石 +${COMBAT_ARTS.posture.feudStones}——${already ? "它早已在你的结仇名册上，这笔仇又深了一层（名册不重复记）" : `它记入本世结仇名册，再战时含恨而战、难度 +${COMBAT_ARTS.posture.feudDcBonus}`}。`);
+        } else {
+          return toResponse(state);
+        }
+        c.pendingEvent = null;
         await saveState(ctx, state);
         return toResponse(state);
       }
@@ -2160,10 +2777,16 @@ export const playActions = {
           await saveState(ctx, state);
           return toResponse(state);
         }
+        // 第 27 批 U-129：血祭坛下注即入魔——以血换道的勾当，
+        // 注一落定、魔念先行（赢输都算，行为本身即累积；确定
+        // 性加分、不掷骰）。其余节点下注不沾魔念。
+        if (node.id === "blood_altar") gainDemonTendency(state, ATTRITION.demon.bloodAltarGain, `你在血祭坛押下了${kindLabel}——以血换道，入魔倾向 +${ATTRITION.demon.bloodAltarGain}`);
         // Q34：一次探索判定定输赢（机缘检定、探索 d80；额外加
         // 成只走探索仙命通道，与摆注时 dc 的构成逐项对应）。
         const roll = rollCheck(state, c, opt.attr, opt.dc, fateCheckBonus(c, "explore"), [], "normal", { system: "explore" });
-        const reward = Math.round(stake * GAMBLE_NODES.winRewardMult);
+        let reward = Math.round(stake * GAMBLE_NODES.winRewardMult);
+        // 第 19 批 U-070：押修为赢得的赔付同样过每世修为上限钳制。
+        if (kind !== "stones" && kind !== "hp") reward = clampLifeCultGain(state, c, reward);
         if (roll.success) {
           if (kind === "stones") c.stones += reward; else { c.cultivation += reward; c.totalCultivation += reward; }
           c.lastRoll = { label: `${node.title}·押${kindLabel} ${stake}`, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: true, text: `一掷定音——你押的 ${stake} ${kindLabel}赢了！按注 ×${GAMBLE_NODES.winRewardMult}，得${rewardLabel} ${reward}（注未动，赢的是赔付）。`, detail: roll.detail };
@@ -2492,6 +3115,104 @@ export const playActions = {
         return toResponse(state);
       }
 
+      // U-441 避劫事件：选项 0 = 运转身法躲劫——走 settle-
+      // DodgeCalamity 的判定支（一次 Q34 探索判定、难度以待
+      // 决选项为准）：躲过得固定档奖励，失败只受轻伤；选项
+      // 1 = 硬扛过去——不掷骰、同样的轻伤、无奖励。两支都
+      // 钳气血留 1、绝不调 checkDeath。结算前复核：待决标
+      // 记与劫皮对不上（构造存档）时按事件失效收卡。避劫不
+      // 绑路线/委托/掉落尾巴，了结即返回。
+      if (pending.id.startsWith("dodge:")) {
+        const skin = dodgeSkinById(pending.id.slice("dodge:".length));
+        const opt = pending.options[args.optionIdx];
+        if (!skin || !opt || pending.dodge?.skinId !== skin.id) { c.pendingEvent = null; await saveState(ctx, state); return toResponse(state); }
+        if (args.optionIdx === 1) {
+          settleDodgeCalamity(state, skin, null);
+          c.pendingEvent = null;
+          await saveState(ctx, state);
+          return toResponse(state);
+        }
+        if (args.optionIdx !== 0) return toResponse(state);
+        settleDodgeCalamity(state, skin, opt);
+        c.pendingEvent = null;
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+
+      // 第 27 批 U-129 魔化分支：选项 0 = 堕入魔道——不掷
+      // 骰，本世魔化落定（demonized：斗法加成经 fateCheck-
+      // Bonus 同通道、业力按配置偏移、倾向不再累积，陨落后
+      // 按 U-128 魔化形态转世）；选项 1 = 镇压魔心——一次
+      // 神识判定（难度以待决快照为准）：胜则倾向按配置砍
+      // 半，败则倾向退到阈值下沿、气血按配置受损（钳 ≥1、
+      // 不致死、不调 checkDeath）。结算前复核：待决标记缺
+      // 失或已魔化（构造存档）时按事件失效收卡。
+      if (pending.id === "demon-branch") {
+        const opt = pending.options[args.optionIdx];
+        if (!opt || !pending.demonBranch || c.demonized) { c.pendingEvent = null; await saveState(ctx, state); return toResponse(state); }
+        if (args.optionIdx === 0) {
+          c.demonized = true;
+          c.demonTendency = 0;
+          applyEffects(state, { karma: ATTRITION.demon.embraceKarma });
+          pushLog(state, c.lifeNo, "event", `😈 堕入魔道：你把心底那头兽放了出来——魔气贯体，本世魔化落定：斗法检定 +${ATTRITION.demon.embraceCombatBonus}、业力 ${ATTRITION.demon.embraceKarma}（现 ${c.karma}）。自此入魔倾向不再累积——已经在里面了，还攒什么？这一世若陨落，魔念随魂过桥，下一世以魔化形态转世。`);
+          c.pendingEvent = null;
+          await saveState(ctx, state);
+          return toResponse(state);
+        }
+        if (args.optionIdx !== 1) return toResponse(state);
+        const roll = rollCheck(state, c, "sense", pending.demonBranch.dc, 0, [], "normal", { system: "explore" });
+        if (roll.success) {
+          const cut = Math.floor((c.demonTendency ?? 0) * ATTRITION.demon.suppressCutPct / 100);
+          c.demonTendency = Math.max(0, (c.demonTendency ?? 0) - cut);
+          c.lastRoll = { label: "镇压魔心", dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: true, text: "魔心被镇下去了——至少这一回。", detail: roll.detail };
+          pushLog(state, c.lifeNo, "event_ok", `😈 镇压魔心：你以神识为锁、道心为钥，把那头兽重新锁回心底——入魔倾向 −${cut}（现 ${c.demonTendency}/${ATTRITION.demon.threshold}）。判定明细：${roll.detail.text}。锁得住一回，锁不住一世：杀伐再积、魔心还会再攒、再来。`);
+        } else {
+          const hpLoss = Math.floor(c.maxHp * ATTRITION.demon.suppressFailHpPct / 100);
+          c.hp = Math.max(1, c.hp - hpLoss);
+          c.demonTendency = ATTRITION.demon.threshold - ATTRITION.demon.suppressFailDrop;
+          c.lastRoll = { label: "镇压魔心", dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: false, text: "没压住——魔心退到暗处，继续等你。", detail: roll.detail };
+          pushLog(state, c.lifeNo, "event_fail", `😈 镇压魔心未成：神识锁链被那头兽生生挣开（判定明细：${roll.detail.text}）——它没赢，只是退到暗处：入魔倾向退至 ${c.demonTendency}/${ATTRITION.demon.threshold}、气血 −${hpLoss}（钳 ≥1，不致死）。下一次它再找上门，不会太久。`);
+        }
+        c.pendingEvent = null;
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+
+      // 第 25 批 U-121 根骨窥伺：选项 0 = 护骨迎战——一次
+      // Q34 体魄判定（难度以待决为准）：胜则夺回灵石、本世
+      // 不再窥伺（rootLossWarded）；败则根骨被夺。选项 1 =
+      // 舍骨保命——不掷骰，修为尽失、根基感悟落定、业力按
+      // 配置入账。两支都不致死（尽失不清气血致死链）、不调
+      // checkDeath。结算前复核：待决标记缺失或感悟已在身
+      // （构造存档）时按事件失效收卡。根骨不绑路线/委托/掉
+      // 落尾巴，了结即返回。
+      if (pending.id === "root-loss") {
+        const opt = pending.options[args.optionIdx];
+        if (!opt || !pending.rootLoss || c.rootInsight) { c.pendingEvent = null; await saveState(ctx, state); return toResponse(state); }
+        if (args.optionIdx === 1) {
+          applyRootLoss(state, c, "舍骨保命");
+          applyEffects(state, { karma: ATTRITION.rootInsight.surrenderKarma });
+          pushLog(state, c.lifeNo, "event", `🦴 舍骨保命：你亲手解开护体灵光，任那黑袍修士抽走根骨——命留下了，业力 +${ATTRITION.rootInsight.surrenderKarma}。识海里，前世今生的感悟却一页没少。`);
+          c.pendingEvent = null;
+          await saveState(ctx, state);
+          return toResponse(state);
+        }
+        if (args.optionIdx !== 0) return toResponse(state);
+        const roll = rollCheck(state, c, "body", pending.rootLoss.dc, 0, [], "normal", { system: "explore" });
+        c.lastRoll = { label: "护骨迎战", dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: roll.success, text: roll.success ? "根骨护住了！" : "根骨被夺……", detail: roll.detail };
+        if (roll.success) {
+          c.rootLossWarded = true;
+          applyEffects(state, { stones: ATTRITION.rootInsight.wardStones });
+          pushLog(state, c.lifeNo, "event_ok", `🦴 护骨迎战：你硬接了他三掌，反手扣住他的腕脉——黑袍修士吃痛退开，怀中灵石撒了一地（+${ATTRITION.rootInsight.wardStones}）。他阴恻恻地看了你一眼，转身没入人群：这一世，他不会再来了。判定明细：${roll.detail.text}。`);
+        } else {
+          applyRootLoss(state, c, "护骨迎战落败");
+          pushLog(state, c.lifeNo, "event_fail", `🦴 护骨迎战落败：判定明细：${roll.detail.text}。黑袍修士的手掌按上你的脊背，一股阴寒顺着脊骨抽走了什么——他飘然远去，只留下一句「好骨，替人收着了」。`);
+        }
+        c.pendingEvent = null;
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+
       // U-431 跨世旁观大事件：两个选项皆为见证抉择——不掷
       // 骰、无斗法、无代价，选定即见证落定（走 settleLe-
       // gendWitness：见证记录入跨世见证集、双写编年史、带
@@ -2571,6 +3292,42 @@ export const playActions = {
       // 当前世数（存档被构造或世数已变时按事件失效收卡），
       // 绝不给未达档的角色结算心态奖励。心态际遇不绑路线/
       // 委托/掉落尾巴，了结即返回。
+      // 第 50 批 U-452：图谱事件结算——按待决 id 与当前图谱
+      // 节点双重对上才认账；所选选项即出边：走一次 Q34 探索
+      // d80 判定（dc 0 的选项不掷骰、直达），成败只改这一句
+      // 的叙事、不改去向（图的结构由出边定、不由骰子定）；
+      // 出边有目标节点则把下一节点摆成新的待决事件续走，
+      // 出边为空（终点）则走完结算：发放图谱完结奖励、清
+      // 图谱状态。
+      if (pending.id.startsWith("passage:")) {
+        const node = passageNodeById(pending.id.slice("passage:".length));
+        const opt = pending.options[args.optionIdx];
+        const def = node?.options[args.optionIdx];
+        if (!node || !opt || !def || c.passageNode !== node.id) { c.pendingEvent = null; c.passageNode = ""; await saveState(ctx, state); return toResponse(state); }
+        let success = true;
+        let detailText = "此路无须检定，径直走通。";
+        if (def.dc > 0) {
+          const roll = rollCheck(state, c, opt.attr, opt.dc, fateCheckBonus(c, "explore"), [], "normal", { system: "explore" });
+          success = roll.success;
+          detailText = roll.detail.text;
+          c.lastRoll = { label: `图谱事件·${node.title}`, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success, text: success ? def.okText : def.failText, detail: roll.detail };
+        } else {
+          c.lastRoll = { label: `图谱事件·${node.title}`, dice: 0, bonus: 0, total: 0, dc: 0, success: true, text: def.okText };
+        }
+        pushLog(state, c.lifeNo, success ? "event_ok" : "event_fail", `🗺️ 图谱事件·${node.title}：你选了「${def.label}」——${success ? def.okText : def.failText}（判定明细：${detailText}）`);
+        if (def.to) {
+          presentPassageNode(state, def.to);
+          await saveState(ctx, state);
+          return toResponse(state);
+        }
+        c.passageNode = "";
+        c.pendingEvent = null;
+        applyEffects(state, EXPLORE_FRONTIER.passage.finalReward);
+        pushLog(state, c.lifeNo, "event_ok", `🗺️ 图谱事件走完：「${node.title}」是这张图的终点——木匣之约已了，图谱完结奖励灵石 +${EXPLORE_FRONTIER.passage.finalReward.stones}、修为 +${EXPLORE_FRONTIER.passage.finalReward.cult} 入账。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+
       if (pending.id.startsWith("mindset:")) {
         const found = mindsetEventById(pending.id.slice("mindset:".length));
         const opt = pending.options[args.optionIdx];
@@ -2715,6 +3472,10 @@ export const playActions = {
           pushLog(state, c.lifeNo, "event_ok", `${ev.title}——见好就收：探到第 ${loop.round} 圈收手，累计收获 ${gainsText} 全部保留。`);
           if (annualMark) pushLog(state, c.lifeNo, "event_ok", `📅 第 ${annualMark.year} 年 · 年度事件了结：「${ev.title}」${annualMark.grand ? "（年度大事件）" : ""}——这一年的际遇就此翻篇。`);
           bumpGroupCount(c);
+          // U-386/U-398：加圈事件在最终结算（收手/失败）时
+          // 计一次本地点探索并记游历日记（年度事件不绑地点、
+          // 不计不记，与主分支同口径）。
+          if (!annualMark) { bumpExploreCount(c); recordTravelDiary(state, ev.title, opt.label, true); }
           // U-388：这桩际遇在本地点结算完毕，推进「探索」类委托进度。
           bumpCommissions(state, "explore", c.locationId);
           // U-389：同一桩际遇同样推进「探索」类限时帖进度。
@@ -2744,7 +3505,9 @@ export const playActions = {
         let loopReward = loopEff;
         if (roll.success && pending.depth) loopReward = scaleDepthReward(loopReward, pending.depth.rewardMult);
         if (roll.success && pending.era) loopReward = scaleEraReward(loopReward, ERA_EVENTS.multiplier);
-        applyEffects(state, loopReward, { decayed: roll.success });
+        // U-386：加圈收益同走地点探索衰减（年度事件不绑地点、
+        // 仍走组级 decayed，与改前一致）。
+        applyEffects(state, loopReward, annualMark ? { decayed: roll.success } : { exploreDecayed: roll.success });
         const roundGains = diffResources(before, c);
         if (roll.success) {
           const gains = mergeGains(loop.gains, roundGains);
@@ -2759,6 +3522,7 @@ export const playActions = {
           pushLog(state, c.lifeNo, "event_fail", `${ev.title}——${opt.label}第 ${round} 圈（难度与收益 ×${multText(round)}；判定明细：${roll.detail.text}）：${opt.failText} 这一趟止步于此；先前 ${loop.round} 圈的收获 ${formatEffectGains(loop.gains) || "无"} 早已落袋，不受影响。`);
           if (annualMark) pushLog(state, c.lifeNo, "event_fail", `📅 第 ${annualMark.year} 年 · 年度事件了结：「${ev.title}」${annualMark.grand ? "（年度大事件）" : ""}——这一年的际遇就此翻篇。`);
           bumpGroupCount(c);
+          if (!annualMark) { bumpExploreCount(c); recordTravelDiary(state, ev.title, opt.label, false); }
           // U-388：这桩际遇在本地点结算完毕，推进「探索」类委托进度。
           bumpCommissions(state, "explore", c.locationId);
           // U-389：同一桩际遇同样推进「探索」类限时帖进度。
@@ -2887,7 +3651,13 @@ export const playActions = {
         // 快照时逐字不变。
         if (pending.era) rewardEff = scaleEraReward(rewardEff, ERA_EVENTS.multiplier);
       }
-      applyEffects(state, rewardEff, { decayed: success });
+      // U-386：地点际遇（本地点牌堆事件：路线事件/日常触发/
+      // U-384 变故同走本分支）的正向收益改按「本周在当前地点
+      // 的探索次数」四档衰减（exploreDecayed）；不绑地点的事
+      // 件（模式/年度/翻格/共鸣）仍走既有组级 decayed 口径，
+      // 与改前逐字一致。
+      const locationBound = !isModeEvent && !annualMark && !gridMark && !resonanceMark;
+      applyEffects(state, rewardEff, locationBound ? { exploreDecayed: success } : { decayed: success });
       // U-378 见好就收：带 loop 标记的选项掷骰成功后不结束事件——
       // 本圈收获即刻落袋（已由 applyEffects 结算完），随即给出本圈
       // 唯一一次抉择（继续加圈 / 见好就收，见 loopDecisionEvent 与
@@ -2909,7 +3679,24 @@ export const playActions = {
       }
       // Q18：事件是关系的来源——成败各可能结下一段缘或一桩仇。
       const relSpec = success ? opt.relOk : opt.relFail;
-      if (relSpec) addRelation(state, c, relSpec.npc, relSpec.kind, relSpec.bond, `结缘于「${ev.title}」`);
+      if (relSpec) {
+        // U-225 同行事件好感涨落：事件点名的人若已是旧识（友好
+        // 关系），这桩共同经历不再走「结缘」的固定调整，而是按
+        // 结果涨落其情谊——同甘 +companionWinBond、共苦
+        // −companionLoseBond（数值进 U-269 配置表），并单记一
+        // 条涨落日志；初次结缘与仇敌结怨仍走 addRelation 原路。
+        const knownRel = c.relations.find((r) => r.npcId === relSpec.npc);
+        if (knownRel && knownRel.kind !== "enemy") {
+          const delta = success ? AFFECTION.companionWinBond : -AFFECTION.companionLoseBond;
+          knownRel.bond = Math.max(0, Math.min(100, knownRel.bond + delta));
+          noteRelationInteraction(c, knownRel);
+          pushLog(state, c.lifeNo, "social", success
+            ? `🤝 同行际遇：与${knownRel.name}共同经历「${ev.title}」——患难见真情，情谊 +${delta}（${knownRel.bond}）。`
+            : `🤝 同行际遇：与${knownRel.name}共同经历「${ev.title}」——这桩事处得不甚愉快，情谊 ${delta}（${knownRel.bond}）。`);
+        } else {
+          addRelation(state, c, relSpec.npc, relSpec.kind, relSpec.bond, `结缘于「${ev.title}」`);
+        }
+      }
       if (ev.id === "cave_takeover") c.caveClaimedLife = c.lifeNo;
       c.lastRoll = { label: `${ev.title}·${opt.label}`, dice: optDc > 0 ? roll.dice : 0, bonus: optDc > 0 ? roll.bonus : 0, total: optDc > 0 ? roll.total : 0, dc: optDc > 0 ? roll.dc : 0, success, text, ...(optDc > 0 ? { detail: roll.detail } : {}) };
       // U-418：纵深放大实际发生（成功且原效果带正向灵石/修为）
@@ -2924,7 +3711,26 @@ export const playActions = {
       if (annualMark) pushLog(state, c.lifeNo, success ? "event_ok" : "event_fail", `📅 第 ${annualMark.year} 年 · 年度事件了结：「${ev.title}」${annualMark.grand ? "（年度大事件）" : ""}——这一年的际遇就此翻篇。`);
       // U-416：共鸣奇遇了结补记（与触发日志成对）。
       if (resonanceMark?.kind === "encounter") pushLog(state, c.lifeNo, success ? "event_ok" : "event_fail", `✨ 共鸣奇遇了结：「${ev.title}」——四象调和的际遇就此翻篇。`);
+      // 第 61 批 U-551/U-585：选项声明的叙事宏与副作用钩子在此
+      // 统一执行/分发（以待决选项里复制的声明为准——玩家看到什
+      // 么就结算什么；宏写叙事变量/情谊/灵石/业力，钩子跑闭关/
+      // 远行/结仇，注记合并成一条编年史紧随结算日志）。未声明
+      // 的选项两段都不进、与改前逐字一致。
+      {
+        const presented = pending.options[args.optionIdx];
+        const narrativeNotes: string[] = [];
+        if (presented?.macros?.length) narrativeNotes.push(...executeMacros(state, c, presented.macros));
+        if (presented?.hooks?.length) narrativeNotes.push(...dispatchEventHooks(state, c, presented.hooks));
+        if (narrativeNotes.length > 0) {
+          pushLog(state, c.lifeNo, success ? "event_ok" : "event_fail", `📜 「${ev.title}」·${opt.label}的后续：${narrativeNotes.join("；")}。`);
+        }
+      }
       bumpGroupCount(c);
+      // U-386/U-398：地点际遇结算落定——本地点本周探索计数
+      // +1（此后际遇的衰减档位据此查表），并记一条游历日记
+      // （事件名/地点/抉择/成败）。加圈事件的首圈在此不计数
+      // （其最终结算在 loop 分支收尾时计，见彼处同注）。
+      if (locationBound) { bumpExploreCount(c); recordTravelDiary(state, ev.title, opt.label, success); }
       // U-402：模式探索（远征/探秘/试炼塔）的际遇不绑地点——不推
       // 进地点口径的委托/限时帖进度、不结日常委托（模式事件永不
       // 带 daily 标记）、不挂地点探索尾部的残页/拾矿/法宝掉落三
@@ -2997,7 +3803,7 @@ export const playActions = {
       const node = route.nodes[args.nodeIdx];
       if (!node) return toResponse(state);
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
 
       if (node.type === "event") {
         // U-399 隐藏要素：摆事件之前先掷隐藏发现（本地点仍有剩余
@@ -3109,7 +3915,9 @@ export const playActions = {
       if (c.route) return toResponse(state);
       const loc = locById(args.locationId);
       if (!loc || loc.id === c.locationId) return toResponse(state);
-      if (!locUnlocked(c, loc)) return toResponse(state);
+      // U-006：已征服区域凭轮回门票直入（免境界门槛）。
+      if (!locUnlocked(c, loc, state.regionTickets)) return toResponse(state);
+      const ticketed = (state.regionTickets ?? []).includes(loc.id);
       // U-409：旅行耗行动点 4（配置表）——启程之前扣点；点数不
       // 足明示原因、原地不动、不推进时钟。
       if (!spendActionPoints(state, "travel")) { await saveState(ctx, state); return toResponse(state); }
@@ -3121,8 +3929,11 @@ export const playActions = {
       resetExploreDepth(state);
       c.locationId = loc.id;
       // U-608：旅行耗时按目的地查细时钟配置表（travelMonths，1–6 月）。
-      advanceTravelMonths(state, loc.id);
-      pushLog(state, c.lifeNo, "travel", `启程前往「${loc.name}」，耗时 ${travelMonthsTo(loc.id)} 个月。`);
+      // U-006：持轮回门票的目的地免赶路耗时（已征服区域直接跳过）。
+      if (!ticketed) advanceTravelMonths(state, loc.id);
+      pushLog(state, c.lifeNo, "travel", ticketed
+        ? `🎫 凭轮回门票直入「${loc.name}」——此地已被你征服，免境界门槛、免赶路耗时（0 个月）。`
+        : `启程前往「${loc.name}」，耗时 ${travelMonthsFor(state, loc.id)} 个月。${(c.grounds?.stable ?? 0) > 0 && travelMonthsFor(state, loc.id) < travelMonthsTo(loc.id) ? "（驻地马厩的灵马脚程快，省了些时日）" : ""}`);
       checkDeath(state, "赶路途中寿元耗尽");
       // U-407：旅行抵达，推进连环任务当前阶段的「抵达」目标（途
       // 中寿终则 bumpQuests 自行跳过；抵达地点以新地点为准）。
@@ -3136,6 +3947,10 @@ export const playActions = {
       // 摆日常际遇，互不影响。途中寿终（checkDeath 已置 dead）则
       // 不签（settleSignInHere 内有守卫，此处再以 !c.dead 明示时序）。
       if (!c.dead) settleSignInHere(state, true);
+      // 第 23 批 U-098：忘情水触景——抵达的地点正是本世一处
+      // 触景地时，封印的记忆当场恢复一段（到达即触发、不占
+      // 待决事件槽位，与签到同层；途中寿终不触发）。
+      if (!c.dead) maybeRestoreWangqing(state);
       // U-390 日常委托「进入地点即触发」：旅行本身耗时数月（U-608
       // 细时钟）、必然跨月——先把日常批次刷新到抵达时的累计月份
       // （U-611 按月刷新，与 loadState 的读档刷新同一函数、同一口
@@ -3150,6 +3965,10 @@ export const playActions = {
         const dailyDef = dailyPendingHere(state);
         if (dailyDef) presentDailyEvent(state, c, dailyDef);
       }
+      // U-359：NPC 发起约战——抵达有敌手盘踞的地点时按配置概率
+      // 送来一封战书（offer 挂在 c.duel，不占待决事件槽位）；已
+      // 有约战在身或本地无敌手时不掷骰、流程逐字不变。
+      if (!c.dead) maybeOfferDuel(state);
       await saveState(ctx, state);
       return toResponse(state);
     },
@@ -3298,9 +4117,55 @@ export const playActions = {
       // 月由 resolveFight 内的 fight 键统一推进。
       if (!spendActionPoints(state, "fight")) { await saveState(ctx, state); return toResponse(state); }
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
       pushLog(state, c.lifeNo, "fight", `⚔️ 取回埋宝：你来到第${sb.buriedLife}世亲手埋宝的「${sb.locationName}」——守宝傀儡自土中立起，无魂无识，只认一条铁律：胜过它，「${sb.itemName}」自取。`);
       settleSelfBuriedFight(state);
+      await saveState(ctx, state);
+      return toResponse(state);
+    },
+  }),
+
+  // U-043 取回死前埋宝：后世（buriedLife ≠ 当前世）到埋宝地点
+  // 迎战守宝傀儡——与 U-423 取回亲手埋宝同一守宝口径（按一次
+  // 斗法行动计、走既有 Q34 斗法链 settleDeathCacheFight），胜
+  // 则整批资源必定取回、败则宝仍在原地可再战。本世不可自挖
+  // （死前埋宝发生在结算期，埋下它的那一世已经落幕，此拦截是
+  // 与 U-423 同口径的兜底）。
+  retrieveDeathCache: defineAction({
+    description: "取回死前埋宝（U-043）：后世到前世临终亲手藏宝的地点，迎战守宝傀儡（按一次斗法行动计，走既有 Q34 斗法链，傀儡强度按该地点档位与当前境界的相对差距标定）——胜则整批资源（灵石/丹药/矿石）原样返还行囊，败则宝仍在原地可再战；无埋宝/不在埋宝地时明示原因。",
+    request: z.object({}),
+    response: stateResponse,
+    async handler(ctx): Promise<StateResponse> {
+      const state = await loadState(ctx);
+      const c = state.character;
+      if (!c || c.dead) return toResponse(state);
+      if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
+      if (c.route) {
+        pushLog(state, c.lifeNo, "hint", "你正在分叉路线上——先走完这一程或收程，再来取回死前埋宝。");
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      const dc = state.deathCache;
+      if (!dc) {
+        pushLog(state, c.lifeNo, "hint", "当前没有未取回的死前埋宝——先在某一世的轮回结算时亲手藏下一批资源，后世才有宝可取。");
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      if (dc.buriedLife === c.lifeNo) {
+        pushLog(state, c.lifeNo, "hint", `这批资源是第${dc.buriedLife}世临终藏下的——埋宝是给来世的，本世不可自挖。守宝傀儡只认后世的你：等轮回之后再来此地迎战取回。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      if (dc.locationId !== c.locationId) {
+        pushLog(state, c.lifeNo, "hint", `死前埋宝在「${dc.locationName}」——你现在不在那里，先去那里，再迎战守宝傀儡取回那批资源。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      if (!spendActionPoints(state, "fight")) { await saveState(ctx, state); return toResponse(state); }
+      const wk = weekKeyOf(new Date());
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
+      pushLog(state, c.lifeNo, "fight", `⚔️ 取回死前埋宝：你来到第${dc.buriedLife}世临终藏宝的「${dc.locationName}」——守宝傀儡自土中立起，无魂无识，只认一条铁律：胜过它，${deathCacheItemsText(dc)}整批自取。`);
+      settleDeathCacheFight(state);
       await saveState(ctx, state);
       return toResponse(state);
     },
@@ -3455,7 +4320,9 @@ export const playActions = {
       if (c.totalMonths + monthsOfYears(5) >= lifespanMonthsOf(c)) return toResponse(state);
       // U-608：献祭的 5 年寿元经细时钟口按年换算成月份推进（口径不变）。
       advanceYears(state, 5); c.jadeLayers += 1;
-      pushLog(state, c.lifeNo, "jade", `以五年寿元祭练承世玉，承世玉叠至 ${c.jadeLayers} 层——此后每世检定 +${c.jadeLayers * JADE_PER_LAYER}。`);
+      // 第 24 批 U-105：文案按器具取低口径——层数照记，检定实
+      // 际生效层数按本世境界档位取低（effectiveJadeLayers）。
+      pushLog(state, c.lifeNo, "jade", `以五年寿元祭练承世玉，承世玉叠至 ${c.jadeLayers} 层——器具取低：本世境界下实际生效 ${effectiveJadeLayers(c)} 层、检定 +${effectiveJadeLayers(c) * JADE_PER_LAYER}（境界追上层数后全额生效）。`);
       checkDeath(state, "祭练承世玉时寿元耗尽");
       await saveState(ctx, state);
       return toResponse(state);
@@ -3479,7 +4346,7 @@ export const playActions = {
       if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
       if (c.route) return toResponse(state);
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
       c.quickPlan = args.steps.map((s) => ({ kind: s.kind, count: s.count }));
       executeQuickPlan(state);
       await saveState(ctx, state);
@@ -3499,7 +4366,7 @@ export const playActions = {
       if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
       if (c.route || c.quickPlan.length === 0) return toResponse(state);
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
       executeQuickPlan(state);
       await saveState(ctx, state);
       return toResponse(state);
@@ -3539,6 +4406,7 @@ export const playActions = {
         pushLog(state, c.lifeNo, "hint", `灵石不足：${tier.tier}阶矿石「${tier.name}」要 ${price} 灵石，你只有 ${c.stones}。`);
       } else {
         c.stones -= price;
+        noteSpending(c, "artifact", price);
         c.ores[tier.id] = oreCountFor(c, tier.id) + 1;
         pushLog(state, c.lifeNo, "shop", `在临渊坊市矿行购入${tier.tier}阶矿石「${tier.name}」一块，花费灵石 ${price}（现有 ${c.ores[tier.id]} 块；去修炼宗门页的锻造台可锻造${realmsFor(state.settings)[tier.artifactRealm]?.name ?? ""}门槛的法宝）。`);
       }
@@ -3548,7 +4416,7 @@ export const playActions = {
   }),
 
   forgeArtifact: defineAction({
-    description: "锻造法宝（U-464 + U-619 双门槛）：在锻造台选一阶矿石开炉——开炉前先过炼制双门槛（配置表 forge.json：炼器熟练度等级 U-482 口径 + 境界，两项同时达标，缺哪项明示哪项，未达门槛服务端直接拦截、资源分毫不动）；过门槛后先付代价（该阶矿石 1 块 + 配置灵石，失败不退），再按 Q34 副职 d60 掷一次锻造判定（属性/天赋加成与炼器淬胚同一链，骰面下限随 U-482 炼器熟练度等级）；成功按矿石品阶查表从同一法宝池（门槛境界 = 该阶）等权产出一件法宝认主（已有本命法宝则替换、旧宝灵光散尽；锻出之宝同样守 U-618 门槛，未达门槛封存、达门槛自动解封），失败则矿石报废、不扣寿元；本次锻造计入炼器熟练度（U-482 口径），耗时同副职（细时钟 craft）。",
+    description: "锻造法宝（U-464 + U-619 双门槛）：在锻造台选一阶矿石开炉——开炉前先过炼制双门槛（配置表 forge.json：炼器熟练度等级 U-482 口径 + 境界，两项同时达标，缺哪项明示哪项，未达门槛服务端直接拦截、资源分毫不动）；过门槛后先付代价（该阶矿石 1 块 + 配置灵石，失败不退），再按 Q34 副职 d60 掷一次锻造判定（属性/天赋加成与炼器淬胚同一链，骰面下限随 U-482 炼器熟练度等级）；成功按矿石品阶查表从同一法宝池（门槛境界 = 该阶）等权产出一件法宝认主（已有本命法宝则替换、旧宝灵光散尽；锻出之宝同样守 U-618 门槛，未达门槛封存、达门槛自动解封），失败则矿石报废并按 U-499 走火表扣寿元（逐阶在锻造台明示、单次有上限）；本次锻造计入炼器熟练度（U-482 口径），耗时同副职（细时钟 craft）。",
     request: z.object({ tier: z.number().int().min(1).max(7) }),
     response: stateResponse,
     async handler(ctx, args): Promise<StateResponse> {
@@ -3572,7 +4440,7 @@ export const playActions = {
         return toResponse(state);
       }
       const wk = weekKeyOf(new Date());
-      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; }
+      if (c.weekKey !== wk) { c.weekKey = wk; c.groupCounts = {}; c.exploreCounts = {}; }
       const realmName = realmsFor(state.settings)[tier.artifactRealm]?.name ?? "";
       // 产出候选 = 同一法宝池里门槛恰为该阶境界的法宝，排除当前
       // 正持有的那件（锻出自己已持有的宝没有意义）；候选为空只
@@ -3601,6 +4469,7 @@ export const playActions = {
       // 灵石是开炉耗材；不扣寿元——U-499 的走火惩罚是另一项）。
       c.ores[tier.id] = oreCountFor(c, tier.id) - 1;
       c.stones -= tier.stoneCost;
+      noteSpending(c, "artifact", tier.stoneCost);
       // Q34 + U-482：锻造判定走副职 d60 同一链——属性与副职天赋加
       // 成同炼器淬胚（SKILL_CHECKS.craft.forge），难度按矿石品阶查
       // 配置表，骰面下限随炼器熟练度等级（掷骰用本次之前的等级）。
@@ -3620,13 +4489,26 @@ export const playActions = {
         c.lastRoll = { label, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: true, text: `炉火纯青，${tier.name}熔铸成形——法宝「${def.name}」出炉认主！`, detail: roll.detail };
         pushLog(state, c.lifeNo, "forge_ok", `🔨 锻造法宝（判定明细：${roll.detail.text}）：${tier.tier}阶矿石「${tier.name}」熔铸成形（矿石 −1、灵石 −${tier.stoneCost}），得法宝「${def.name}」——${def.desc}${oldName ? `原先的本命法宝「${oldName}」灵光散尽、就此让位。` : ""}${sealed ? `但此宝需${gate.minRealmName}境方能认主，当前境界不足，法宝封存暂不可用，境界达到后自动解封。` : "法宝认主，属性加成即刻生效。"}`);
       } else {
-        c.lastRoll = { label, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: false, text: `淬火失手，${tier.name}在炉中崩裂报废，这一炉白忙了。`, detail: roll.detail };
-        pushLog(state, c.lifeNo, "forge_fail", `🔨 锻造法宝（判定明细：${roll.detail.text}）：淬火失手，${tier.tier}阶矿石「${tier.name}」在炉中崩裂报废（矿石 −1、灵石 −${tier.stoneCost} 不退；不伤寿元）。再接再厉——炼器熟练度照涨。`);
+        // 第 53 批 U-499 锻造体系深度：锻造失败有走火惩罚——
+        // 按矿石品阶查表扣寿元（寿元数值规则本身不动、只做
+        // 扣除；单次扣减有上限、且不把寿元上限压过配置下限，
+        // 扣减量在日志里逐字明示）。U-464 当年「失败不扣寿
+        // 元」是那一项的口径，本项按计划原文补上走火惩罚、
+        // 两项分属不同条目（见计划 U-464/U-499 互相指认）。
+        const backfireTable = CRAFT_DEPTH.forgeDepth.backfireYearsByTier[tier.tier - 1] ?? 0;
+        const backfire = Math.min(backfireTable, CRAFT_DEPTH.forgeDepth.backfireCapYears, Math.max(0, c.lifespan - CRAFT_DEPTH.forgeDepth.lifespanFloorYears));
+        if (backfire > 0) c.lifespan -= backfire;
+        c.lastRoll = { label, dice: roll.dice, bonus: roll.bonus, total: roll.total, dc: roll.dc, success: false, text: `淬火失手，${tier.name}在炉中崩裂报废、炉火走火反噬，这一炉白忙了。`, detail: roll.detail };
+        pushLog(state, c.lifeNo, "forge_fail", `🔨 锻造法宝（判定明细：${roll.detail.text}）：淬火失手，${tier.tier}阶矿石「${tier.name}」在炉中崩裂报废（矿石 −1、灵石 −${tier.stoneCost} 不退）${backfire > 0 ? `；炉火走火反噬——寿元被灼去 ${backfire} 年（寿元上限余 ${c.lifespan} 年；走火扣寿元按矿石品阶查表、单次有上限，锻造前锻造台逐阶明示）` : "；这一炉走火轻微、寿元未被灼伤（寿元上限已近走火下限）"}。再接再厉——炼器熟练度照涨。`);
       }
       // U-482：本次锻造计入炼器熟练度（成败都算，与副职行动同一
       // 口径）；跨过破限门槛另记一条破限日志。
       const usesBefore = craftUsesFor(c, "forge");
       c.craftUses.forge = usesBefore + 1;
+      // 第 66 批 U-469 / U-456：锻造同记炼器路径经验与器道
+      // 路线终点结算（与副职行动同一口径）。
+      noteGrowthPathXp(state, "forge", 1);
+      checkCraftRouteEndpoint(state);
       const profAfter = craftProficiencyOf(c, "forge");
       const levelAfter = craftLevelFor(c, "forge");
       if (levelAfter > levelBefore) {
@@ -3642,6 +4524,12 @@ export const playActions = {
       // 与限时帖进度（与炼器淬胚同一口径）。
       bumpCommissions(state, "craft", c.locationId);
       bumpTimedEvents(state, "craft", c.locationId);
+      // U-471：开炉锻造同样推进任务大厅的炼器类任务。
+      bumpHallTasks(state, "craft", "forge");
+      // U-302：开炉锻造同属副职营生，结算尾发本月签到保底。
+      maybeGrantStipend(state);
+      // U-481：开炉锻造同属副职签到的「营生落定」口径。
+      maybeAdvanceCraftSignin(state);
       // U-407：同一回锻造同样推进连环任务当前阶段的「副职」目标。
       bumpQuests(state, "craft", { locationId: c.locationId });
       // U-384：锻造结算后同样可能被经营日常随机变故打断。

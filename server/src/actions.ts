@@ -22,7 +22,9 @@
 //   先各抽 3 个候选，玩家可全随机、一键随机定一项，或逐项自选。
 // - Q12 记忆保留按推荐再收紧：坐化留三成 / 战死留一成 / 横死不留，
 //   境界每高一境多留半成（境界序号 ×5%），上限五成；死于走火入魔 =
-//   魂飞魄散：记忆全失，本命法宝碎裂（赎回的法宝也不带走）。
+//   魂飞魄散：记忆全失，本命法宝碎裂（赎回的法宝也不带走）。（第
+//   59 批 U-601 起走火入魔分轻重：轻度只重伤+折损+疗伤、不死；
+//   重度仍按本条魂飞魄散，U-602 定魂符可在重度时抢救一次。）
 // - Q13 姓名、出身、命格、天赋、灵根全部独立：每项可独立随机抽候选、
 //   在候选中自选、或从全池自选（姓名可自填）。新增「命格」系统：
 //   每世降生抽命格，自带吉凶各异的修正（见 DESTINIES）。
@@ -379,7 +381,7 @@
 // 生，respond locations 段 densityWord），不新增页面；无新动
 // 作、不新设货币，Q1–Q18 与 Q34–Q36 未动。
 
-import { defineAction, z, type ActionsModule, type Ctx } from "./platform";
+import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
 import { defaultState, loadState, pushLog, realmsFor, saveState, syncArtifactGate } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
 import { appendErrorLog, appendErrorLogSafe, errorToText, loadErrorStore, saveErrorStore, type ErrorLogEntry } from "./errors";
@@ -392,6 +394,66 @@ import { goalActions } from "./actions-goals";
 import { timedActions } from "./actions-timed";
 import { beastActions } from "./actions-beast";
 import { aiActions } from "./actions-ai";
+import { tradeActions } from "./actions-trade";
+import { craft2Actions } from "./actions-craft2";
+import { combatActions } from "./actions-combat";
+import { legacyActions } from "./actions-legacy";
+import { dispersalActions } from "./actions-dispersal";
+import { memoryActions } from "./actions-memory";
+import { batch25Actions } from "./actions-batch25";
+import { batch26Actions } from "./actions-batch26";
+import { batch27Actions } from "./actions-batch27";
+import { batch28Actions } from "./actions-batch28";
+import { batch29Actions } from "./actions-batch29";
+import { batch30Actions } from "./actions-batch30";
+import { batch31Actions } from "./actions-batch31";
+import { batch32Actions } from "./actions-batch32";
+import { batch33Actions } from "./actions-batch33";
+import { batch34Actions } from "./actions-batch34";
+import { batch35Actions } from "./actions-batch35";
+import { batch36Actions } from "./actions-batch36";
+import { batch37Actions } from "./actions-batch37";
+import { batch38Actions } from "./actions-batch38";
+import { batch39Actions } from "./actions-batch39";
+import { batch40Actions } from "./actions-batch40";
+import { batch41Actions } from "./actions-batch41";
+import { batch42Actions } from "./actions-batch42";
+import { batch43Actions } from "./actions-batch43";
+import { batch44Actions } from "./actions-batch44";
+import { batch45Actions } from "./actions-batch45";
+import { batch46Actions } from "./actions-batch46";
+import { batch47Actions } from "./actions-batch47";
+import { batch48Actions } from "./actions-batch48";
+import { batch49Actions } from "./actions-batch49";
+import { batch50Actions } from "./actions-batch50";
+import { batch51Actions } from "./actions-batch51";
+import { batch52Actions } from "./actions-batch52";
+import { batch53Actions } from "./actions-batch53";
+import { batch54Actions } from "./actions-batch54";
+import { batch55Actions } from "./actions-batch55";
+import { batch56Actions } from "./actions-batch56";
+import { batch57Actions } from "./actions-batch57";
+import { batch58Actions } from "./actions-batch58";
+import { batch59Actions } from "./actions-batch59";
+import { batch60Actions } from "./actions-batch60";
+import { batch62Actions } from "./actions-batch62";
+import { batch63Actions } from "./actions-batch63";
+import { batch64Actions } from "./actions-batch64";
+import { batch65Actions } from "./actions-batch65";
+import { batch66Actions } from "./actions-batch66";
+import { batch68Actions } from "./actions-batch68";
+
+// 第 17 批（2026-12-04）：U-007 轮回通天塔（百世修为积累闯层、
+// 层奖励为轮回特权：传承点/轮回点，actions-legacy.ts 的
+// challengeTower）、U-022 死亡掉落保留取舍（结算期圈定至多
+// keepSlots 项掉落、按份额降生交付、余者清零）、U-052 存活年
+// 数折算永久属性点（结算生成时按享年折算入跨世池、降生轮转
+// 均分）、U-057 生死簿勾名（传承点换下世多一段记忆/一件小物
+// 件）、U-062 每世随机金手指（开局掷定、加成降生落定、奖励
+// 加成并入 applyEffects 的特质倍率链）、U-074 结算点亮传承
+// perk（按本世结局/成就确定性点亮、勾选至多一件带入下一
+// 世）。六项数值全在新配置表 content/reincarnation-extras
+// .json（加载自检钉死），不改 Q1–Q18 与既有结算口径。
 
 // ---------- 报错记录（控制面板）：形状与整形 ----------
 // 报错单独存 saves 表 id=2（见 errors.ts），与游戏存档互不覆盖：
@@ -579,6 +641,54 @@ const rawActions = {
   ...timedActions,
   ...beastActions,
   ...aiActions,
+  ...tradeActions,
+  ...craft2Actions,
+  ...combatActions,
+  ...legacyActions,
+  ...dispersalActions,
+  ...memoryActions,
+  ...batch25Actions,
+  ...batch26Actions,
+  ...batch27Actions,
+  ...batch28Actions,
+  ...batch29Actions,
+  ...batch30Actions,
+  ...batch31Actions,
+  ...batch32Actions,
+  ...batch33Actions,
+  ...batch34Actions,
+  ...batch35Actions,
+  ...batch36Actions,
+  ...batch37Actions,
+  ...batch38Actions,
+  ...batch39Actions,
+  ...batch40Actions,
+  ...batch41Actions,
+  ...batch42Actions,
+  ...batch43Actions,
+  ...batch44Actions,
+  ...batch45Actions,
+  ...batch46Actions,
+  ...batch47Actions,
+  ...batch48Actions,
+  ...batch49Actions,
+  ...batch50Actions,
+  ...batch51Actions,
+  ...batch52Actions,
+  ...batch53Actions,
+  ...batch54Actions,
+  ...batch55Actions,
+  ...batch56Actions,
+  ...batch57Actions,
+  ...batch58Actions,
+  ...batch59Actions,
+  ...batch60Actions,
+  ...batch62Actions,
+  ...batch63Actions,
+  ...batch64Actions,
+  ...batch65Actions,
+  ...batch66Actions,
+  ...batch68Actions,
 };
 
 export const Actions = Object.fromEntries(
