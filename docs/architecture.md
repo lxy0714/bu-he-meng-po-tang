@@ -1,5 +1,3 @@
-中文 | [English](architecture.en.md)
-
 # 架构说明
 
 ## 总览

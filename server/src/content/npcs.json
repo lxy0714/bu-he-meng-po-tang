@@ -5,7 +5,10 @@
     "title": "青衣修士",
     "desc": "言辞犀利却不乏真知的论道之人，爱茶，爱较真。",
     "kind": "friend",
-    "realm": 2
+    "realm": 2,
+    "personality": "proud",
+    "specialty": "alchemy",
+    "lifespanYears": 210
   },
   {
     "id": "npc_atang",
@@ -13,7 +16,10 @@
     "title": "采药姑娘",
     "desc": "后山采药的姑娘，会酿梅子酒，笑起来眼睛弯成月牙。",
     "kind": "partner",
-    "realm": 0
+    "realm": 0,
+    "personality": "gentle",
+    "specialty": "farm",
+    "lifespanYears": 72
   },
   {
     "id": "npc_xiaoman",
@@ -21,7 +27,10 @@
     "title": "测灵少年",
     "desc": "测灵台上被你一眼挑出的极品灵根少年，怯生生却肯吃苦。",
     "kind": "disciple",
-    "realm": 0
+    "realm": 0,
+    "personality": "loyal",
+    "specialty": "farm",
+    "lifespanYears": 95
   },
   {
     "id": "npc_sweeper",
@@ -29,7 +38,10 @@
     "title": "山门扫地人",
     "desc": "在山门口扫了几十年地的老者，眼睛浑浊时像蒙尘的剑。",
     "kind": "master",
-    "realm": 6
+    "realm": 6,
+    "personality": "aloof",
+    "specialty": "forge",
+    "lifespanYears": 980
   },
   {
     "id": "npc_huiming",
@@ -37,7 +49,10 @@
     "title": "云深寺住持",
     "desc": "扫了六十年地的老僧，不谈功法，只说放下。",
     "kind": "master",
-    "realm": 5
+    "realm": 5,
+    "personality": "gentle",
+    "specialty": "alchemy",
+    "lifespanYears": 760
   },
   {
     "id": "npc_tiesan",
@@ -45,7 +60,10 @@
     "title": "独眼炉主",
     "desc": "坊市铁匠铺的独眼老头，脾气臭，手艺却是坊市第一。",
     "kind": "friend",
-    "realm": 1
+    "realm": 1,
+    "personality": "greedy",
+    "specialty": "forge",
+    "lifespanYears": 130
   },
   {
     "id": "npc_jin",
@@ -53,7 +71,10 @@
     "title": "商队领队",
     "desc": "走南闯北的商队领队，守诺重信，一诺值千金——所以叫金不换。",
     "kind": "friend",
-    "realm": 1
+    "realm": 1,
+    "personality": "outgoing",
+    "specialty": "fish",
+    "lifespanYears": 125
   },
   {
     "id": "npc_wen",
@@ -61,7 +82,10 @@
     "title": "青云师姐",
     "desc": "青云宗大师姐，温润如玉，剑法却是全宗最不留情的。",
     "kind": "friend",
-    "realm": 2
+    "realm": 2,
+    "personality": "aloof",
+    "specialty": "forge",
+    "lifespanYears": 205
   },
   {
     "id": "npc_sun",
@@ -69,7 +93,10 @@
     "title": "药铺掌柜",
     "desc": "凡村药铺的老掌柜，医者仁心，赊账从不记名。",
     "kind": "friend",
-    "realm": 1
+    "realm": 1,
+    "personality": "loyal",
+    "specialty": "alchemy",
+    "lifespanYears": 118
   },
   {
     "id": "npc_zhao",
@@ -77,7 +104,10 @@
     "title": "灵矿矿监",
     "desc": "宗门灵矿的矿监，嗓门大，心细，护短。",
     "kind": "friend",
-    "realm": 2
+    "realm": 2,
+    "personality": "outgoing",
+    "specialty": "forge",
+    "lifespanYears": 195
   },
   {
     "id": "npc_lujz",
@@ -85,7 +115,10 @@
     "title": "天骄榜前列",
     "desc": "剑法凌厉的天骄，输得起人，输不起剑——被你胜过之后，怕是记了仇。",
     "kind": "enemy",
-    "realm": 3
+    "realm": 3,
+    "personality": "proud",
+    "specialty": "forge",
+    "lifespanYears": 320
   },
   {
     "id": "npc_yewuhen",
@@ -93,6 +126,9 @@
     "title": "独行散修",
     "desc": "来无影去无踪的独行客，最恨旁人坏他的局。",
     "kind": "enemy",
-    "realm": 2
+    "realm": 2,
+    "personality": "aloof",
+    "specialty": "fish",
+    "lifespanYears": 210
   }
 ]

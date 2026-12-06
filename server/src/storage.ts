@@ -23,7 +23,7 @@
 // U-598 存档字段注册表建在本层之上（savefields.ts：字段登记在
 // 上层，存储仍只见字符串）。
 
-import type { Ctx } from "./platform";
+import type { Ctx } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import * as schema from "./schema";
 
@@ -42,11 +42,24 @@ export interface SaveStorage {
 export const GAME_SLOT = "game";
 /** 报错记录槽位（saves 表 id=2），与游戏存档互不覆盖。 */
 export const ERROR_LOG_SLOT = "error-logs";
+/**
+ * U-597 多存档槽（第 60 批）：三个归档槽位，存整档快照副本（与主
+ * 槽同为不透明 JSON 字符串），行 id 11/12/13——避开 1（游戏）与
+ * 2（报错记录），前缀 `archive-` 与主槽隔离，多周目/多角色并存。
+ */
+export const ARCHIVE_SLOTS = ["archive-1", "archive-2", "archive-3"] as const;
+export type ArchiveSlot = (typeof ARCHIVE_SLOTS)[number];
+export function isArchiveSlot(slot: string): slot is ArchiveSlot {
+  return (ARCHIVE_SLOTS as readonly string[]).includes(slot);
+}
 
 // 槽位名 → saves 表行 id。本层的唯一登记处；顺序即 list() 的顺序。
 const SLOT_ROW_IDS: ReadonlyArray<readonly [slot: string, rowId: number]> = [
   [GAME_SLOT, 1],
   [ERROR_LOG_SLOT, 2],
+  ["archive-1", 11],
+  ["archive-2", 12],
+  ["archive-3", 13],
 ];
 
 function rowIdFor(slot: string): number | null {

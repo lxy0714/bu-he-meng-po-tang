@@ -7,7 +7,8 @@
     "bonusPct": 15,
     "legacyCost": 2,
     "grade": "黄",
-    "layers": 6
+    "layers": 6,
+    "element": "木"
   },
   {
     "id": "tech_taixu",
@@ -17,7 +18,8 @@
     "bonusPct": 15,
     "legacyCost": 2,
     "grade": "黄",
-    "layers": 6
+    "layers": 6,
+    "element": "无"
   },
   {
     "id": "tech_xuanhuo",
@@ -27,7 +29,8 @@
     "bonusPct": 15,
     "legacyCost": 2,
     "grade": "黄",
-    "layers": 6
+    "layers": 6,
+    "element": "火"
   },
   {
     "id": "tech_bingxin",
@@ -37,7 +40,8 @@
     "bonusPct": 15,
     "legacyCost": 2,
     "grade": "黄",
-    "layers": 6
+    "layers": 6,
+    "element": "冰"
   },
   {
     "id": "tech_jingang",
@@ -47,7 +51,8 @@
     "bonusPct": 15,
     "legacyCost": 2,
     "grade": "黄",
-    "layers": 6
+    "layers": 6,
+    "element": "金"
   },
   {
     "id": "tech_leiyin",
@@ -57,7 +62,8 @@
     "bonusPct": 20,
     "legacyCost": 3,
     "grade": "玄",
-    "layers": 8
+    "layers": 8,
+    "element": "雷"
   },
   {
     "id": "tech_beiming",
@@ -67,7 +73,8 @@
     "bonusPct": 20,
     "legacyCost": 3,
     "grade": "玄",
-    "layers": 8
+    "layers": 8,
+    "element": "水"
   },
   {
     "id": "tech_xingchen",
@@ -77,7 +84,8 @@
     "bonusPct": 20,
     "legacyCost": 3,
     "grade": "玄",
-    "layers": 8
+    "layers": 8,
+    "element": "无"
   },
   {
     "id": "tech_taiyin",
@@ -87,7 +95,8 @@
     "bonusPct": 25,
     "legacyCost": 4,
     "grade": "地",
-    "layers": 10
+    "layers": 10,
+    "element": "水"
   },
   {
     "id": "tech_hundun",
@@ -97,7 +106,8 @@
     "bonusPct": 25,
     "legacyCost": 4,
     "grade": "地",
-    "layers": 10
+    "layers": 10,
+    "element": "无"
   },
   {
     "id": "tech_fangu",
@@ -107,7 +117,8 @@
     "bonusPct": 10,
     "legacyCost": 1,
     "grade": "凡",
-    "layers": 5
+    "layers": 5,
+    "element": "无"
   },
   {
     "id": "tech_jiumi",
@@ -117,6 +128,7 @@
     "bonusPct": 30,
     "legacyCost": 5,
     "grade": "天",
-    "layers": 12
+    "layers": 12,
+    "element": "无"
   }
 ]

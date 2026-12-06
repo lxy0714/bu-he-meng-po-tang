@@ -17,6 +17,6 @@
 // scaleEffectForLoop / formatEffectGains 供结算使用。
 
 export { EVENTS, EVENT_LOOP, eventCostBlockReason, formatEffectGains, formatEventCost, loopDcFor, loopMultiplier, scaleEffectForLoop } from "./content";
-export type { Effect, EventDef, EventOptionDef, RelSpec } from "./content";
+export type { Effect, EventDef, EventHookCall, EventOptionDef, RelSpec } from "./content";
 
 export const ATTR_NAME: Record<string, string> = { might: "战力", sense: "神识", fortune: "机缘", body: "体魄" };

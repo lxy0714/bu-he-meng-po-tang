@@ -1,0 +1,735 @@
+{
+  "version": "2026-12-04.b61",
+  "files": [
+    {
+      "file": "action-points.json",
+      "rows": 2,
+      "hash": "ebf51a6b969b21ce"
+    },
+    {
+      "file": "affection.json",
+      "rows": 24,
+      "hash": "51d5628f38e97ad7"
+    },
+    {
+      "file": "annual-events.json",
+      "rows": 2,
+      "hash": "bd0fa5a6000367a1"
+    },
+    {
+      "file": "artifact-sources.json",
+      "rows": 3,
+      "hash": "0b8e0b42337f7b4f"
+    },
+    {
+      "file": "artifacts.json",
+      "rows": 29,
+      "hash": "341ff44606ba7116"
+    },
+    {
+      "file": "attrition.json",
+      "rows": 20,
+      "hash": "1233461b5a415e5e"
+    },
+    {
+      "file": "beast-tide.json",
+      "rows": 21,
+      "hash": "8a20a3b885f7725a"
+    },
+    {
+      "file": "birth-packs.json",
+      "rows": 1,
+      "hash": "2a8bcf0b679ce4f2"
+    },
+    {
+      "file": "birth-sects.json",
+      "rows": 4,
+      "hash": "161996163b069965"
+    },
+    {
+      "file": "bloodline.json",
+      "rows": 3,
+      "hash": "794a366ae70fa5b1"
+    },
+    {
+      "file": "bluff-encounters.json",
+      "rows": 8,
+      "hash": "3c117563b65f8d1d"
+    },
+    {
+      "file": "breakthrough-boss.json",
+      "rows": 1,
+      "hash": "99e1c3635cd71433"
+    },
+    {
+      "file": "cache-sites.json",
+      "rows": 5,
+      "hash": "5e959f967a285618"
+    },
+    {
+      "file": "calamity-chain.json",
+      "rows": 10,
+      "hash": "e7c29d67329fb137"
+    },
+    {
+      "file": "calamity-dodge.json",
+      "rows": 9,
+      "hash": "a9970bd882f9f19c"
+    },
+    {
+      "file": "causality-settle.json",
+      "rows": 4,
+      "hash": "c62923409fa5fb3b"
+    },
+    {
+      "file": "cave-encounters.json",
+      "rows": 7,
+      "hash": "c1bfb53fe7aa3021"
+    },
+    {
+      "file": "cave-realm.json",
+      "rows": 6,
+      "hash": "6156b0a801b37cab"
+    },
+    {
+      "file": "codex-mastery.json",
+      "rows": 2,
+      "hash": "ff2d66d88baac248"
+    },
+    {
+      "file": "combat-arts.json",
+      "rows": 10,
+      "hash": "b82f2062b5290093"
+    },
+    {
+      "file": "combat-attrs.json",
+      "rows": 6,
+      "hash": "6c2933a4663efd36"
+    },
+    {
+      "file": "combat-build.json",
+      "rows": 17,
+      "hash": "1114115f8abc552d"
+    },
+    {
+      "file": "commissions.json",
+      "rows": 3,
+      "hash": "54e87c12b4a1bf40"
+    },
+    {
+      "file": "corpse-rebirth.json",
+      "rows": 11,
+      "hash": "31f8e1f283577eb4"
+    },
+    {
+      "file": "craft-depth.json",
+      "rows": 9,
+      "hash": "f5716a8749f1d010"
+    },
+    {
+      "file": "craft-guild.json",
+      "rows": 10,
+      "hash": "2a56d9dd6a7d9365"
+    },
+    {
+      "file": "craft-links.json",
+      "rows": 7,
+      "hash": "9833a7e8f38833b3"
+    },
+    {
+      "file": "craft-paths.json",
+      "rows": 8,
+      "hash": "e3c0e8353c86a7b6"
+    },
+    {
+      "file": "craft-posts.json",
+      "rows": 4,
+      "hash": "b09bb9899c7505a0"
+    },
+    {
+      "file": "craft-skills.json",
+      "rows": 3,
+      "hash": "5ad753975f6c95c2"
+    },
+    {
+      "file": "cross-life.json",
+      "rows": 7,
+      "hash": "2570081a9071a8b6"
+    },
+    {
+      "file": "daily-commissions.json",
+      "rows": 3,
+      "hash": "e8b70758a44a3b3e"
+    },
+    {
+      "file": "daily-events.json",
+      "rows": 1,
+      "hash": "253c713423c23782"
+    },
+    {
+      "file": "daoyun-bead.json",
+      "rows": 7,
+      "hash": "529826e7e882f5a0"
+    },
+    {
+      "file": "deep-paths.json",
+      "rows": 9,
+      "hash": "21f3f1c04d85f269"
+    },
+    {
+      "file": "destinies.json",
+      "rows": 18,
+      "hash": "44c8fda429cf9685"
+    },
+    {
+      "file": "deviation.json",
+      "rows": 5,
+      "hash": "ffe36f3876eba50a"
+    },
+    {
+      "file": "economy-assets.json",
+      "rows": 7,
+      "hash": "c39fd4136ba19300"
+    },
+    {
+      "file": "enemies.json",
+      "rows": 10,
+      "hash": "1ba30283b201b052"
+    },
+    {
+      "file": "enemy-intel.json",
+      "rows": 1,
+      "hash": "03c20549fb1817b3"
+    },
+    {
+      "file": "era-events.json",
+      "rows": 11,
+      "hash": "93b9b205a56f00c8"
+    },
+    {
+      "file": "event-packs.json",
+      "rows": 1,
+      "hash": "fedca9cf1502e436"
+    },
+    {
+      "file": "event-releases.json",
+      "rows": 1,
+      "hash": "0a84feaedf4229b1"
+    },
+    {
+      "file": "events/city.json",
+      "rows": 6,
+      "hash": "c3911c8986e5642f"
+    },
+    {
+      "file": "events/generic.json",
+      "rows": 46,
+      "hash": "0ea49f0dcec4b048"
+    },
+    {
+      "file": "events/rare.json",
+      "rows": 7,
+      "hash": "23c9e3985669cffd"
+    },
+    {
+      "file": "events/regional.json",
+      "rows": 41,
+      "hash": "d40e9677edec52b4"
+    },
+    {
+      "file": "events/sect.json",
+      "rows": 24,
+      "hash": "3c3b93aeb35c4894"
+    },
+    {
+      "file": "expedition.json",
+      "rows": 8,
+      "hash": "25ff8162845f4942"
+    },
+    {
+      "file": "explore-depth.json",
+      "rows": 1,
+      "hash": "0cb79d701d981616"
+    },
+    {
+      "file": "explore-frontier.json",
+      "rows": 9,
+      "hash": "68edc1e847004818"
+    },
+    {
+      "file": "explore-tuning.json",
+      "rows": 2,
+      "hash": "c2b61c21e38d6a4e"
+    },
+    {
+      "file": "finale.json",
+      "rows": 4,
+      "hash": "0fe121658aa8fa47"
+    },
+    {
+      "file": "forge-unlocks.json",
+      "rows": 1,
+      "hash": "d0657d8add3571b2"
+    },
+    {
+      "file": "forge.json",
+      "rows": 2,
+      "hash": "7dd30514945a9e0b"
+    },
+    {
+      "file": "forms.json",
+      "rows": 4,
+      "hash": "1ad7fe7a8bc17118"
+    },
+    {
+      "file": "gamble-nodes.json",
+      "rows": 6,
+      "hash": "1fe054bc1ac4a5b2"
+    },
+    {
+      "file": "gather-craft.json",
+      "rows": 3,
+      "hash": "e6796c78f04942ef"
+    },
+    {
+      "file": "grid-explore.json",
+      "rows": 4,
+      "hash": "1f1608db8ce4d155"
+    },
+    {
+      "file": "heirlooms.json",
+      "rows": 1,
+      "hash": "a27679eab5b685bd"
+    },
+    {
+      "file": "herb-garden.json",
+      "rows": 6,
+      "hash": "6ba1437fcd1fb9a2"
+    },
+    {
+      "file": "heritage-contest.json",
+      "rows": 8,
+      "hash": "154155f19f0ff4be"
+    },
+    {
+      "file": "hunt-beasts.json",
+      "rows": 3,
+      "hash": "8603af01e51fe5c1"
+    },
+    {
+      "file": "immortal-fates.json",
+      "rows": 2,
+      "hash": "d20ff8142e100135"
+    },
+    {
+      "file": "legacy-paths.json",
+      "rows": 6,
+      "hash": "a7af89f84c3faebb"
+    },
+    {
+      "file": "legacy-redeem.json",
+      "rows": 2,
+      "hash": "e361c8453edd74a4"
+    },
+    {
+      "file": "legends.json",
+      "rows": 2,
+      "hash": "eb17419c628caab3"
+    },
+    {
+      "file": "life-regrets.json",
+      "rows": 4,
+      "hash": "94704dab4af41402"
+    },
+    {
+      "file": "life-summary.json",
+      "rows": 7,
+      "hash": "9b8371eebf365897"
+    },
+    {
+      "file": "location-drops.json",
+      "rows": 3,
+      "hash": "57269f356dc21e40"
+    },
+    {
+      "file": "locations.json",
+      "rows": 15,
+      "hash": "4f2076139bb134d9"
+    },
+    {
+      "file": "mainline.json",
+      "rows": 6,
+      "hash": "37fb23a673fa7091"
+    },
+    {
+      "file": "market-hall.json",
+      "rows": 7,
+      "hash": "f7dbbb491cc71f14"
+    },
+    {
+      "file": "memory-anchors.json",
+      "rows": 5,
+      "hash": "8ff93afdc23b08e6"
+    },
+    {
+      "file": "memory-guide.json",
+      "rows": 4,
+      "hash": "a50c898e270da939"
+    },
+    {
+      "file": "memory-remnants.json",
+      "rows": 5,
+      "hash": "50b70c0e1e92caf3"
+    },
+    {
+      "file": "memory-seals.json",
+      "rows": 6,
+      "hash": "778acd0b46d1f2fc"
+    },
+    {
+      "file": "merit.json",
+      "rows": 6,
+      "hash": "3c0d0ac1372f4ba2"
+    },
+    {
+      "file": "mindsets.json",
+      "rows": 3,
+      "hash": "bec42e30928c0df9"
+    },
+    {
+      "file": "mortal-jobs.json",
+      "rows": 1,
+      "hash": "542086716c41c420"
+    },
+    {
+      "file": "names.json",
+      "rows": 48,
+      "hash": "925b5dd3e1318b96"
+    },
+    {
+      "file": "node-cache.json",
+      "rows": 2,
+      "hash": "1cff8809c40a14de"
+    },
+    {
+      "file": "npcs.json",
+      "rows": 12,
+      "hash": "fae054fc69933334"
+    },
+    {
+      "file": "official-duties.json",
+      "rows": 2,
+      "hash": "89370ddf726b1c1f"
+    },
+    {
+      "file": "origins.json",
+      "rows": 36,
+      "hash": "835c72e14ea62f0e"
+    },
+    {
+      "file": "peril-zones.json",
+      "rows": 4,
+      "hash": "624d16158360ef87"
+    },
+    {
+      "file": "quests.json",
+      "rows": 2,
+      "hash": "41ede7b100a0ad70"
+    },
+    {
+      "file": "random-explore.json",
+      "rows": 1,
+      "hash": "909a51502559a5d1"
+    },
+    {
+      "file": "realm-unlocks.json",
+      "rows": 1,
+      "hash": "6cb00f6c419afb7c"
+    },
+    {
+      "file": "realms.json",
+      "rows": 1,
+      "hash": "6c65df4ac6608fe5"
+    },
+    {
+      "file": "rebirth-bodies.json",
+      "rows": 1,
+      "hash": "ada43d7a646f6174"
+    },
+    {
+      "file": "rebirth-paths.json",
+      "rows": 7,
+      "hash": "f5366546d7126276"
+    },
+    {
+      "file": "rebirth-traits.json",
+      "rows": 3,
+      "hash": "0b3a97718d1dd752"
+    },
+    {
+      "file": "region-tickets.json",
+      "rows": 1,
+      "hash": "12a5f168553035be"
+    },
+    {
+      "file": "reincarnation-extras.json",
+      "rows": 6,
+      "hash": "372ef5a5c89cdd68"
+    },
+    {
+      "file": "reincarnation-points.json",
+      "rows": 6,
+      "hash": "52dd747f7730f282"
+    },
+    {
+      "file": "relic-sites.json",
+      "rows": 4,
+      "hash": "259887272e706040"
+    },
+    {
+      "file": "resonance.json",
+      "rows": 9,
+      "hash": "41d836e09b41ce30"
+    },
+    {
+      "file": "retrocognition.json",
+      "rows": 13,
+      "hash": "e9c323167fa8a70c"
+    },
+    {
+      "file": "revival-paths.json",
+      "rows": 10,
+      "hash": "7d8f1fa976639026"
+    },
+    {
+      "file": "rookie-guarantee.json",
+      "rows": 1,
+      "hash": "133a8f12a3455236"
+    },
+    {
+      "file": "root-tiers.json",
+      "rows": 1,
+      "hash": "75b5a6cb295e337b"
+    },
+    {
+      "file": "roots.json",
+      "rows": 11,
+      "hash": "4d96ad4cf6e9015f"
+    },
+    {
+      "file": "round-goals.json",
+      "rows": 2,
+      "hash": "0553242ed9e34d28"
+    },
+    {
+      "file": "sealed-eggs.json",
+      "rows": 3,
+      "hash": "822f1a2c3b96c8f7"
+    },
+    {
+      "file": "secret-realms.json",
+      "rows": 4,
+      "hash": "a25ad0195f3fd932"
+    },
+    {
+      "file": "sect-admission.json",
+      "rows": 3,
+      "hash": "2abf2a443e30ed66"
+    },
+    {
+      "file": "sect-archive.json",
+      "rows": 14,
+      "hash": "dbb13a402d1fb736"
+    },
+    {
+      "file": "sect-estate.json",
+      "rows": 31,
+      "hash": "783409cd41de922c"
+    },
+    {
+      "file": "sect-expansion.json",
+      "rows": 5,
+      "hash": "67f4f8b56d39c28c"
+    },
+    {
+      "file": "sect-gossip.json",
+      "rows": 1,
+      "hash": "7d4b45c58bb6fb2a"
+    },
+    {
+      "file": "sect-ranks.json",
+      "rows": 6,
+      "hash": "f51e7bc5cdf933c9"
+    },
+    {
+      "file": "sect-schools.json",
+      "rows": 3,
+      "hash": "806f91d0f5ff5a0e"
+    },
+    {
+      "file": "sect-shelter.json",
+      "rows": 3,
+      "hash": "3245990ea82891e1"
+    },
+    {
+      "file": "sect-turncoat.json",
+      "rows": 8,
+      "hash": "31075a6ab5baf08d"
+    },
+    {
+      "file": "sect-world.json",
+      "rows": 9,
+      "hash": "f3b7a9edef56df69"
+    },
+    {
+      "file": "self-buried.json",
+      "rows": 10,
+      "hash": "4f5f467e5ba98012"
+    },
+    {
+      "file": "shop.json",
+      "rows": 3,
+      "hash": "fa0c47d7f6dc7569"
+    },
+    {
+      "file": "sign-ins.json",
+      "rows": 2,
+      "hash": "12faa72f98c3fcc5"
+    },
+    {
+      "file": "social-bonds.json",
+      "rows": 10,
+      "hash": "b2a7099206d36d13"
+    },
+    {
+      "file": "social-circle.json",
+      "rows": 5,
+      "hash": "c6be1aa8efd40ab5"
+    },
+    {
+      "file": "social-dynamics.json",
+      "rows": 7,
+      "hash": "44c8a4e6243071e9"
+    },
+    {
+      "file": "social-legacy.json",
+      "rows": 10,
+      "hash": "dfc865c40bb1e4a7"
+    },
+    {
+      "file": "social-life.json",
+      "rows": 7,
+      "hash": "406a48fa65310925"
+    },
+    {
+      "file": "social-routes.json",
+      "rows": 9,
+      "hash": "38dd3244b4f93b06"
+    },
+    {
+      "file": "spirit-economy.json",
+      "rows": 8,
+      "hash": "5be8efec09ced732"
+    },
+    {
+      "file": "spirit-treasures.json",
+      "rows": 5,
+      "hash": "5c75ea67b9e6b1df"
+    },
+    {
+      "file": "story-arc.json",
+      "rows": 9,
+      "hash": "20fc7f7054d0b48f"
+    },
+    {
+      "file": "story-arc2.json",
+      "rows": 9,
+      "hash": "3fe5fb8a68c2bc03"
+    },
+    {
+      "file": "story-arc3.json",
+      "rows": 13,
+      "hash": "f0d63c5a3bb7a776"
+    },
+    {
+      "file": "strongholds.json",
+      "rows": 7,
+      "hash": "a5881ccfca083078"
+    },
+    {
+      "file": "sub-currencies.json",
+      "rows": 5,
+      "hash": "486669bff0c58b71"
+    },
+    {
+      "file": "sweep.json",
+      "rows": 6,
+      "hash": "32d8f7e557ac375d"
+    },
+    {
+      "file": "talent-legacy.json",
+      "rows": 4,
+      "hash": "c53f7a5cd95983b0"
+    },
+    {
+      "file": "talents.json",
+      "rows": 22,
+      "hash": "b57c541f08a56b8b"
+    },
+    {
+      "file": "task-hall.json",
+      "rows": 3,
+      "hash": "472c63a357df1a79"
+    },
+    {
+      "file": "technique-mastery.json",
+      "rows": 9,
+      "hash": "d6e5f4274c36899b"
+    },
+    {
+      "file": "techniques.json",
+      "rows": 12,
+      "hash": "083499841e64b3bd"
+    },
+    {
+      "file": "time-costs.json",
+      "rows": 3,
+      "hash": "e8cf4b46287bb7c8"
+    },
+    {
+      "file": "timed-events.json",
+      "rows": 4,
+      "hash": "8013edbf26deeb78"
+    },
+    {
+      "file": "trade-bank.json",
+      "rows": 8,
+      "hash": "4aee0535df3be1b0"
+    },
+    {
+      "file": "treasures.json",
+      "rows": 5,
+      "hash": "46f6be6686669c51"
+    },
+    {
+      "file": "tribulation.json",
+      "rows": 1,
+      "hash": "6313e774d3cc8fc4"
+    },
+    {
+      "file": "turn-combat.json",
+      "rows": 8,
+      "hash": "6bcaea8777048c97"
+    },
+    {
+      "file": "wonders.json",
+      "rows": 3,
+      "hash": "e127fd5488636c74"
+    },
+    {
+      "file": "yield-decay.json",
+      "rows": 1,
+      "hash": "a054fab6a79961aa"
+    }
+  ]
+}

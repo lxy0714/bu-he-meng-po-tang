@@ -236,3 +236,33 @@ export const TIER_STYLE: Record<string, string> = {
 };
 export const TIER_LABEL: Record<string, string> = { gold: "金", purple: "紫", blue: "蓝" };
 export const PLAN_LABEL: Record<string, string> = { cultivate: "修炼", rest: "休整", alchemy: "炼丹", forge: "炼器", farm: "灵田", fish: "垂钓" };
+
+// 第 61 批 U-562：角色属性展示走字段注册表——每个展示字段登记
+// {key, 标签, 图标, 取值格式化}，摘要行与属性详情的贴片都从这
+// 张表渲染，新增属性只改这一处（两处渲染不再各写一份硬编码）。
+// icon 为 game-icons 的图标名；iconColor 缺省走当前文字色。
+// format 的 detail=true 时给详情贴片用的长文案（如承世玉的生效
+// 层数注记），摘要行用短文案。
+import type { Character } from "./types";
+import type { GameIconName } from "./game-icons";
+
+export interface CharacterStatDef {
+  key: string;
+  label: string;
+  icon: GameIconName;
+  iconColor?: string;
+  group: "attr" | "meta";
+  format: (c: Character, detail: boolean) => string;
+}
+
+export const CHARACTER_STAT_DEFS: CharacterStatDef[] = [
+  { key: "might", label: "战力", icon: "crossed-swords", group: "attr", format: (c) => `战力 ${c.might}` },
+  { key: "sense", label: "神识", icon: "third-eye", group: "attr", format: (c) => `神识 ${c.sense}` },
+  { key: "fortune", label: "机缘", icon: "clover", group: "attr", format: (c) => `机缘 ${c.fortune}` },
+  { key: "body", label: "体魄", icon: "muscle-up", group: "attr", format: (c) => `体魄 ${c.body}` },
+  { key: "legacyPoints", label: "传承点", icon: "yin-yang", iconColor: "var(--seal)", group: "meta", format: (c) => `传承点 ${c.legacyPoints}` },
+  {
+    key: "jadeLayers", label: "承世玉", icon: "gem-pendant", group: "meta",
+    format: (c, detail) => `承世玉 ${c.jadeLayers} 层${detail ? `（检定 +${c.jadeEffectiveLayers * c.jadeBonusPerLayer}${c.jadeEffectiveLayers < c.jadeLayers ? ` · 器具取低：本世境界生效 ${c.jadeEffectiveLayers} 层` : ""}）` : ""}`,
+  },
+];

@@ -167,19 +167,25 @@ export function Dice({ roll }: { roll: Character["lastRoll"] }) {
 }
 
 // 命轮： circular progress wheel
+// U-045：轮回印记九光点——命轮外圈恒为九个光点（九为印记格数，
+// 与九境无关，只做进度展示）：以九世为一轮，已过的世光点黯淡、
+// 当前世金点闪烁、未到的世只剩空圈。
 export function FateWheel({ c, threshold, realmName }: { c: Character; threshold: number; realmName: string }) {
   const pct = Math.max(0, Math.min(1, c.cultivation / Math.max(1, threshold)));
   const R = 62; const CIRC = 2 * Math.PI * R;
-  const lifeDots = Math.min(c.lifeNo, 12);
+  const dotPos = (c.lifeNo - 1) % 9;
   return (
-    <div className="relative mx-auto h-44 w-44" role="img" aria-label={`命轮：第${c.lifeNo}世，${realmName}，修为进度 ${Math.round(pct * 100)}%`}>
+    <div className="relative mx-auto h-44 w-44" role="img" aria-label={`命轮：第${c.lifeNo}世，${realmName}，修为进度 ${Math.round(pct * 100)}%；轮回印记九光点：本轮第 ${dotPos + 1} 格`}>
       <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
         <circle cx="80" cy="80" r={R} fill="none" stroke="var(--border)" strokeWidth="10" />
         <circle cx="80" cy="80" r={R} fill="none" stroke="var(--accent)" strokeWidth="10" strokeLinecap="round"
           strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - pct)} className="transition-all duration-700" />
-        {Array.from({ length: lifeDots }).map((_, i) => {
-          const a = (i / 12) * Math.PI * 2;
-          return <circle key={i} cx={80 + Math.cos(a) * 76} cy={80 + Math.sin(a) * 76} r={i === c.lifeNo - 1 ? 4.5 : 3} fill={i === c.lifeNo - 1 ? "var(--gold)" : "var(--dim)"} />;
+        {Array.from({ length: 9 }).map((_, i) => {
+          const a = (i / 9) * Math.PI * 2;
+          const cx = 80 + Math.cos(a) * 76; const cy = 80 + Math.sin(a) * 76;
+          if (i === dotPos) return <circle key={i} cx={cx} cy={cy} r={4.5} fill="var(--gold)" className="animate-pulse" />;
+          if (i < dotPos) return <circle key={i} cx={cx} cy={cy} r={3} fill="var(--dim)" opacity={0.55} />;
+          return <circle key={i} cx={cx} cy={cy} r={3} fill="none" stroke="var(--dim)" strokeWidth="1" opacity={0.6} />;
         })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">

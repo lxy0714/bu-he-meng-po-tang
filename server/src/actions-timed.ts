@@ -26,7 +26,7 @@
 //   结算），不改任何既有结算数值；不新增事件/NPC/法宝/地点，不
 //   改 Q1–Q18 与 Q34–Q36，不碰 U-390（日常委托事件池）。
 
-import { defineAction, z } from "./platform";
+import { defineAction, z } from "@hatch/space-sdk";
 import { TIMED_EVENTS, locById, npcById, timedEventById } from "./data";
 import { formatEffectGains } from "./events";
 import {

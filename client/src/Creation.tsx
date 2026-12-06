@@ -1,7 +1,7 @@
 // 创建视图：第一世降生。
 
 import { useEffect, useRef, useState } from "react";
-import { actionFields } from "./fields";
+import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import type { DrawField, PointsAttr, State } from "./types";
 import { TREE, optionLabel } from "./tree-data";
@@ -24,7 +24,7 @@ const Q2_EFFECTS: Record<string, string> = {
   reborn: "灵根锁定为天灵根（战力 18 · 神识 18 · 机缘 16 · 体魄 16），记忆全开，开局自带 90 点修为、灵石 +100、神识 +6。",
 };
 
-export function Creation({ state, onCreate, creating, onDraw, drawing, onChoice, onTalents, onAllocatePoints, onResetDraw, onBuyBoon }: {
+export function Creation({ state, onCreate, creating, onDraw, drawing, onChoice, onTalents, onSelectPack, onAllocatePoints, onResetDraw, onBuyBoon, onBirthSect }: {
   state: State;
   onCreate: (name: string, artifactId?: string) => void;
   creating: boolean;
@@ -32,9 +32,11 @@ export function Creation({ state, onCreate, creating, onDraw, drawing, onChoice,
   drawing: boolean;
   onChoice: (field: DrawField, random: boolean, value?: string) => void;
   onTalents: (ids: string[]) => void;
+  onSelectPack: (packId: string) => void;
   onAllocatePoints: (attr: PointsAttr, delta: number) => void;
   onResetDraw: () => void;
   onBuyBoon: (boonId: string) => void;
+  onBirthSect: (sectId: string) => void;
 }) {
   const q2 = state.settings.q2.value;
   const q6 = state.settings.q6.value;
@@ -104,7 +106,7 @@ export function Creation({ state, onCreate, creating, onDraw, drawing, onChoice,
           <div className="rounded-[var(--radius)] bg-[var(--surface)] p-4">
             <p className="mb-3 font-brush text-base font-black"><Seal ch="命" /> 降生抽选 <span className="text-xs font-normal text-[var(--dim)]">Q13：各自独立 —— 点开逐项选</span></p>
             <BirthDrawPanel state={state} draw={draw} busy={drawing || creating} rootLockedId={lockedRoot}
-              onChoice={onChoice} onTalents={onTalents} onRedraw={onDraw} />
+              onChoice={onChoice} onTalents={onTalents} onRedraw={onDraw} onSelectPack={onSelectPack} onBirthSect={onBirthSect} />
           </div>
 
           <PointsAllocator state={state} busy={drawing || creating} rootLocked={lockedRoot !== null}

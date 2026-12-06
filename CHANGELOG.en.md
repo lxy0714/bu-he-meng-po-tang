@@ -4,6 +4,15 @@
 
 > This file records the real development milestones of *No Mengpo Soup*. v1.0.0 is the initial open-source release, collecting everything built before it in a hosted environment. All dates are actual completion dates; no fictional versions.
 
+## v1.4.0 — The Full 627-Item Plan, Complete (2026-12-06)
+
+### 2026-12-06 — Plan Zeroed Out & Two Whole-Game Test Rounds
+
+- All 627 items of the strict update plan are dispositioned: 604 completed, 23 shelved (7 never-to-implement D-1 items, 5 backpack-cluster items, 11 engineering-toolchain items, awaiting later rulings).
+- This sync carries batches 58–68 in full: sect expansion, cross-life cluster, turn-based combat cluster, post-ascension chapters and the challenge cluster; real bugs found on the way (e.g. the U-371 school-id mismatch) were fixed in-batch and regression-tested.
+- Both whole-game test rounds are done: the self-check round ran 48 regression scripts + 9 special suites with zero regressions and 20 simulated lives; the real-click round played 21 lives with 31 key-node screenshots archived. Zero product bugs in either round, no new entries in the live error log, and the real save was never touched.
+- Honestly unverified: BGM/SFX listening feel, real-device touch feel and frame rate, the timed mind-trial gameplay itself, and long-run balance above Nascent Soul.
+
 ## v1.3.1 — Music Expansion & Sound Settings (2026-12-01)
 
 ### 2026-12-01 — A Bigger Library & Per-Scene Picks

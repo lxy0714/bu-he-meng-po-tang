@@ -1,0 +1,721 @@
+{
+  "achievements": {
+    "exchangeRate": 10,
+    "list": [
+      {
+        "desc": "本世止步境界达到筑基",
+        "id": "ach_realm_1",
+        "key": "",
+        "metric": "realm",
+        "min": 1,
+        "name": "初入筑基",
+        "points": 5
+      },
+      {
+        "desc": "本世止步境界达到金丹",
+        "id": "ach_realm_2",
+        "key": "",
+        "metric": "realm",
+        "min": 2,
+        "name": "金丹大道",
+        "points": 8
+      },
+      {
+        "desc": "本世止步境界达到元婴",
+        "id": "ach_realm_3",
+        "key": "",
+        "metric": "realm",
+        "min": 3,
+        "name": "元婴出窍",
+        "points": 12
+      },
+      {
+        "desc": "本世止步境界达到化神",
+        "id": "ach_realm_4",
+        "key": "",
+        "metric": "realm",
+        "min": 4,
+        "name": "化神通玄",
+        "points": 16
+      },
+      {
+        "desc": "本世止步境界达到炼虚",
+        "id": "ach_realm_5",
+        "key": "",
+        "metric": "realm",
+        "min": 5,
+        "name": "炼虚合道",
+        "points": 20
+      },
+      {
+        "desc": "本世累计修为达到 500",
+        "id": "ach_cult_500",
+        "key": "",
+        "metric": "cult",
+        "min": 500,
+        "name": "修为初成",
+        "points": 5
+      },
+      {
+        "desc": "本世累计修为达到 2000",
+        "id": "ach_cult_2000",
+        "key": "",
+        "metric": "cult",
+        "min": 2000,
+        "name": "修为精深",
+        "points": 8
+      },
+      {
+        "desc": "本世累计修为达到 8000",
+        "id": "ach_cult_8000",
+        "key": "",
+        "metric": "cult",
+        "min": 8000,
+        "name": "修为渊深",
+        "points": 12
+      },
+      {
+        "desc": "本世累计修为达到 30000",
+        "id": "ach_cult_30000",
+        "key": "",
+        "metric": "cult",
+        "min": 30000,
+        "name": "修为如海",
+        "points": 20
+      },
+      {
+        "desc": "本世活到 60 岁",
+        "id": "ach_age_60",
+        "key": "",
+        "metric": "age",
+        "min": 60,
+        "name": "花甲之年",
+        "points": 5
+      },
+      {
+        "desc": "本世活到 100 岁",
+        "id": "ach_age_100",
+        "key": "",
+        "metric": "age",
+        "min": 100,
+        "name": "期颐长寿",
+        "points": 10
+      },
+      {
+        "desc": "本世业力达到 100",
+        "id": "ach_karma_100",
+        "key": "",
+        "metric": "karma",
+        "min": 100,
+        "name": "善缘广结",
+        "points": 8
+      },
+      {
+        "desc": "本世业力达到 300",
+        "id": "ach_karma_300",
+        "key": "",
+        "metric": "karma",
+        "min": 300,
+        "name": "功德无量",
+        "points": 15
+      },
+      {
+        "desc": "本世业力跌至 −100 以下",
+        "id": "ach_karma_neg",
+        "key": "",
+        "metric": "karmaNeg",
+        "min": -100,
+        "name": "魔道初成",
+        "points": 10
+      },
+      {
+        "desc": "手头灵石达到 1000",
+        "id": "ach_stones_1000",
+        "key": "",
+        "metric": "stones",
+        "min": 1000,
+        "name": "小有积蓄",
+        "points": 5
+      },
+      {
+        "desc": "手头灵石达到 5000",
+        "id": "ach_stones_5000",
+        "key": "",
+        "metric": "stones",
+        "min": 5000,
+        "name": "家资丰厚",
+        "points": 10
+      },
+      {
+        "desc": "本世副职累计动手 10 次",
+        "id": "ach_craft_10",
+        "key": "",
+        "metric": "craftUses",
+        "min": 10,
+        "name": "副职熟手",
+        "points": 5
+      },
+      {
+        "desc": "本世副职累计动手 30 次",
+        "id": "ach_craft_30",
+        "key": "",
+        "metric": "craftUses",
+        "min": 30,
+        "name": "副职老手",
+        "points": 10
+      },
+      {
+        "desc": "本世炼丹累计 15 次",
+        "id": "ach_craft_alchemy",
+        "key": "alchemy",
+        "metric": "craftKind",
+        "min": 15,
+        "name": "丹炉常开",
+        "points": 8
+      },
+      {
+        "desc": "本世炼器累计 15 次",
+        "id": "ach_craft_forge",
+        "key": "forge",
+        "metric": "craftKind",
+        "min": 15,
+        "name": "锤声不息",
+        "points": 8
+      },
+      {
+        "desc": "本世把一门功法修至精通（圆满）",
+        "id": "ach_mastered",
+        "key": "",
+        "metric": "mastered",
+        "min": 1,
+        "name": "功法精通",
+        "points": 12
+      },
+      {
+        "desc": "本世门下有 1 名弟子",
+        "id": "ach_disciple_1",
+        "key": "",
+        "metric": "disciples",
+        "min": 1,
+        "name": "开门收徒",
+        "points": 5
+      },
+      {
+        "desc": "本世门下有 3 名弟子",
+        "id": "ach_disciple_3",
+        "key": "",
+        "metric": "disciples",
+        "min": 3,
+        "name": "桃李初成",
+        "points": 10
+      },
+      {
+        "desc": "本世门下有 5 名弟子",
+        "id": "ach_disciple_5",
+        "key": "",
+        "metric": "disciples",
+        "min": 5,
+        "name": "桃李满门",
+        "points": 15
+      },
+      {
+        "desc": "本世办妥 1 条连环任务",
+        "id": "ach_quest_1",
+        "key": "",
+        "metric": "quests",
+        "min": 1,
+        "name": "连环初结",
+        "points": 5
+      },
+      {
+        "desc": "本世办妥 3 条连环任务",
+        "id": "ach_quest_3",
+        "key": "",
+        "metric": "quests",
+        "min": 3,
+        "name": "连环尽解",
+        "points": 10
+      },
+      {
+        "desc": "本世结算 3 件委托",
+        "id": "ach_commission_3",
+        "key": "",
+        "metric": "commissions",
+        "min": 3,
+        "name": "委托常客",
+        "points": 5
+      },
+      {
+        "desc": "本世结算 8 件委托",
+        "id": "ach_commission_8",
+        "key": "",
+        "metric": "commissions",
+        "min": 8,
+        "name": "委托老手",
+        "points": 10
+      },
+      {
+        "desc": "本世办妥 2 张限时帖",
+        "id": "ach_timed_2",
+        "key": "",
+        "metric": "timed",
+        "min": 2,
+        "name": "守时之人",
+        "points": 8
+      },
+      {
+        "desc": "本世结识 5 位人物",
+        "id": "ach_relation_5",
+        "key": "",
+        "metric": "relations",
+        "min": 5,
+        "name": "广结善缘",
+        "points": 5
+      },
+      {
+        "desc": "本世与一位人物情谊达到 80",
+        "id": "ach_bond_80",
+        "key": "",
+        "metric": "bond",
+        "min": 80,
+        "name": "莫逆之交",
+        "points": 10
+      },
+      {
+        "desc": "本世宗门贡献达到 200",
+        "id": "ach_contrib_200",
+        "key": "",
+        "metric": "contrib",
+        "min": 200,
+        "name": "门中砥柱",
+        "points": 8
+      },
+      {
+        "desc": "本世洞府升到 3 级",
+        "id": "ach_cave_3",
+        "key": "",
+        "metric": "cave",
+        "min": 3,
+        "name": "洞府大成",
+        "points": 8
+      },
+      {
+        "desc": "本世探索纵深达到 5",
+        "id": "ach_depth_5",
+        "key": "",
+        "metric": "depth",
+        "min": 5,
+        "name": "深入险地",
+        "points": 8
+      },
+      {
+        "desc": "本世突破失败 3 次仍在修行",
+        "id": "ach_breakfail_3",
+        "key": "",
+        "metric": "breakFails",
+        "min": 3,
+        "name": "三败不馁",
+        "points": 5
+      },
+      {
+        "desc": "本世虚神界切磋胜 5 场",
+        "id": "ach_spar_5",
+        "key": "",
+        "metric": "sparWins",
+        "min": 5,
+        "name": "切磋扬名",
+        "points": 8
+      },
+      {
+        "desc": "本世赌坊下注 10 回",
+        "id": "ach_gamble_10",
+        "key": "",
+        "metric": "gamble",
+        "min": 10,
+        "name": "赌坊常客",
+        "points": 5
+      },
+      {
+        "desc": "签到图鉴收录满 3 处地点",
+        "id": "ach_codex_3",
+        "key": "",
+        "metric": "codex",
+        "min": 3,
+        "name": "图鉴集齐",
+        "points": 8
+      },
+      {
+        "desc": "本世受封神位",
+        "id": "ach_god_1",
+        "key": "",
+        "metric": "godRank",
+        "min": 1,
+        "name": "受封神位",
+        "points": 10
+      },
+      {
+        "desc": "本世建起黑河坊",
+        "id": "ach_hall_1",
+        "key": "",
+        "metric": "hall",
+        "min": 1,
+        "name": "坊主之业",
+        "points": 8
+      },
+      {
+        "desc": "仙朝气运攒到 50",
+        "id": "ach_luck_50",
+        "key": "",
+        "metric": "luck",
+        "min": 50,
+        "name": "气运加身",
+        "points": 8
+      },
+      {
+        "desc": "名望攒到 50",
+        "id": "ach_fame_50",
+        "key": "",
+        "metric": "fame",
+        "min": 50,
+        "name": "声名鹊起",
+        "points": 8
+      },
+      {
+        "desc": "本世是跌落开局之世",
+        "id": "ach_fall_open",
+        "key": "",
+        "metric": "fallOpen",
+        "min": 1,
+        "name": "凤落凡尘",
+        "points": 10
+      },
+      {
+        "desc": "转生资本账攒满 3000",
+        "id": "ach_capital_3000",
+        "key": "",
+        "metric": "capital",
+        "min": 3000,
+        "name": "资本满仓",
+        "points": 15
+      },
+      {
+        "id": "ach_shards_life_3",
+        "name": "本世集片",
+        "desc": "一世之内集齐 3 枚前世记忆碎片",
+        "metric": "shardsLife",
+        "key": "",
+        "min": 3,
+        "points": 8
+      },
+      {
+        "id": "ach_shards_life_6",
+        "name": "碎片成串",
+        "desc": "一世之内集齐 6 枚前世记忆碎片",
+        "metric": "shardsLife",
+        "key": "",
+        "min": 6,
+        "points": 14
+      },
+      {
+        "id": "ach_talents_6",
+        "name": "博采天赋",
+        "desc": "天赋库与本世所携合计集得 6 种天赋",
+        "metric": "talentsSeen",
+        "key": "",
+        "min": 6,
+        "points": 10
+      },
+      {
+        "id": "ach_talents_12",
+        "name": "天赋成册",
+        "desc": "天赋库与本世所携合计集得 12 种天赋",
+        "metric": "talentsSeen",
+        "key": "",
+        "min": 12,
+        "points": 18
+      },
+      {
+        "id": "ach_lives_5",
+        "name": "五世轮回",
+        "desc": "走到第五世",
+        "metric": "lives",
+        "key": "",
+        "min": 5,
+        "points": 10
+      },
+      {
+        "id": "ach_lives_10",
+        "name": "十世不倦",
+        "desc": "走到第十世",
+        "metric": "lives",
+        "key": "",
+        "min": 10,
+        "points": 18
+      },
+      {
+        "id": "ach_death_longevity",
+        "name": "寿终正寝",
+        "desc": "以寿终坐化结束一世（结算时点亮）",
+        "metric": "deathKind",
+        "key": "longevity",
+        "min": 1,
+        "points": 10
+      },
+      {
+        "id": "ach_death_backfire",
+        "name": "魔劫亲历",
+        "desc": "以走火入魔结束一世（结算时点亮）",
+        "metric": "deathKind",
+        "key": "backfire",
+        "min": 1,
+        "points": 12
+      },
+      {
+        "id": "ach_death_battle",
+        "name": "战殁沙场",
+        "desc": "以战死/劫难结束一世（结算时点亮）",
+        "metric": "deathKind",
+        "key": "battle",
+        "min": 1,
+        "points": 10
+      }
+    ]
+  },
+  "fallOpen": {
+    "chancePct": 20,
+    "minPrevRealmIdx": 3,
+    "wageMult": 2
+  },
+  "fame": {
+    "commissionClaim": 4,
+    "exchange": [
+      {
+        "cost": 15,
+        "count": 2,
+        "cult": 0,
+        "herbId": "",
+        "id": "fame_intel",
+        "kind": "intel",
+        "name": "扬名帖",
+        "prestige": 0,
+        "text": "换情报存量 +2（名声所至，消息自来）"
+      },
+      {
+        "cost": 20,
+        "count": 0,
+        "cult": 50,
+        "herbId": "",
+        "id": "fame_cult",
+        "kind": "cult",
+        "name": "论道邀约",
+        "prestige": 0,
+        "text": "受邀论道，修为 +50"
+      },
+      {
+        "cost": 25,
+        "count": 1,
+        "cult": 0,
+        "herbId": "herb_phoenix",
+        "id": "fame_herb",
+        "kind": "herb",
+        "name": "凤血草·谢仪",
+        "prestige": 0,
+        "text": "得凤血草 ×1（慕名者送来的谢仪，灵石商店买不到）"
+      },
+      {
+        "cost": 30,
+        "count": 0,
+        "cult": 0,
+        "herbId": "",
+        "id": "fame_prestige",
+        "kind": "prestige",
+        "name": "立碑扬名",
+        "prestige": 10,
+        "text": "宗门声望 +10（须已入宗门）"
+      }
+    ],
+    "fightWin": 3,
+    "monthlyCap": 60,
+    "questClaim": 5,
+    "upsetBonus": 6,
+    "upsetTier": 2
+  },
+  "god": {
+    "discipleIncenseCap": 10,
+    "discipleIncensePer": 1,
+    "exchange": [
+      {
+        "cost": 10,
+        "count": 0,
+        "cult": 40,
+        "id": "god_cult",
+        "kind": "cult",
+        "name": "香火炼神",
+        "stones": 0,
+        "text": "修为 +40（香火愿力炼入修为）",
+        "years": 0
+      },
+      {
+        "cost": 8,
+        "count": 1,
+        "cult": 0,
+        "id": "god_heal",
+        "kind": "pillHeal",
+        "name": "供奉回春丹",
+        "stones": 0,
+        "text": "回春丹 ×1 入丹药囊",
+        "years": 0
+      },
+      {
+        "cost": 10,
+        "count": 0,
+        "cult": 0,
+        "id": "god_stones",
+        "kind": "stones",
+        "name": "供奉折石",
+        "stones": 50,
+        "text": "灵石 +50（供奉折作灵石）",
+        "years": 0
+      },
+      {
+        "cost": 60,
+        "count": 0,
+        "cult": 0,
+        "id": "god_life",
+        "kind": "lifespan",
+        "name": "延寿供奉",
+        "stones": 0,
+        "text": "寿元上限 +1 年（神位供奉延寿）",
+        "years": 1
+      }
+    ],
+    "locationId": "temple",
+    "tiers": [
+      {
+        "incensePerMonth": 6,
+        "minKarma": 30,
+        "minRealmIdx": 2,
+        "name": "土地神",
+        "rank": 1,
+        "stipendStones": 20
+      },
+      {
+        "incensePerMonth": 12,
+        "minKarma": 60,
+        "minRealmIdx": 3,
+        "name": "城隍",
+        "rank": 2,
+        "stipendStones": 45
+      },
+      {
+        "incensePerMonth": 20,
+        "minKarma": 100,
+        "minRealmIdx": 4,
+        "name": "山神",
+        "rank": 3,
+        "stipendStones": 80
+      },
+      {
+        "incensePerMonth": 32,
+        "minKarma": 150,
+        "minRealmIdx": 5,
+        "name": "星君",
+        "rank": 4,
+        "stipendStones": 130
+      }
+    ]
+  },
+  "luck": {
+    "breakthrough": 8,
+    "exchange": [
+      {
+        "artifactId": "",
+        "cost": 10,
+        "count": 0,
+        "fallbackStones": 0,
+        "herbId": "",
+        "id": "luck_stones",
+        "kind": "stones",
+        "name": "国库拨石",
+        "oreId": "",
+        "stones": 60,
+        "techId": "",
+        "text": "灵石 +60（国库拨付）"
+      },
+      {
+        "artifactId": "",
+        "cost": 15,
+        "count": 2,
+        "fallbackStones": 0,
+        "herbId": "",
+        "id": "luck_ore",
+        "kind": "ore",
+        "name": "国库星陨矿",
+        "oreId": "ore_starfall",
+        "stones": 0,
+        "techId": "",
+        "text": "星陨矿 ×2（国库矿藏）"
+      },
+      {
+        "artifactId": "mirror",
+        "cost": 50,
+        "count": 0,
+        "fallbackStones": 90,
+        "herbId": "",
+        "id": "luck_art_mirror",
+        "kind": "artifact",
+        "name": "照妖镜",
+        "oreId": "",
+        "stones": 0,
+        "techId": "",
+        "text": "气运换法宝「照妖镜」（槽已占折灵石 90）"
+      },
+      {
+        "artifactId": "",
+        "cost": 60,
+        "count": 0,
+        "fallbackStones": 0,
+        "herbId": "",
+        "id": "luck_tech_leiyin",
+        "kind": "technique",
+        "name": "紫霄雷引",
+        "oreId": "",
+        "stones": 0,
+        "techId": "tech_leiyin",
+        "text": "气运换功法《紫霄雷引》（须功法槽空）"
+      },
+      {
+        "artifactId": "bell",
+        "cost": 70,
+        "count": 0,
+        "fallbackStones": 120,
+        "herbId": "",
+        "id": "luck_art_bell",
+        "kind": "artifact",
+        "name": "镇魂铃",
+        "oreId": "",
+        "stones": 0,
+        "techId": "",
+        "text": "气运换法宝「镇魂铃」（槽已占折灵石 120）"
+      },
+      {
+        "artifactId": "",
+        "cost": 80,
+        "count": 0,
+        "fallbackStones": 0,
+        "herbId": "",
+        "id": "luck_tech_xingchen",
+        "kind": "technique",
+        "name": "星辰炼神篇",
+        "oreId": "",
+        "stones": 0,
+        "techId": "tech_xingchen",
+        "text": "气运换功法《星辰炼神篇》（须功法槽空）"
+      }
+    ],
+    "fightWin": 2,
+    "sectMonthlyPerRankIdx": 1,
+    "tributeMonthlyLuckCap": 10,
+    "tributeStonesPerLuck": 20
+  }
+}

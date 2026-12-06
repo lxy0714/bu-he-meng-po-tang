@@ -1,0 +1,313 @@
+{
+  "clash": {
+    "bouts": 3,
+    "cooldownMonths": 6,
+    "desc": "U-331 门派比拼（模拟门派对战）：玩家主动报名，与按本世宗门声望与境界生成的模拟敌对门派队伍连打三场（对手为模拟生成、非真人玩家，界面与日志逐处明示）；报名耗灵石与宗门贡献，三场累计胜场定输赢——胜得宗门声望（走 sectContrib 通道）与灵石，败扣声望。冷却按月锚点。",
+    "entryContrib": 20,
+    "entryStones": 50,
+    "fighterTitles": [
+      "大师姐",
+      "护法长老",
+      "剑堂首座"
+    ],
+    "loseContribLoss": 15,
+    "rivalNames": [
+      "玄霜门",
+      "赤霄宗",
+      "沧澜派",
+      "铁剑门",
+      "听涛阁"
+    ],
+    "winContrib": 30,
+    "winStones": 180,
+    "winsNeeded": 2
+  },
+  "grandWar": {
+    "cooldownMonths": 9,
+    "desc": "U-342 百人大战分流：大型斗法按规模与规则分流三类——PVP 玩家间对抗（单人跑团内以模拟对手呈现、逐处明示）、PVE 讨伐兽潮 Boss、PVX 混合（先 PVE 清场再 PVP 决胜）；三类各有境界门槛与各自奖励表（分流—规则—奖励三张表），报名耗灵石、冷却按月锚点。",
+    "entryStones": 80,
+    "modes": [
+      {
+        "bouts": 2,
+        "desc": "兽潮压境，百人结阵迎敌——你打的是潮头最凶的两头妖兽头领，胜负只看你这一阵。",
+        "id": "pve",
+        "kindLabel": "PVE",
+        "name": "讨伐兽潮",
+        "reqRealmIdx": 1,
+        "winContrib": 10,
+        "winCult": 60,
+        "winStones": 150,
+        "winsNeeded": 1
+      },
+      {
+        "bouts": 3,
+        "desc": "百名修士同台论道、以武会友——对手是按你境界模拟出的同道（非真人玩家），三场定名次。",
+        "id": "pvp",
+        "kindLabel": "PVP",
+        "name": "百人论道",
+        "reqRealmIdx": 2,
+        "winContrib": 25,
+        "winCult": 40,
+        "winStones": 220,
+        "winsNeeded": 2
+      },
+      {
+        "bouts": 2,
+        "desc": "先随众人清剿秘境妖物（PVE），再与杀出重围的模拟同道决胜一场（PVP）——两段都赢才算夺魁。",
+        "id": "pvx",
+        "kindLabel": "PVX",
+        "name": "清场决胜",
+        "reqRealmIdx": 3,
+        "winContrib": 20,
+        "winCult": 80,
+        "winStones": 300,
+        "winsNeeded": 2
+      }
+    ]
+  },
+  "race": {
+    "chancePct": 5,
+    "defs": [
+      {
+        "attrDelta": {
+          "body": 3,
+          "fortune": 0,
+          "might": 2,
+          "sense": -1
+        },
+        "desc": "山君之后，生有斑纹、爪牙锋利——这一世你不走人修的路子，你是山里的王。",
+        "fightBonus": 6,
+        "id": "tiger",
+        "lifespanPct": 110,
+        "name": "虎妖",
+        "realmTitles": [
+          "启灵",
+          "炼形",
+          "凝丹",
+          "化形",
+          "妖将",
+          "妖帅",
+          "妖王",
+          "妖皇",
+          "妖圣"
+        ]
+      },
+      {
+        "attrDelta": {
+          "body": -1,
+          "fortune": 2,
+          "might": 0,
+          "sense": 3
+        },
+        "desc": "九尾之裔，天生通灵、善感人心——这一世你修的是魅与慧，山月清辉都是你的道场。",
+        "fightBonus": 3,
+        "id": "fox",
+        "lifespanPct": 120,
+        "name": "灵狐",
+        "realmTitles": [
+          "启灵",
+          "通慧",
+          "凝丹",
+          "化形",
+          "灵君",
+          "灵帅",
+          "狐王",
+          "狐皇",
+          "天狐"
+        ]
+      },
+      {
+        "attrDelta": {
+          "body": 4,
+          "fortune": 1,
+          "might": -1,
+          "sense": 0
+        },
+        "desc": "负屃之族，寿元悠长、甲壳如山——这一世你不争朝夕，你熬的是万古。",
+        "fightBonus": 2,
+        "id": "turtle",
+        "lifespanPct": 160,
+        "name": "玄龟",
+        "realmTitles": [
+          "启灵",
+          "负甲",
+          "凝丹",
+          "化形",
+          "龟将",
+          "龟帅",
+          "龟王",
+          "龟皇",
+          "玄武"
+        ]
+      }
+    ],
+    "desc": "U-361 非人开局稀有轮回分支：轮回结算时按低概率（只读快照种子掷定、不挤 rngSeq）抽中妖兽开局——不改默认凡人开局、只是稀有分支（D-3 口径）；种族带独立境界对照名（妖修九阶）、斗法修正与寿元倍率，部分倾斜在降生当刻落到四维上；与 U-427 非人形态是两回事：形态是『托生成某种存在』，种族是『以妖兽之身走完一条修行路』，同世只取其一（种族优先）。"
+  },
+  "resourceWar": {
+    "contendContrib": 15,
+    "contendStones": 30,
+    "cycleMonths": 6,
+    "desc": "U-363 宗门资源点长期对抗：本宗门与敌对宗门争夺三处资源点——每次争夺耗宗门贡献与灵石、打一场守点斗法，累计胜场达标即夺下归属；归属方按月收资源点收益；每个周期末敌对宗门可能反扑夺回（只读快照种子掷定），败方下一周期可再争。数值结构为『周期—累计胜场—归属—月收益』长期对抗表。",
+    "points": [
+      {
+        "desc": "一眼活泉，泉眼凝灵——占下它，宗门弟子洗髓都快三分。",
+        "guardianMight": 26,
+        "guardianName": "灵泉守卫·泉灵",
+        "guardianTierAdd": 0,
+        "id": "spring",
+        "name": "青冥灵泉",
+        "yieldStones": 12
+      },
+      {
+        "desc": "半座山的赤铜矿脉，炼器堂的命脉所在，两家宗门盯了它不止一代人。",
+        "guardianMight": 34,
+        "guardianName": "矿脉守卫·岩甲卫",
+        "guardianTierAdd": 1,
+        "id": "mine",
+        "name": "赤铜矿脉",
+        "yieldStones": 18
+      },
+      {
+        "desc": "谷中灵药自生自灭、年份极老——丹堂长老说，谁占下药谷，谁就占下了半个丹房。",
+        "guardianMight": 30,
+        "guardianName": "药谷守卫·藤妖",
+        "guardianTierAdd": 0,
+        "id": "herb",
+        "name": "百草药谷",
+        "yieldStones": 15
+      }
+    ],
+    "reclaimChancePct": 35,
+    "winsNeeded": 2
+  },
+  "sandbox": {
+    "desc": "U-397 沙盘地图自由探索：十五处地点全部落点成图，玩家自选走向——移动只耗行动步数（行动点·行走）、不新增货币；走到哪、遇上什么由玩家自己决定：抵达时按只读快照种子掷一桩游历见闻（多半只是见闻、偶有小得），地图只做事件落点与移动载体、不设强制路线。",
+    "nodes": [
+      {
+        "blurb": "生你养你的小村，故事从这里开始。",
+        "locationId": "village"
+      },
+      {
+        "blurb": "青云门山门所在，宗门诸事皆在此处。",
+        "locationId": "sect"
+      },
+      {
+        "blurb": "坊市千灯，买卖与消息都往这里汇。",
+        "locationId": "market"
+      },
+      {
+        "blurb": "秘境入口，探宝者的去处——收益可反哺势力。",
+        "locationId": "realm"
+      },
+      {
+        "blurb": "听涛洞府，你的根基与家业。",
+        "locationId": "cave"
+      },
+      {
+        "blurb": "灵田阡陌，副职营生的起点。",
+        "locationId": "fields"
+      },
+      {
+        "blurb": "演武场，斗法与比试之地。",
+        "locationId": "arena"
+      },
+      {
+        "blurb": "镇魔关前线，魔气与战功并存。",
+        "locationId": "demonfront"
+      },
+      {
+        "blurb": "古寺钟声，机缘与清净同在。",
+        "locationId": "temple"
+      },
+      {
+        "blurb": "蛮荒野地，灵物出没、凶险难料。",
+        "locationId": "wilds"
+      },
+      {
+        "blurb": "极北边关，苦寒之地有苦寒的造化。",
+        "locationId": "border"
+      },
+      {
+        "blurb": "飞瀑垂天，水汽里藏着灵机。",
+        "locationId": "falls"
+      },
+      {
+        "blurb": "沉没之城，深海探宝——收益可反哺势力。",
+        "locationId": "sunken"
+      },
+      {
+        "blurb": "蓬莱仙岛，海上仙山、可遇不可求。",
+        "locationId": "penglai"
+      },
+      {
+        "blurb": "冥界入口，望乡台与生死簿的方向。",
+        "locationId": "underworld"
+      }
+    ],
+    "omenChancePct": 40,
+    "omenCultMax": 15,
+    "omenCultMin": 5,
+    "omenStonesMax": 20,
+    "omenStonesMin": 5
+  },
+  "tithe": {
+    "desc": "U-385 探索收益反哺势力：探索秘境与沉没之城（深海）探宝所得灵石，可按玩家自选比例（全归个人 / 分半 / 全归势力）在结算当刻划拨进势力资源池；资源池只做累加（计划口径：不新增经营玩法），玩家可随时整额调度回个人灵石（调度本身不设损耗）。划拨比例三档由玩家在面板切换、落定后对后续探索收益生效。",
+    "locations": [
+      "realm",
+      "sunken"
+    ],
+    "options": [
+      0,
+      50,
+      100
+    ]
+  },
+  "tower": {
+    "dcBase": 70,
+    "dcPerFloor": 1,
+    "desc": "U-404 爬塔式探索进度（探索侧）：登云塔一百层，逐层靠探索检定推进（不走斗法对抗，与斗法侧通天塔分开）——每登一层解锁一档奖励，爬塔失败退回上一层、不扣修为；层数进度本身就是成长阶梯。检定走只读快照种子（世号+层数+累计月份），不挤 rngSeq。",
+    "floorCult": 3,
+    "floorStones": 2,
+    "maxFloor": 100,
+    "rewardCultPerTier": 20,
+    "rewardEvery": 10,
+    "rewardStonesPerTier": 30
+  },
+  "worlds": {
+    "defs": [
+      {
+        "bodyBonus": 8,
+        "desc": "此界天道只认肉身武道：体修流派如鱼得水，其余流派的招式被界规压去锋芒。",
+        "flatPenalty": 0,
+        "id": "martial",
+        "name": "武道界",
+        "otherPenalty": -8,
+        "senseBasePenalty": 0,
+        "sensePerBonus": 0
+      },
+      {
+        "bodyBonus": 0,
+        "desc": "阴气横行、神识为王：神识越强越占便宜，空有一身蛮力也使不上劲。",
+        "flatPenalty": 0,
+        "id": "ghost",
+        "name": "鬼蜮界",
+        "otherPenalty": 0,
+        "senseBasePenalty": -4,
+        "sensePerBonus": 6
+      },
+      {
+        "bodyBonus": 3,
+        "desc": "灵气稀薄、外物不灵：一切招式先被界规削去一层，唯体魄扎实者吃亏最少。",
+        "flatPenalty": -5,
+        "id": "desolate",
+        "name": "蛮荒界",
+        "otherPenalty": 0,
+        "senseBasePenalty": 0,
+        "sensePerBonus": 0
+      }
+    ],
+    "desc": "U-371 异世界规则试点：进入规则迥异的异世界（先只做三界试点）——原世界的部分打法在该界失效或修正：武道界只认体修战力、鬼蜮界以神识为王、蛮荒界法宝不灵；入界耗灵石、按月为期，期满自回。数值结构为『世界—生效/失效—修正』表，修正落到斗法判定加成通道、逐场在判定明细明示。",
+    "durationMonths": 12,
+    "entryStones": 40
+  }
+}

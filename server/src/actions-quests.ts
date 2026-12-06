@@ -16,10 +16,10 @@
 // U-388 委托板 / U-389 限时帖 / U-390 日常委托的行为与代码路径
 // 一字未动；本引擎能表达单阶段任务，U-406 等后续项复用。
 
-import { defineAction, z } from "./platform";
-import { QUESTS, locById, npcById, questById } from "./data";
+import { defineAction, z } from "@hatch/space-sdk";
+import { QUESTS, SUB_CURRENCIES, locById, npcById, questById } from "./data";
 import {
-grantQuestReward, loadState, notePendingEventBlock, pushLog, questAvailable, questObjectiveText, questRewardText, saveState,
+gainFame, grantQuestReward, loadState, notePendingEventBlock, pushLog, questAvailable, questObjectiveText, questRewardText, saveState,
 } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
 
@@ -99,6 +99,8 @@ export const questActions = {
         qs.active = qs.active.filter((a) => a.id !== def.id);
         if (!qs.completedIds.includes(def.id)) qs.completedIds.push(def.id);
         qs.completedCount += 1;
+        // 第 45 批 U-317：办妥连环任务也在名望行为清单内。
+        gainFame(state, SUB_CURRENCIES.fame.questClaim);
         // 全链奖励走引擎统一入口（与阶段奖励同一结算链）。
         grantQuestReward(state, def.finalReward);
         const story = (entry.branchChoice && def.storyByBranch?.[entry.branchChoice]) || def.story;

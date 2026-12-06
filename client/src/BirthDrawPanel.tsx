@@ -10,16 +10,19 @@ import type { BirthDraw, DrawField, State } from "./types";
 import { ROOTS, TIER_LABEL, TIER_STYLE } from "./display-data";
 import { Seal } from "./widgets";
 
-type Page = DrawField | "talent";
+type Page = DrawField | "talent" | "sect";
 
-export function BirthDrawPanel({ state, draw, busy, onChoice, onTalents, onRedraw, rootLockedId }: {
+export function BirthDrawPanel({ state, draw, busy, onChoice, onTalents, onRedraw, onSelectPack, rootLockedId, onBirthSect }: {
   state: State;
   draw: BirthDraw;
   busy: boolean;
   onChoice: (field: DrawField, random: boolean, value?: string) => void;
   onTalents: (ids: string[]) => void;
   onRedraw: () => void;
+  onSelectPack: (packId: string) => void;
   rootLockedId: string | null;
+  /** U-161 开局宗门志向点选（降生抽选时可改，本世锁定）。 */
+  onBirthSect?: (sectId: string) => void;
 }) {
   const [page, setPage] = useState<Page | null>(null);
   const destinyOf = (id: string) => state.pools.destinies.find((d) => d.id === id);
@@ -30,6 +33,40 @@ export function BirthDrawPanel({ state, draw, busy, onChoice, onTalents, onRedra
     { field: "root", label: "灵根", icon: "根", poolNote: `灵根池 ${ROOTS.length} 种`, render: (v) => { const r = rootOf(v); return { name: r?.name ?? v, desc: r ? `${r.desc}（${r.stats}）` : undefined }; } },
   ];
   const chosenTalent = draw.talentChoices.find((t) => t.id === draw.chosenTalents[0]);
+
+  // ---------- 二级选择页：宗门志向（U-161） ----------
+  if (page === "sect" && onBirthSect) {
+    return (
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setPage(null)} aria-label="返回降生抽选总览" className="shrink-0 rounded-full bg-[var(--surface2)] px-3 py-1.5 text-xs font-bold">‹ 返回</button>
+          <p className="font-brush text-base font-black"><Seal ch="宗" /> 选择宗门志向</p>
+          <span className="text-[11px] text-[var(--dim)]">六大宗门 · 点选定本世流派打法</span>
+        </div>
+        <p className="text-xs leading-relaxed text-[var(--dim)]">开局先定一宗志向——流派打法本世锁定：判定加成方向、休整回复与可学功法池都随志向流派走，与拜入宗门后选派同一张表。立志向为青云宗的，拜入青云时直接落定本派。降生还会按灵根与志向各得一份起手构筑（功法 / 法宝 / 灵石，槽位被占时折作灵石）。</p>
+        <button type="button" disabled={busy} aria-pressed={draw.sectAspirationId === ""}
+          onClick={() => { onBirthSect(""); setPage(null); }}
+          className={`w-full rounded-xl border-2 p-3 text-left disabled:opacity-50 ${draw.sectAspirationId === "" ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--border)] bg-[var(--bg)]"}`}>
+          <span className="font-song text-sm font-bold">不立志向{draw.sectAspirationId === "" ? " ✓" : ""}</span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-[var(--dim)]">不先定流派——拜入宗门后再从四派里选（仍有灵根构筑）。</span>
+        </button>
+        {draw.sectOptions.map((s) => {
+          const selected = draw.sectAspirationId === s.id;
+          return (
+            <button key={s.id} type="button" disabled={busy} aria-pressed={selected}
+              onClick={() => { onBirthSect(s.id); setPage(null); }}
+              aria-label={`立志向：${s.name}（${s.schoolName}）——${s.styleText}；${s.tendencyText}；起手构筑：${s.buildText}`}
+              className={`w-full rounded-xl border-2 p-3 text-left disabled:opacity-50 ${selected ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--border)] bg-[var(--bg)]"}`}>
+              <span className="font-song text-base font-bold">{s.name} <span className="ml-1 text-xs font-normal text-[var(--accent)]">{s.schoolName}</span>{s.joinable && <span className="ml-1 rounded bg-[var(--accent)] px-1 py-0.5 text-[10px] font-bold text-[var(--on-bright)]">可拜入</span>}{selected ? " ✓ 已立" : ""}</span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-[var(--dim)]">{s.styleText}</span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-[var(--dim)]">{s.tendencyText}</span>
+              <span className="mt-0.5 block text-xs text-[var(--dim)]">起手构筑：{s.buildText}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   // ---------- 二级选择页：天赋 ----------
   if (page === "talent") {
@@ -138,6 +175,31 @@ export function BirthDrawPanel({ state, draw, busy, onChoice, onTalents, onRedra
         );
       })}
 
+      {/* U-042 降生打包：灵根+命格+身份打包成一个组合供选——与
+          上面的分项抽并存，选定打包即三项一体落定；之后手动改
+          任一项，打包自动解除、回到分项。旧抽选无打包时整段不
+          显示。灵根被规则锁定时打包里的灵根仍按锁定口径（降生
+          时以锁定为准），故整段照常可选、只在文案里注明。 */}
+      {draw.packs.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-dashed border-[var(--gold)] p-2.5">
+          <p className="text-xs leading-relaxed text-[var(--dim)]">
+            <b className="text-[var(--text)]">降生打包</b>：不想逐项掷，也可以直接选一个打包——出身、命格、灵根三项一体落定，这一世的玩法走向就由它定下。{draw.packId ? "已选定打包；再点一次可解除，或改任一分项也会解除。" : ""}{rootLockedId !== null ? "（灵根被游戏规则 Q2 锁定：降生时灵根以锁定为准，打包只落定出身与命格。）" : ""}
+          </p>
+          {draw.packs.map((p) => {
+            const selected = draw.packId === p.id;
+            return (
+              <button key={p.id} type="button" disabled={busy} aria-pressed={selected}
+                onClick={() => onSelectPack(selected ? "" : p.id)}
+                aria-label={`${selected ? "解除降生打包" : "选定降生打包"}${p.name}：出身${p.origin}、命格${p.destinyName}、灵根${p.rootName}`}
+                className={`w-full rounded-xl border-2 p-3 text-left disabled:opacity-50 ${selected ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--border)] bg-[var(--bg)]"}`}>
+                <span className="font-song text-base font-bold">{p.name}{selected ? " ✓ 已选定" : ""}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-[var(--dim)]">出身「{p.origin}」· 命格「{p.destinyName}」· 灵根「{p.rootName}」——{p.desc}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <button type="button" disabled={busy} onClick={() => setPage("talent")}
         aria-label={`选择天赋，当前${chosenTalent ? chosenTalent.name : "未选"}`}
         className="flex w-full items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-left disabled:opacity-50">
@@ -148,6 +210,20 @@ export function BirthDrawPanel({ state, draw, busy, onChoice, onTalents, onRedra
         </span>
         <span aria-hidden className="shrink-0 text-sm font-bold text-[var(--accent)]">选择 ›</span>
       </button>
+
+      {/* U-161 宗门志向总览行：点选一宗定本世流派打法，与出身/命格/灵根/天赋并列。 */}
+      {onBirthSect && (
+        <button type="button" disabled={busy} onClick={() => setPage("sect")}
+          aria-label={`选择宗门志向，当前${draw.sectOptions.find((s) => s.id === draw.sectAspirationId)?.name ?? "未立志向"}`}
+          className="flex w-full items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-left disabled:opacity-50">
+          <span aria-hidden className="glyph-tile text-xl">宗</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">宗门志向 <span className="text-[11px] font-normal text-[var(--dim)]">六大宗门 · 定本世流派打法</span></span>
+            <span className="block text-xs leading-relaxed break-words text-[var(--dim)]">当前：<b className="text-[var(--text)]">{(() => { const s = draw.sectOptions.find((x) => x.id === draw.sectAspirationId); return s ? `${s.name}（${s.schoolName}）—— ${s.styleText}` : "未立志向"; })()}</b></span>
+          </span>
+          <span aria-hidden className="shrink-0 text-sm font-bold text-[var(--accent)]">选择 ›</span>
+        </button>
+      )}
     </div>
   );
 }

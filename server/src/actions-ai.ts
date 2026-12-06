@@ -6,7 +6,7 @@
 // localhost，中转请求直接拒绝并说明——网页版由浏览器直连本机地址，
 // 移植到 Godot/Unity 后由引擎直连。
 
-import { defineAction, z } from "./platform";
+import { defineAction, z } from "@hatch/space-sdk";
 import { aiProviderById, callAiProvider, type AiChatMessage } from "./ai";
 import { loadState, saveState, defaultState } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
@@ -97,6 +97,13 @@ export const aiActions = {
       try { parsed = JSON.parse(args.json); } catch { throw new Error("导入失败：文件不是合法的 JSON。"); }
       if (!parsed || typeof parsed !== "object" || !("settings" in parsed) || typeof (parsed as { settings: unknown }).settings !== "object") {
         throw new Error("导入失败：这份 JSON 不像不喝孟婆汤的存档（缺少 settings 段）。");
+      }
+      // 第 17 批沙箱实测抓修：log 字段在注册表里没有缺省补值（真实
+      // 导出档恒带 log 数组），一份带 settings 却缺 log 的残缺档曾
+      // 被原样写入、让此后每次读档在整形时崩（state.log.slice）。
+      // 与 R21 严格导入门口径一致：残缺档当场拒绝、不落盘。
+      if (!Array.isArray((parsed as { log?: unknown }).log)) {
+        throw new Error("导入失败：这份存档缺少编年史（log）段，像是残缺或被改动过的文件，已拒绝导入。");
       }
       await saveStorageFor(ctx).write(GAME_SLOT, JSON.stringify(parsed));
       const state = await loadState(ctx);

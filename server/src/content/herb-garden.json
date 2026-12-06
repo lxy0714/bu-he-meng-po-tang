@@ -1,0 +1,119 @@
+{
+ "bottle": {
+  "auraMax": 6,
+  "auraRegenMonths": 12,
+  "price": 260,
+  "ripenMonthsPerAura": 6
+ },
+ "familyTasks": [
+  {
+   "count": 3,
+   "deadlineMonths": 18,
+   "desc": "族里药房的回春丹断了主料，管事托你种出三株凝露草应急。",
+   "herbId": "herb_dew",
+   "id": "fam_dew_3",
+   "rep": 6,
+   "stones": 40,
+   "title": "族中药房催要凝露草"
+  },
+  {
+   "count": 5,
+   "deadlineMonths": 24,
+   "desc": "族中几个子弟要随队历练，族长让你备下五株凝露草作底子。",
+   "herbId": "herb_dew",
+   "id": "fam_dew_5",
+   "rep": 10,
+   "stones": 70,
+   "title": "为族中子弟备凝露草"
+  },
+  {
+   "count": 2,
+   "deadlineMonths": 24,
+   "desc": "族库的紫芝见了底，管事说：种出两株，族里记你一功。",
+   "herbId": "herb_purple",
+   "id": "fam_purple_2",
+   "rep": 12,
+   "stones": 85,
+   "title": "紫芝入族库"
+  },
+  {
+   "count": 4,
+   "deadlineMonths": 36,
+   "desc": "族中要炼一批聚气丹，紫芝缺口四株——这是桩能露脸的差事。",
+   "herbId": "herb_purple",
+   "id": "fam_purple_4",
+   "rep": 20,
+   "stones": 160,
+   "title": "大批紫芝充族库"
+  },
+  {
+   "count": 1,
+   "deadlineMonths": 30,
+   "desc": "老祖宗寿宴将近，族里想拿一株龙涎草作贺礼，体面又稀罕。",
+   "herbId": "herb_dragon",
+   "id": "fam_dragon_1",
+   "rep": 18,
+   "stones": 120,
+   "title": "一株龙涎草作贺礼"
+  },
+  {
+   "count": 2,
+   "deadlineMonths": 48,
+   "desc": "族中要压两株龙涎草作镇库之宝——种得出，族谱上都得给你留一行。",
+   "herbId": "herb_dragon",
+   "id": "fam_dragon_2",
+   "rep": 30,
+   "stones": 260,
+   "title": "龙涎草双株压库"
+  }
+ ],
+ "herbs": [
+  {
+   "desc": "晨露未晞时采的嫩草，药性温和，是回春丹的主料。",
+   "growMonths": 6,
+   "id": "herb_dew",
+   "name": "凝露草",
+   "pill": "heal",
+   "seedCost": 6,
+   "sellBase": 9,
+   "tier": 1,
+   "yieldCount": 2
+  },
+  {
+   "desc": "紫气氤氲的芝草，聚气丹离了它便少三分药力。",
+   "growMonths": 12,
+   "id": "herb_purple",
+   "name": "紫芝",
+   "pill": "cult",
+   "seedCost": 18,
+   "sellBase": 26,
+   "tier": 2,
+   "yieldCount": 2
+  },
+  {
+   "desc": "传闻沾过龙涎的奇草，两年才成一株，是破境丹的药引。",
+   "growMonths": 24,
+   "id": "herb_dragon",
+   "name": "龙涎草",
+   "pill": "brk",
+   "seedCost": 45,
+   "sellBase": 55,
+   "tier": 3,
+   "yieldCount": 1
+  },
+  {
+   "desc": "凤血浸润过的奇草，四品灵植，非经营有成的灵田侍弄不活，是破境丹的顶尖药引。",
+   "growMonths": 30,
+   "id": "herb_phoenix",
+   "name": "凤血草",
+   "pill": "brk",
+   "seedCost": 90,
+   "sellBase": 68,
+   "tier": 4,
+   "yieldCount": 2
+  }
+ ],
+ "maxPlots": 3,
+ "sellWaveMin": 0.85,
+ "sellWaveSpan": 0.5
+}

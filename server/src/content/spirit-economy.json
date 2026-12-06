@@ -1,0 +1,111 @@
+{
+  "bait": {
+    "chainStoneGoal": 120,
+    "gatherLocationIds": [
+      "falls",
+      "village"
+    ],
+    "gatherMax": 3,
+    "gatherMin": 1,
+    "price": 6
+  },
+  "cashPill": {
+    "qualityMultByAlchemyLevel": [
+      0.8,
+      1.0,
+      1.2,
+      1.4
+    ]
+  },
+  "guide": {
+    "noArtifactText": "功法已有、本命法宝未有着落：灵石可往坊市矿行与锻造台倾斜，先把法宝这件硬门槛补上。",
+    "noTechniqueText": "你尚无功法傍身：手头灵石先紧着求功法（签到、遗藏、传承点赎回都是路子），丹药够应急即可，别先换丹方。",
+    "priorityText": "灵石花法有先后：先买书（求一门功法傍身），再置法宝，后备丹药，洞府聚灵阵量力而行——前期把灵石砸进丹方与零碎丹药，最容易断了功法这条命脉。",
+    "steadyText": "功法与法宝都已有着落：灵石按四类支出量力分配，留一笔应急买丹即可。"
+  },
+  "pillVault": {
+    "exchangePoints": 12,
+    "points": {
+      "brk": 3,
+      "cult": 2,
+      "heal": 1
+    }
+  },
+  "stipend": {
+    "stones": 8
+  },
+  "supply": {
+    "hpPct": 25,
+    "maxPerMonth": 2,
+    "points": [
+      {
+        "locationId": "market",
+        "name": "坊市茶棚"
+      },
+      {
+        "locationId": "falls",
+        "name": "飞瀑灵泉"
+      }
+    ],
+    "stones": 3,
+    "pill": "heal",
+    "pillCount": 1
+  },
+  "trade": {
+    "goods": [
+      {
+        "buyBase": 8,
+        "buyLocationId": "fields",
+        "id": "herb",
+        "name": "灵草",
+        "sellBase": 14,
+        "sellLocationId": "market"
+      },
+      {
+        "buyBase": 20,
+        "buyLocationId": "market",
+        "id": "pellet",
+        "name": "散修丹丸",
+        "sellBase": 30,
+        "sellLocationId": "sect"
+      }
+    ],
+    "holdCap": 20,
+    "waveMin": 0.8,
+    "waveSpan": 0.55
+  },
+  "craftSignin": {
+    "tiers": [
+      {
+        "streak": 1,
+        "stones": 10,
+        "oreTier": 1,
+        "oreCount": 1
+      },
+      {
+        "streak": 2,
+        "stones": 16,
+        "oreTier": 1,
+        "oreCount": 2
+      },
+      {
+        "streak": 3,
+        "stones": 24,
+        "oreTier": 2,
+        "oreCount": 1
+      },
+      {
+        "streak": 4,
+        "stones": 34,
+        "oreTier": 2,
+        "oreCount": 2
+      },
+      {
+        "streak": 5,
+        "stones": 46,
+        "oreTier": 3,
+        "oreCount": 1
+      }
+    ]
+  }
+}

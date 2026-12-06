@@ -1,0 +1,297 @@
+{
+ "originPools": [
+  {
+   "id": "sect",
+   "name": "玄门传承",
+   "origins": [
+    "宗门杂役之子",
+    "破落宗门遗孤",
+    "散修之后"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_qingmu",
+    "tech_xingchen",
+    "tech_taiyin"
+   ]
+  },
+  {
+   "id": "temple",
+   "name": "庙观清修",
+   "origins": [
+    "庙祝养子",
+    "山神庙孤女",
+    "守陵人之子",
+    "义庄学徒"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_bingxin",
+    "tech_xingchen"
+   ]
+  },
+  {
+   "id": "martial",
+   "name": "江湖武人",
+   "origins": [
+    "边军遗孤",
+    "镖局学徒",
+    "狱卒之子"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_jingang",
+    "tech_xuanhuo",
+    "tech_leiyin"
+   ]
+  },
+  {
+   "id": "craft",
+   "name": "百工匠作",
+   "origins": [
+    "铁匠之子",
+    "矿工之子",
+    "石匠之子",
+    "竹匠之子"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_jingang",
+    "tech_xuanhuo",
+    "tech_qingmu"
+   ]
+  },
+  {
+   "id": "water",
+   "name": "江湖水乡",
+   "origins": [
+    "渔家子",
+    "船夫之子",
+    "渡口摆渡人之子"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_beiming",
+    "tech_bingxin",
+    "tech_taiyin"
+   ]
+  },
+  {
+   "id": "farm",
+   "name": "山野田园",
+   "origins": [
+    "茶农之女",
+    "樵夫之子",
+    "山村孤儿"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_qingmu",
+    "tech_beiming"
+   ]
+  },
+  {
+   "id": "scholar",
+   "name": "书香门第",
+   "origins": [
+    "落魄书生之后",
+    "塾师之子",
+    "小家族庶子"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_xingchen",
+    "tech_hundun",
+    "tech_qingmu"
+   ]
+  },
+  {
+   "id": "town",
+   "name": "市井烟火",
+   "origins": [
+    "坊市摊贩之子",
+    "盐商私生子",
+    "酒坊学徒",
+    "边镇茶博士之子",
+    "驿卒之子",
+    "更夫之子"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_hundun",
+    "tech_xuanhuo"
+   ]
+  },
+  {
+   "id": "medicine",
+   "name": "杏林药香",
+   "origins": [
+    "药铺学徒"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_qingmu",
+    "tech_beiming",
+    "tech_taiyin"
+   ]
+  },
+  {
+   "id": "wild",
+   "name": "草莽行伍",
+   "origins": [
+    "猎户之子",
+    "马倌之子",
+    "屠户之子",
+    "织户之女",
+    "流浪艺人之子",
+    "逃荒难民之子"
+   ],
+   "techniqueIds": [
+    "tech_taixu",
+    "tech_fangu",
+    "tech_jingang",
+    "tech_leiyin"
+   ]
+  }
+ ],
+ "clanRelic": {
+  "name": "镇族铜镜",
+  "desc": "不知从哪一世起留在祠堂里的一面铜镜——镜背刻满历世的名字。每一世，它都认得新生的你。",
+  "perLifeLegacyPoints": 1,
+  "perLifePoints": 2,
+  "teachTechniqueIds": [
+   "tech_qingmu",
+   "tech_taixu",
+   "tech_fangu"
+  ]
+ },
+ "lifeTasks": {
+  "pickCount": 4,
+  "pool": [
+   {
+    "id": "lt_explore",
+    "kind": "explore",
+    "need": 6,
+    "label": "游历四方：探索历际遇 6 次"
+   },
+   {
+    "id": "lt_arrive",
+    "kind": "arrive",
+    "need": 3,
+    "label": "行万里路：旅行抵达 3 次"
+   },
+   {
+    "id": "lt_fight",
+    "kind": "fight",
+    "need": 3,
+    "label": "以武证道：斗法获胜 3 次"
+   },
+   {
+    "id": "lt_cultivate",
+    "kind": "cultivate",
+    "need": 8,
+    "label": "静坐参玄：修炼 8 次"
+   },
+   {
+    "id": "lt_craft",
+    "kind": "craft",
+    "need": 4,
+    "label": "手艺傍身：副职劳作 4 次"
+   },
+   {
+    "id": "lt_visit",
+    "kind": "visit",
+    "need": 2,
+    "label": "广结善缘：拜访故人 2 次"
+   },
+   {
+    "id": "lt_breakthrough",
+    "kind": "breakthrough",
+    "need": 1,
+    "label": "更上层楼：突破成功 1 次"
+   },
+   {
+    "id": "lt_sect",
+    "kind": "sectChore",
+    "need": 2,
+    "label": "门中效力：办妥宗门差事 2 次"
+   }
+  ],
+  "rewardTiers": [
+   {
+    "minPct": 100,
+    "legacy": 3,
+    "points": 6
+   },
+   {
+    "minPct": 75,
+    "legacy": 2,
+    "points": 4
+   },
+   {
+    "minPct": 50,
+    "legacy": 1,
+    "points": 2
+   },
+   {
+    "minPct": 25,
+    "legacy": 0,
+    "points": 1
+   }
+  ]
+ },
+ "reincarnationBook": {
+  "name": "轮回书",
+  "desc": "一册没有页码的书，记着你每一世的行囊——买下它（一次性，传承点结算），此后每逢轮回，书页会自动夹带一部分丹药、矿石与鱼饵随你过桥，不必再去土地庙取。",
+  "price": 4,
+  "carryPillsTotal": 3,
+  "carryOresTotal": 4,
+  "carryBait": 10
+ },
+ "artifactDevour": {
+  "tiers": [
+   {
+    "tier": 1,
+    "points": 10
+   },
+   {
+    "tier": 2,
+    "points": 25
+   },
+   {
+    "tier": 3,
+    "points": 50
+   },
+   {
+    "tier": 4,
+    "points": 90
+   },
+   {
+    "tier": 5,
+    "points": 150
+   }
+  ]
+ },
+ "lifeCultCaps": {
+  "capsByRealm": [
+   800,
+   1300,
+   1900,
+   2700,
+   3700,
+   4900,
+   6400,
+   8200,
+   10300
+  ]
+ }
+}

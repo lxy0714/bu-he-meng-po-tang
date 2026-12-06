@@ -11,10 +11,10 @@
 // 有守卫，不是目标系统去拦别的动作——目标进行中时修炼/探索/旅
 // 行等一切动作照常可用，本系统不参与它们的任何守卫判定）。
 
-import { defineAction, z } from "./platform";
-import { ROUND_GOALS, roundGoalById } from "./data";
+import { defineAction, z } from "@hatch/space-sdk";
+import { ROUND_GOALS, regretTodoRewardFor, roundGoalById } from "./data";
 import {
-ensureRoundGoalCandidates, loadState, notePendingEventBlock, pushLog, questRewardText, roundGoalObjectiveText, saveState,
+clampLifeCultGain, ensureRoundGoalCandidates, lifeRegretDone, loadState, notePendingEventBlock, pushLog, questRewardText, regretKeyOf, roundGoalObjectiveText, saveState, shardsThisLifeOf,
 } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
 
@@ -58,6 +58,49 @@ export const goalActions = {
         pushLog(state, c.lifeNo, "goal", `🎯 放下本轮目标：「${def?.title ?? "本轮目标"}」就此作罢——不记过、不扣任何东西。新的 ${ROUND_GOALS.candidateCount} 个候选已经备好，去「本轮目标」卡重新选一个吧。`);
       }
 
+      await saveState(ctx, state);
+      return toResponse(state);
+    },
+  }),
+
+  // U-500 因果待办勾销：前世遗憾清单（U-056）在本世内逐项了结
+  // 后，玩家在此把已了结的一项「勾销」领奖——奖励按遗憾类别查
+  // 配置表（life-regrets.json todoRewards），每项只领一次；了结
+  // 判定与轮回结算的核对共用 state.ts 的 lifeRegretDone（同一
+  // 口径）。勾销奖与 U-056 结算的完成度奖励分开记账：勾销是当
+  // 世的小额即时奖，完成度奖仍在结算时按比例发放。未了结或已
+  // 勾销时只记明示提示、状态分毫不动；不耗月份、不耗行动点。
+  regretTodo: defineAction({
+    description: "因果待办勾销（U-500）：把本世前世遗憾清单里已了结的一项勾销并领取该项的即时奖励（按遗憾类别查配置表：境界/功法类给修为、遗藏/碎片/故人类给灵石），每项只领一次；未了结或已勾销过时不改变任何状态。勾销奖与轮回结算的遗憾完成度奖励分开记账、互不影响。",
+    request: z.object({
+      index: z.number().int().min(0).max(20),
+    }),
+    response: stateResponse,
+    async handler(ctx, args): Promise<StateResponse> {
+      const state = await loadState(ctx);
+      const c = state.character;
+      if (!c || c.dead) return toResponse(state);
+      if (notePendingEventBlock(state)) { await saveState(ctx, state); return toResponse(state); }
+      const r = (c.lifeRegrets ?? [])[args.index];
+      if (!r) return toResponse(state);
+      const key = regretKeyOf(r);
+      if ((c.lifeRegretClaimed ?? []).includes(key)) {
+        pushLog(state, c.lifeNo, "hint", `📋 因果待办：「${r.label}」已经勾销领过奖了——同一桩憾事，一世只勾销一次。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      if (!lifeRegretDone(state, c, r, shardsThisLifeOf(state))) {
+        pushLog(state, c.lifeNo, "hint", `📋 因果待办：「${r.label}」尚未了结——先把它做成，再回来勾销领奖。`);
+        await saveState(ctx, state);
+        return toResponse(state);
+      }
+      const rw = regretTodoRewardFor(r.kind);
+      const parts: string[] = [];
+      if (rw.stones) { c.stones += rw.stones; parts.push(`灵石 +${rw.stones}`); }
+      if (rw.cultivation) { const g = clampLifeCultGain(state, c, rw.cultivation); c.cultivation += g; c.totalCultivation += g; if (g > 0) parts.push(`修为 +${g}`); }
+      if (!c.lifeRegretClaimed) c.lifeRegretClaimed = [];
+      c.lifeRegretClaimed.push(key);
+      pushLog(state, c.lifeNo, "goal", `📋 因果待办勾销：「${r.label}」——这一桩前世憾事，本世亲手了结。勾销奖励：${parts.join("、")}（与轮回结算的遗憾完成度奖励分开记账）。`);
       await saveState(ctx, state);
       return toResponse(state);
     },

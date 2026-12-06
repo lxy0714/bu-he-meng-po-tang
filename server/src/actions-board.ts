@@ -17,11 +17,11 @@
 // （先处理完手头的事再看告示）；接取与结算都必须身在张贴地点
 // （「回板结算」是本项的仪式感所在），放弃不限地点、无代价。
 
-import { defineAction, z } from "./platform";
-import { COMMISSIONS, commissionById, commissionGrantFor, locById, npcById } from "./data";
+import { defineAction, z } from "@hatch/space-sdk";
+import { COMMISSIONS, SUB_CURRENCIES, commissionById, commissionGrantFor, locById, npcById } from "./data";
 import { formatEffectGains } from "./events";
 import {
-addRelation, applyEffects, artifactGrantOutcomeText, commissionObjectiveText, loadState, notePendingEventBlock, pushLog, saveState, settleArtifactGrant,
+addRelation, applyEffects, artifactGrantOutcomeText, commissionObjectiveText, gainFame, loadState, notePendingEventBlock, professionBonusFor, pushLog, saveState, settleArtifactGrant,
 } from "./state";
 import { stateResponse, toResponse, type StateResponse } from "./respond";
 
@@ -75,9 +75,20 @@ export const boardActions = {
         }
         cs.active = cs.active.filter((a) => a.id !== def.id);
         cs.completedCount += 1;
+        // 第 45 批 U-317：办妥委托是行为清单里的「行善办差」，
+        // 名望入账（月封顶在 gainFame 内）。
+        gainFame(state, SUB_CURRENCIES.fame.commissionClaim);
         // 奖励走既有 applyEffects（与事件奖励同一结算链：天赋修正
         // 照旧，地点衰减不适用——委托报酬是当面结清的工钱）。
         applyEffects(state, def.reward);
+        // 第 50 批 U-446：本世职业对口加成——职业与委托目标
+        // 类型对口时多给一笔对口工钱（与委托原有奖励分开记
+        // 账；不对口为 0、结算逐字不变）。
+        const profBonus = professionBonusFor(c, def.objective.kind);
+        if (profBonus > 0) {
+          applyEffects(state, { stones: profBonus });
+          pushLog(state, c.lifeNo, "commission", `🧰 职业对口：这桩委托正对你本世营生的路数，对口工钱另加灵石 +${profBonus}（与委托报酬分开记账）。`);
+        }
         if (def.relOk) addRelation(state, c, def.relOk.npc, def.relOk.kind, def.relOk.bond, `结缘于委托「${def.title}」`);
         // U-620：委托赠宝——配置表（artifact-sources.json 的
         // commissionGrants）里列明的委托，结算时委托人额外赠下

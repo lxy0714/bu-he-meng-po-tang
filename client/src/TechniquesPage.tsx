@@ -61,13 +61,19 @@ export function TechniquesPage({ state, onBack }: { state: State; onBack: () => 
                         : <span className="rounded bg-[var(--surface2)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--dim)]">本世未修习</span>}
                       {t.mastered && <span className="rounded bg-[var(--seal)] px-1.5 py-0.5 text-[11px] font-bold text-[#f7f1de]">精通 · 圆满</span>}
                       {t.relearned && <span className="rounded bg-[var(--gold)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--on-bright)]">图鉴重学</span>}
+                      {/* U-340 灵根适配：功法五行与适配档（不适配时有效加成减半、残页初学有领悟失败概率） */}
+                      {t.element !== "无" && <span className="rounded bg-[var(--surface2)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--dim)]">{t.element}行</span>}
+                      {t.affinity === "apt" && t.element !== "无" && <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">灵根适配</span>}
+                      {t.affinity === "mismatch" && <span className="rounded bg-[var(--red)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--on-bright)]">灵根不适配 · 加成减半</span>}
                     </div>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{t.desc}</p>
                     <p className="mt-1.5 text-sm">
                       修炼加成 <b className="text-[var(--gold)]">+{t.effectiveBonusPct}%</b>
-                      {t.mastered
-                        ? <span className="ml-1.5 text-xs text-[var(--dim)]">（基础 +{t.bonusPct}% + 精通一档 +{t.masteryStepPct}%）</span>
-                        : <span className="ml-1.5 text-xs text-[var(--dim)]">（精通后升至 +{t.bonusPct + t.masteryStepPct}%）</span>}
+                      {t.affinity === "mismatch"
+                        ? <span className="ml-1.5 text-xs text-[var(--dim)]">（与你的灵根五行相冲：功法修正减半后生效，基础 +{t.bonusPct}%{t.mastered ? ` + 精通一档 +${t.masteryStepPct}%` : ""}，减半取整；残页初学另有领悟失败之虞）</span>
+                        : t.mastered
+                          ? <span className="ml-1.5 text-xs text-[var(--dim)]">（基础 +{t.bonusPct}% + 精通一档 +{t.masteryStepPct}%）</span>
+                          : <span className="ml-1.5 text-xs text-[var(--dim)]">（精通后升至 +{t.bonusPct + t.masteryStepPct}%）</span>}
                     </p>
                     <div className="mt-2.5 max-w-md">
                       <Bar label={t.mastered ? `第 ${t.layer} 层 · 圆满` : `第 ${t.layer} 层`} value={t.layerPoints} max={t.pointsPerLayer} color="var(--gold)" icon="层" />

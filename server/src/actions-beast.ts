@@ -20,7 +20,7 @@
 // 队大灾），事后照既有口径 checkDeath（备战中寿元耗尽
 // 即坐化，备战计数属世界历状态、不随本世清零）。
 
-import { defineAction, z } from "./platform";
+import { defineAction, z } from "@hatch/space-sdk";
 import { BEAST_TIDE, beastPrepModifierFor, beastTideYearOf, type ActionPointKey } from "./data";
 import {
 actionPointCostOf, advanceMonths, beastPrepWindowOpen, checkDeath, loadState, notePendingEventBlock, pushLog, saveState, spendActionPoints, worldYearOf,

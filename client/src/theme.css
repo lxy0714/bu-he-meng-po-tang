@@ -243,6 +243,10 @@ html, body { background: var(--bg); }
   .menu-screen .menu-item-hint { font-size: 11px; line-height: 0.875rem; }
 }
 
+/* U-084 记忆模糊：没能保留下来的上一世全文罩此层——看得见轮廓、
+   读不清字句（不可选中，避免绕过模糊复制原文）。 */
+.memory-blur { filter: blur(3px); user-select: none; }
+
 /* 规则页搜索框自带清除按钮，隐藏浏览器给 search 输入框的原生清除叉，避免双叉 */
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 

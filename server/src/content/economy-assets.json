@@ -1,0 +1,143 @@
+{
+ "farm": {
+  "highTier": 4,
+  "highTierFarmLevel": 2,
+  "levels": [
+   {
+    "cost": 60,
+    "extraPlots": 1,
+    "level": 1,
+    "yieldPct": 20
+   },
+   {
+    "cost": 150,
+    "extraPlots": 2,
+    "level": 2,
+    "yieldPct": 45
+   },
+   {
+    "cost": 320,
+    "extraPlots": 3,
+    "level": 3,
+    "yieldPct": 75
+   }
+  ]
+ },
+ "fish": {
+  "cycleMonths": 9,
+  "diseaseChancePct": 30,
+  "diseaseLossPct": 50,
+  "fryCost": 40,
+  "fryCount": 20,
+  "sellPerFish": 6
+ },
+ "gather": {
+  "decayFloorPct": 40,
+  "decayStepPct": 20,
+  "herbCount": 2,
+  "herbTier2ChancePct": 25,
+  "locationIds": [
+   "wilds",
+   "border",
+   "sunken",
+   "demonfront"
+  ],
+  "mineOreChancePct": 35,
+  "mineStonesMax": 14,
+  "mineStonesMin": 6
+ },
+ "mine": {
+  "buyCost": 200,
+  "depletionPerMonth": 4,
+  "monthlyStonesMax": 26,
+  "monthlyStonesMin": 14,
+  "oreChancePct": 45
+ },
+ "rotation": {
+  "chains": [
+   {
+    "id": "farm",
+    "name": "灵田"
+   },
+   {
+    "id": "fish",
+    "name": "灵鱼"
+   },
+   {
+    "id": "shop",
+    "name": "商铺"
+   },
+   {
+    "id": "mine",
+    "name": "矿脉"
+   }
+  ],
+  "decayPctPerStreak": 15,
+  "floorPct": 40
+ },
+ "shop": {
+  "levels": [
+   {
+    "capacity": 6,
+    "cost": 120,
+    "level": 1,
+    "pricePct": 130,
+    "upkeep": 8
+   },
+   {
+    "capacity": 12,
+    "cost": 300,
+    "level": 2,
+    "pricePct": 140,
+    "upkeep": 20
+   },
+   {
+    "capacity": 20,
+    "cost": 650,
+    "level": 3,
+    "pricePct": 150,
+    "upkeep": 40
+   }
+  ]
+ },
+ "crafting": {
+  "recipes": [
+   {
+    "costStones": 4,
+    "desc": "凝露草酿的酒，坊市酒家抢着收——种出的草，酿成酒才值钱。",
+    "id": "brew_wine",
+    "inputCount": 2,
+    "inputId": "herb_dew",
+    "inputKind": "herb",
+    "inputName": "凝露草",
+    "name": "晨露灵酒",
+    "outputCount": 1,
+    "sellPrice": 26
+   },
+   {
+    "costStones": 3,
+    "desc": "紫芝切片入坛腌足一季，是修士下饭佐修的稀罕物。",
+    "id": "herb_pickle",
+    "inputCount": 1,
+    "inputId": "herb_purple",
+    "inputKind": "herb",
+    "inputName": "紫芝",
+    "name": "紫芝酱菜",
+    "outputCount": 1,
+    "sellPrice": 48
+   },
+   {
+    "costStones": 2,
+    "desc": "灵潭的鱼炭火一烤，香飘半条街，食肆按尾收。",
+    "id": "grilled_fish",
+    "inputCount": 1,
+    "inputId": "",
+    "inputKind": "fish",
+    "inputName": "灵鱼",
+    "name": "炭烤灵鱼",
+    "outputCount": 1,
+    "sellPrice": 16
+   }
+  ]
+ }
+}

@@ -6,7 +6,7 @@
 // U-596：存取走存储抽象层（storage.ts），本文件只管记录的结构、
 // 序列化与追加逻辑，存储层只见字符串。
 
-import type { Ctx } from "./platform";
+import type { Ctx } from "@hatch/space-sdk";
 import { ERROR_LOG_SLOT, saveStorageFor } from "./storage";
 import { applySaveFieldDefaults } from "./savefields";
 
